@@ -1836,7 +1836,7 @@ function render0(){ closeTip();
     (excl.length||favNone?"":`<span class="sub">이 검색어의 조항은 이 날짜에 모두 적용돼요.</span>`)+
     `<span class="sub legend"><span class="li"><span class="pill hit">✓ 기간</span>적용</span><span class="li noprint"><span class="pill old">기간</span>적용 안 됨</span>${revSet.size?`<span class="li"><span class="pill rev">개정</span>기준적용일 전 개정·신설</span>`:""}</span>`; // 색 설명: 한 쌍씩 안 끊기게, 개정 표시가 없으면 뺀다
   $("#status").innerHTML=(!q.trim()&&!favOnly&&!fOn?"전체 ":"결과 ")+`<b>${(lv?fgN:res.length).toLocaleString()}</b>건`;
-  const fold=!lv&&!home&&!q.trim()&&!favOnly&&hasTopics(isStd); // 거름이 걸렸는데 항목으로 찾기 패널이 함께 나오는 화면 → 패널은 접고 카드 위에 건수 줄
+  const fold=!home&&!q.trim()&&!favOnly&&hasTopics(isStd); // 거름이 걸렸는데 항목으로 찾기 패널이 함께 나오는 화면 → 패널은 접고 카드 위에 건수 줄
   $("#status").hidden=useDate||home||fold; // 첫 화면(거름 없음)에서는 "전체 N건"이 알려 주는 게 없어 숨긴다 // 허가일을 넣으면 위 파란 칸에 '적용 N건'이 나오니 같은 숫자를 두 번 보이지 않게 숨긴다 (인쇄 건수 확인용으로 글은 채워 둠)
   const rel=relTerms(res,q,rxs), rq=$("#relq");
   relAdded=relAdded.filter(w=>relAt(q,w)>=0); // 검색칸에서 손으로 지운 연관어는 칩도 뺀다
@@ -1858,7 +1858,7 @@ function render0(){ closeTip();
   const endFb=`<p class="endfb">찾는 조항이 없나요? <button type="button" class="linkbtn nofb">의견 남기기</button></p>`; // 결과를 다 본 뒤 맨 끝에 한 줄
   // 즐겨찾기 중 맞는 게 없을 때: 걸린 조건(허가일·검색어)만 짚고, 그 조건을 바로 푸는 버튼을 둔다 (2026-10-03 운영자)
   const offB=`<button class="chipbtn" type="button" data-act="filteroff">거르기 끄기</button>`;
-  if(lv){ out.innerHTML=(!q.trim()&&!favOnly&&hasTopics(false)?topicPanel(false,fgCnt):"")+(fgN?`<div class="list">${fgHtml}</div>`:`<p class="empty-msg">조건에 맞는 불합격 항목이 없어요. 거르기를 끄면 다시 보여요.<br>${offB}${q.trim()?` <button class="chipbtn" type="button" data-act="qclear">검색어 지우기</button>`:""}</p>`); return; }
+  if(lv){ out.innerHTML=(fold?`<details class="tfold"${tfoldOpen?" open":""}><summary>항목으로 찾기</summary>${topicPanel(false,fgCnt)}</details><div class="cardhead">불합격 기준 ${fgN.toLocaleString()}건</div>`:"")+(fgN?`<div class="list">${fgHtml}</div>`:`<p class="empty-msg">조건에 맞는 불합격 항목이 없어요. 거르기를 끄면 다시 보여요.<br>${offB}${q.trim()?` <button class="chipbtn" type="button" data-act="qclear">검색어 지우기</button>`:""}</p>`); return; }
   if(!res.length&&favOnly&&fOn){ out.innerHTML=`<p class="empty-msg">즐겨찾기·불합격 항목만으로 거른 결과가 없어요. 거르기를 끄면 다시 보여요.<br>${offB}</p>`+tail;return}
   if(!res.length&&favOnly){ const hq=!!q.trim(), fc=favCount();
     const qb=`<button class="chipbtn" type="button" data-act="qclear">검색어 지우기</button>`, db=`<button class="chipbtn" type="button" data-act="dclear">기준적용일 지우기</button>`;
