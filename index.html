@@ -346,7 +346,8 @@ article{background:var(--surface);border:1px solid var(--edge);border-radius:22p
 @supports (text-box:trim-both cap alphabetic){.pill{text-box:trim-both cap alphabetic;padding-top:8px;padding-bottom:8px}.banner .legend .pill{padding-top:6px;padding-bottom:6px}} /* 글줄 상자를 숫자 높이(cap)로 잘라 위아래 같은 여백: 4배 확대로 글자 하나하나 재어 숫자 0, 한글 ±0.25px 안(전엔 숫자 0.5px·범례 0.75px·인쇄 범례 1.5px 아래로 처짐). 칩 높이는 1px 작아짐. 여백 8.5·7 같은 반 px 는 자리 맞춤에서 반올림돼 안 먹음 (2026-10-18) */
 /* 허가일 칸의 개정일 목록: 누르면 그 날 개정만 */
 .banner .revs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
-.banner .revs .rlab{font-size:13px;font-weight:700;color:var(--sub);margin-right:2px}
+.banner .revs .rlab{font-size:13px;font-weight:700;color:var(--sub);margin-right:2px;flex:none}
+.banner .revs .rvs{display:contents} /* 칩 묶음: 넓은 화면은 그냥 이어 늘어놓음 */
 .banner .revs .rl{flex-basis:100%;display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;font-weight:700;color:var(--muted)} /* 제목은 한 줄 따로, 개정일 버튼은 그 아래 한데 모아 */
 .banner .rvb{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:5px 11px;background:var(--warn-soft);color:var(--warn);cursor:pointer;font-variant-numeric:tabular-nums}
 .banner .rvb.on{background:var(--warn);color:var(--on-accent)}
@@ -360,8 +361,9 @@ article{background:var(--surface);border:1px solid var(--edge);border-radius:22p
   .banner .small{font-size:14px}
   .banner .bx{padding:6px 0;margin:-6px 0}
   .banner .sub{display:none}
-  .banner .revs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:4px}
-  .banner .revs::-webkit-scrollbar{display:none}
+  .banner .revs{flex-wrap:nowrap;margin-top:4px;min-width:0}
+  .banner .revs .rvs{display:flex;gap:inherit;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none} /* 「시행일」 글자는 서 있고 칩만 옆으로 밀림 (2026-12-09 운영자) */
+  .banner .revs .rvs::-webkit-scrollbar{display:none}
   .banner .revs .rl{flex:none;white-space:nowrap}
   .banner .rvb{flex:none;white-space:nowrap}
   .banner .rvb.all.off{display:none}
@@ -863,7 +865,7 @@ html.vtimg::view-transition-group(elisn-card){animation:none;transform-origin:0 
     <section><h3>의견 남기기</h3><button type="button" class="chipbtn primary ft-btn" data-act="feedback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>의견 남기기 →</button></section>
     <section class="wide"><h3>앱처럼 쓰기 (인터넷 없이)</h3><p id="installtxt">한 번 열어 두면 조항 자료와 원문이 기기에 저장돼, 기계실이나 공사 중인 건물처럼 신호가 없는 곳에서도 검색과 원문 보기가 돼요. 새 자료는 인터넷이 될 때 저절로 받아져요.<br>아래 버튼을 누르면 쓰는 기기에 맞는 설치 방법을 알려 줘요.</p><button type="button" class="chipbtn primary ft-btn" id="install" hidden>홈 화면에 추가</button><p class="installhow" id="installhow" hidden></p></section>
   </div>
-  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.09.6"</script>버전 v2026.12.09.6 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
+  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.09.7"</script>버전 v2026.12.09.7 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
 <script>/* 운영자 본인 방문 빼기: 주소의 #은 아래에서 곧 지워져 집계 파일의 #toggle-goatcounter가 못 읽는다 */if(location.hash==="#no-count"){localStorage.setItem("skipgc","t");alert("이 브라우저의 방문은 이제 통계에 안 세어요")}</script>
   <p class="ft-copy">Copyright ⓒ 2026 ELISN. Created by 김찬호.</p>
 </footer>
@@ -1854,16 +1856,18 @@ function render0(){ closeTip();
   const revList=Object.keys(revDays).sort();
   // 개정일이 하나면 가운데 칸이 곧 거르기 단추, 여럿이면 칸을 눌렀을 때만 아래에 「시행일」 날짜별 단추(늘 떠 있으면 무엇인지 몰랐음, 2026-12-04 운영자)
   const revN=revList.reduce((s,f)=>s+revDays[f],0), rev1=revList.length===1?revList[0]:"";
-  const revTag=!eraStart?"":revList.length>1?(revSel?`<span class="revs"><span class="rlab">시행일</span><button type="button" class="rvb any${revSel==="*"?" on":""}" data-rev="*">모두 ${revN}건</button>${revList.map(f=>`<button type="button" class="rvb${revSel===f?" on":""}" data-rev="${f}">${dot(f)} ${revDays[f]}건</button>`).join("")}</span>`:""):revList.length?"":
+  const revTag=!eraStart?"":revList.length>1?(revSel?`<span class="revs"><span class="rlab">시행일</span><span class="rvs"><button type="button" class="rvb any${revSel==="*"?" on":""}" data-rev="*">모두 ${revN}건</button>${revList.map(f=>`<button type="button" class="rvb${revSel===f?" on":""}" data-rev="${f}">${dot(f)} ${revDays[f]}건</button>`).join("")}</span></span>`:""):revList.length?"":
     d===eraStart?`<span class="sub">${cur().some(x=>!isDate(x.from)||x.from<eraStart)?`${dot(eraStart)}부터 새 기준 체계예요 (조항 번호·글이 통째로 바뀜)`:`${dot(eraStart)}에 새로 생긴 기준이에요`}</span>`:""; /* 그날 전 카드가 없는 종류(경사형 엘리베이터 2019)는 '바뀜'이 아니라 '생김' */
   const favNone=favOnly&&!favCount(); // 즐겨찾기가 하나도 없으면 "적용 0건·모두 적용돼요"가 그 날짜에 조항이 없는 것처럼 읽혀서 문구를 바꾼다 (아래 빈 결과 안내가 "아직 즐겨찾기한 조항이 없어요"라 big 글은 짧게)
   const tile=(cls,on,attr,n,lab)=>n?`<button type="button" class="tile ${cls}${on?" on":""}" ${attr} aria-pressed="${on}"><b>${n}</b><small>${lab}</small></button>`:`<span class="tile ${cls}"><b>0</b><small>${lab}</small></span>`; // 세 칸 모두 같은 꼴: 고른 칸만 진하게, 고른 칸을 다시 누르면 「적용」으로
   const tRev=!revList.length?"":tile("rv",!!revSel,`data-rev="${revSel||rev1||"*"}"`,revN,rev1?dot(rev1)+" 개정":"개정");
   const tExc=tile("ex",exclSel,`data-act="toexcl"`,excl.length,"적용 안 됨")+(excl.length&&!exclSel?`<span class="small printonly">적용 안 되는 ${excl.length}건은 인쇄하지 않았어요.</span>`:"");
+  const rvsX=$("#dateBanner .rvs")?.scrollLeft||0; // 다시 그려도 밀어 둔 칩 자리를 지켜, 뒤 칩을 누르면 앞으로 튀던 것
   if(useDate) $("#dateBanner").innerHTML=(favNone?`<span class="bdate">${dot(d)} 기준</span><span class="big">즐겨찾기 없음</span>`:
     `<span class="tiles">${tile("ap",!revSel&&!exclSel,`data-act="toapply"`,apN,"적용")}${tRev}${tExc}</span>${revTag}<span class="bfoot printonly">기준적용일 ${kor(d)} 기준</span>`)+
     (excl.length||favNone?"":`<span class="sub">이 검색어의 조항은 이 날짜에 모두 적용돼요.</span>`)+
     `<span class="sub legend"><span class="li"><span class="pill hit">✓ 기간</span>적용</span><span class="li noprint"><span class="pill old">기간</span>적용 안 됨</span>${revSet.size?`<span class="li"><span class="pill rev">개정</span>기준적용일 전 개정·신설</span>`:""}</span>`; // 색 설명: 한 쌍씩 안 끊기게, 개정 표시가 없으면 뺀다
+  { const rv=$("#dateBanner .rvs"); if(rv){ rv.scrollLeft=rvsX; const on=rv.querySelector(".on"); if(on){ const L=on.getBoundingClientRect().left-rv.getBoundingClientRect().left+rv.scrollLeft, R=L+on.offsetWidth; if(L<rv.scrollLeft) rv.scrollLeft=L; else if(R>rv.scrollLeft+rv.clientWidth) rv.scrollLeft=R-rv.clientWidth; } } } // 고른 칩이 화면 밖이면 보이는 데까지만 밀어 줌
   $("#status").innerHTML=(!q.trim()&&!favOnly&&!fOn?"전체 ":"결과 ")+`<b>${(lv?fgN:res.length).toLocaleString()}</b>건`;
   const fold=!home&&!q.trim()&&!favOnly&&hasTopics(isStd); // 거름이 걸렸는데 항목으로 찾기 패널이 함께 나오는 화면 → 패널은 접고 카드 위에 건수 줄
   $("#status").hidden=useDate||home||fold; // 첫 화면(거름 없음)에서는 "전체 N건"이 알려 주는 게 없어 숨긴다 // 허가일을 넣으면 위 파란 칸에 '적용 N건'이 나오니 같은 숫자를 두 번 보이지 않게 숨긴다 (인쇄 건수 확인용으로 글은 채워 둠)
