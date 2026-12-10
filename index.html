@@ -269,12 +269,13 @@ body:not(.stdmode) .dmsg[hidden]{display:flex!important;visibility:hidden;min-he
 #share.ani path:nth-child(-n+2){animation:ani-up .55s ease-in-out}
 #print.ani path:nth-child(3){animation:ani-paper .5s ease-out}
 #fbtool.ani svg{animation:ani-wig .5s ease-in-out}
-#favonly[aria-pressed=true] svg{fill:currentColor}
-#favonly.ani[aria-pressed=true] svg{animation:ani-pop .4s ease-out}
-@keyframes ani-pop{40%{transform:scale(1.35)}100%{transform:none}}
 @keyframes ani-up{40%{transform:translateY(-7px);opacity:0}41%{transform:translateY(5px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ani-paper{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ani-wig{25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+button#favonly svg{top:3.3px}
+#favonly[aria-pressed=true] svg{fill:currentColor}
+#favonly.ani svg path{transform-origin:12px 12.5px;animation:ani-spin 1s ease-in-out}
+@keyframes ani-spin{18%{transform:rotate(-15deg) scale(.85)}55%{transform:rotate(360deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.ani svg,.ani svg *{animation:none!important}}
 /* 결과 공유·의견: 글 앞에 작은 그림 */
 #print,#share,#fbtool{display:inline-flex;align-items:center;gap:3px}
@@ -857,7 +858,7 @@ html.vtimg::view-transition-group(elisn-card){animation:none;transform-origin:0 
   </div>
   <p class="dmsg" id="dmsg" hidden></p>
   <div class="row2">
-    <button type="button" class="chipbtn" id="favonly" aria-pressed="false" aria-label="즐겨찾기만" title="즐겨찾기만"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><span class="pcw"> 즐겨찾기만</span></button>
+    <button type="button" class="chipbtn" id="favonly" aria-pressed="false" aria-label="즐겨찾기만" title="즐겨찾기만"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg><span class="pcw"> 즐겨찾기만</span></button>
     <button type="button" class="chipbtn" id="failonly" aria-pressed="false">불합격<span class="pcw"> 항목</span>만<span class="failcnt" id="failcnt" role="status" hidden></span></button>
     <button type="button" class="chipbtn stdgo" id="stdgo" aria-pressed="false" title="표준화 자료만">표준화<span class="pcw"> 자료</span>만<span class="stdcnt" id="stdcnt" role="status" hidden></span></button>
     <div class="tools">
@@ -883,7 +884,7 @@ html.vtimg::view-transition-group(elisn-card){animation:none;transform-origin:0 
     <section><h3>의견 남기기</h3><button type="button" class="chipbtn primary ft-btn" data-act="feedback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>의견 남기기 →</button></section>
     <section class="wide"><h3>앱처럼 쓰기 (인터넷 없이)</h3><p id="installtxt">한 번 열어 두면 조항 자료와 원문이 기기에 저장돼, 기계실이나 공사 중인 건물처럼 신호가 없는 곳에서도 검색과 원문 보기가 돼요. 새 자료는 인터넷이 될 때 저절로 받아져요.<br>아래 버튼을 누르면 쓰는 기기에 맞는 설치 방법을 알려 줘요.</p><button type="button" class="chipbtn primary ft-btn" id="install" hidden>홈 화면에 추가</button><p class="installhow" id="installhow" hidden></p></section>
   </div>
-  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.11.3"</script>버전 v2026.12.11.3 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
+  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.11.4"</script>버전 v2026.12.11.4 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
 <script>/* 운영자 본인 방문 빼기: 주소의 #은 아래에서 곧 지워져 집계 파일의 #toggle-goatcounter가 못 읽는다 */if(location.hash==="#no-count"){localStorage.setItem("skipgc","t");alert("이 브라우저의 방문은 이제 통계에 안 세어요")}</script>
   <p class="ft-copy">Copyright ⓒ 2026 ELISN. Created by 김찬호.</p>
 </footer>
@@ -1003,7 +1004,7 @@ const failOpen=new Set(), fgOpen=new Map();
 const LAWREL={};
 const favCount=()=>new Set((src==="s"?curS():cur()).map(x=>keyOf(x,src==="s")).filter(k=>favs.has(k))).size; // 지금 자료(검사기준/표준화)에서 별표한 수
 // 꺼져 있으면 별표한 수, 켜져 있으면 불합격 항목만 버튼처럼 지금 보이는 결과 수(shown, render가 넘김)
-const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'; // 글자 ☆ 대신 별 그림, 꼭짓점 뾰족하게 (2026-12-11 찬호님 "너무 동글"), 켜짐은 CSS로 채움
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>'; // 찬호님이 고른 별(2026-12-11), 켜짐은 CSS로 채움
 const favHtml=(star,n)=>`${STAR}<span class="pcw"> 즐겨찾기만${n?" ·":""}</span>${n?" "+n:""}`; // 폰에서는 .pcw 를 숨겨 "☆ 3"만(한 줄에 넣으려고)
 let favIf=null; // 「불합격 항목만」이 켜져 있을 때: 즐겨찾기만을 누르면 남을 수를 세는 함수 (render 가 넣는다, 2026-11-16)
 const favLabel=shown=>{const n=favCount(),b=document.getElementById("favonly");b.innerHTML=favOnly?favHtml("★",String(shown??n)):favHtml("☆",favIf?favIf():n);b.setAttribute("aria-pressed",favOnly); try{localStorage.setItem("elisn-lab-favlbl",`☆ 즐겨찾기만${n?" · "+n:""}`)}catch(e){}};
@@ -2810,8 +2811,8 @@ const copyLink=async()=>{ const url=location.href; let ok=false;
 };
 const phoneShare=()=>navigator.share&&matchMedia("(pointer:coarse)").matches;
 {const play=b=>{b.classList.remove("ani"); void b.offsetWidth; b.classList.add("ani")}; // 단추 그림 한 번 움직임: PC는 마우스 올릴 때, 폰은 누를 때 (2026-12-11 찬호님)
-document.addEventListener("pointerover",e=>{const b=e.pointerType==="mouse"&&e.target.closest("#share,#print,#fbtool"); if(b&&!b.contains(e.relatedTarget)) play(b)});
-document.addEventListener("click",e=>{const b=e.target.closest("#share,#print,#fbtool,#favonly"); if(b&&(b.id==="favonly"||e.pointerType!=="mouse")) play(b)},true);}
+document.addEventListener("pointerover",e=>{const b=e.pointerType==="mouse"&&e.target.closest("#share,#print,#fbtool,#favonly"); if(b&&!b.contains(e.relatedTarget)) play(b)});
+document.addEventListener("click",e=>{const b=e.target.closest("#share,#print,#fbtool,#favonly"); if(b&&e.pointerType!=="mouse") play(b)},true);}
 $("#share").addEventListener("click",()=>openQr(phoneShare())); // PC도 폰처럼 단추 하나: QR + 링크 복사가 한 창에
 // 모바일로 이어 보기(2026-10-01 운영자): 결과 공유를 누르면 지금 화면 주소(검색어·허가일·종류 포함)를 QR로 띄운다.
 // 폰·태블릿 카메라로 비추면 같은 화면이 모바일에서 열린다. QR 그리는 파일(lib/qrcode.js, MIT)은 처음 누를 때만 받는다
