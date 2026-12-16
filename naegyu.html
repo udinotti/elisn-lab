@@ -302,8 +302,9 @@ const THEMES=[["auto","자동","기기 설정을 따라가요.",'<circle cx="12"
   ["dark","어둡게","",'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']];
 const svg=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${i}</svg>`;
 let theme=document.documentElement.dataset.theme||"auto";
-$("#tmenu").innerHTML=THEMES.map(([k,name,sub,icon])=>`<button type="button" role="menuitemradio" data-theme="${k}">${svg(icon)}<span>${name}${sub?`<small>${sub}</small>`:""}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`).join("")+
-  `<div class="fz"><span>글자 크기</span><button type="button" data-fz="-1" aria-label="글자 작게">가−</button><output id="fzv"></output><button type="button" data-fz="1" aria-label="글자 크게">가+</button></div>`;
+const tmBtn=$("#theme"); // 펼침 메뉴를 여는 버튼: 공단 내규 페이지에만 있다. 기준 화면은 ☰ 메뉴 안에 늘 펼쳐 둔다
+$("#tmenu").innerHTML=(tmBtn?"":'<div role="radiogroup" aria-label="화면 모드">')+THEMES.map(([k,name,sub,icon])=>`<button type="button" role="${tmBtn?"menuitemradio":"radio"}" data-theme="${k}">${svg(icon)}<span>${name}${sub?`<small>${sub}</small>`:""}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`).join("")+(tmBtn?"":"</div>")+
+  `<div class="fz"><span>글자 크기</span><button type="button" data-fz="-1" aria-label="글자 작게">가−</button><output id="fzv"></output><button type="button" data-fz="1" aria-label="글자 크게">가+</button></div>`+(tmBtn?"":'<p class="fzs"><span>조항 글이 이 크기로 보여요.</span></p>');
 // 글자 크기: 조항 글과 원문·시기별 비교 창 글을 90~150%로. 이 기기에 기억 (메뉴는 닫지 않아 여러 번 눌러 맞출 수 있게)
 const FZ=[0.9,1,1.15,1.3,1.5];
 let fz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fz"))||1;
@@ -317,12 +318,11 @@ function showTheme(){
   const [k,name,,icon]=THEMES.find(t=>t[0]===theme);
   if(k==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=k;
   // 버튼에는 화면 모드 그림과 "가"를 함께 보여, 글자 크기도 여기서 바꾼다는 걸 알린다
-  $("#theme").innerHTML=svg(icon)+`<span class="aa" aria-hidden="true">가</span><span class="tl">화면·글자</span>`;
-  $("#theme").setAttribute("aria-label",`화면 모드(${name})와 글자 크기`);
-  document.querySelectorAll("#tmenu [data-theme]").forEach(b=>b.setAttribute("aria-checked",b.dataset.theme===k));
+  if(tmBtn){ tmBtn.innerHTML=svg(icon)+`<span class="aa" aria-hidden="true">가</span><span class="tl">화면·글자</span>`;
+    tmBtn.setAttribute("aria-label",`화면 모드(${name})와 글자 크기`); }
+  document.querySelectorAll("#tmenu [data-theme]").forEach(b=>{const on=b.dataset.theme===k;b.setAttribute("aria-checked",on);if(!tmBtn)b.tabIndex=on?0:-1});
 }
-const menuOpen=open=>{$("#tmenu").hidden=!open;$("#theme").setAttribute("aria-expanded",open);if(open)$("#tmenu [aria-checked=true]").focus()};
-$("#theme").addEventListener("click",e=>{e.stopPropagation();menuOpen($("#tmenu").hidden)});
+const menuOpen=open=>{$("#tmenu").hidden=!open;tmBtn.setAttribute("aria-expanded",open);if(open)$("#tmenu [aria-checked=true]").focus()};
 $("#tmenu").addEventListener("click",e=>{
   const z=e.target.closest("[data-fz]");
   if(z){ let i=FZ.findIndex(v=>v>=fz-0.01); if(i<0) i=1; fz=FZ[Math.max(0,Math.min(FZ.length-1,i+ +z.dataset.fz))];
@@ -330,16 +330,19 @@ $("#tmenu").addEventListener("click",e=>{
   const b=e.target.closest("[data-theme]"); if(!b) return;
   theme=b.dataset.theme;
   try{theme==="auto"?localStorage.removeItem("elisn-lab-theme"):localStorage.setItem("elisn-lab-theme",theme)}catch(_){}
-  showTheme(); menuOpen(false); $("#theme").focus();
+  showTheme(); if(tmBtn){menuOpen(false); tmBtn.focus()}
 });
+if(tmBtn){ // 펼침 메뉴 여닫기
 document.addEventListener("click",e=>{if(!$("#tmenu").hidden&&!e.target.closest(".tm"))menuOpen(false)});
 // 화면 모드 메뉴도 검색어 창처럼 스크롤하면 닫는다: 페이지가 12px 넘게 움직이거나, 폰에서 메뉴 밖을 위아래로 12px 넘게 끌면
 let tmY=0, tmTouch=null;
-$("#theme").addEventListener("click",()=>{tmY=scrollY});
+tmBtn.addEventListener("click",e=>{e.stopPropagation();menuOpen($("#tmenu").hidden)});
+tmBtn.addEventListener("click",()=>{tmY=scrollY});
 addEventListener("scroll",()=>{if(!$("#tmenu").hidden&&Math.abs(scrollY-tmY)>=12)menuOpen(false)},{passive:true});
 addEventListener("touchstart",e=>{tmTouch=e.touches.length===1&&!e.target.closest(".tm")?e.touches[0].clientY:null},{passive:true});
 addEventListener("touchmove",e=>{if(tmTouch===null||$("#tmenu").hidden||Math.abs(e.touches[0].clientY-tmTouch)<12)return;tmTouch=null;menuOpen(false)},{passive:true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden){menuOpen(false);$("#theme").focus()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden){menuOpen(false);tmBtn.focus()}});
+}
 showTheme();
 
 const SIDE=document.documentElement.classList.contains("side"); // 기준 옆 칸(iframe)으로 열림: 뒤로가기 기록을 남기지 않는다
