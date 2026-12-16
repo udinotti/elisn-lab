@@ -190,6 +190,8 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offse
 @media (hover:hover) and (pointer:fine){.qd:hover{color:var(--accent)}}
 .qd[aria-pressed=true],.qd[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 /* ── 공단 내규 페이지 ── 위쪽(색·글꼴·머리·찾기 칸·칩 모양)은 사이트만들기.js 가 index.html 첫머리에서 그대로 가져온다 */
+html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: 짧은 화면(분류 하나)과 긴 화면을 오갈 때 좌우로 튀지 않게 (첫 화면과 같음) */
+.back[hidden]{display:none!important}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:6px 10px 6px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .back svg{width:18px;height:18px}
 @media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.row:hover,.art>summary:hover,.hit:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}}
@@ -205,11 +207,11 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .grp>h2{margin:0 2px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .grp>h2 i{font-style:normal;font-weight:700;color:var(--muted);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
 .card{background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--lift);overflow:hidden}
-.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px 10px 18px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4}
+.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 14px 11px 18px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4}
 .card>.row:first-child{border-top:0}
 .row b{flex:1;min-width:0;font-weight:600;font-size:15px}
 .row time{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.row .go,.hit .go{flex:none;color:var(--muted);font-size:18px;line-height:1}
+.row .go,.hit .go{flex:none;display:flex;color:var(--muted)} .go svg{width:16px;height:16px;margin-right:-3px}
 .row:active,.hit:active,.art>summary:active{background:color-mix(in srgb,var(--surface),var(--ink) 7%)}
 .tag{display:inline-block;vertical-align:1px;padding:1px 7px 2px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:11.5px;font-weight:700;white-space:nowrap}
 /* 찾은 결과 */
@@ -227,7 +229,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .doc h2{margin:0;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.03em}
 .doc .dm{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .doc .db{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hist{margin-top:12px;font-size:13px;color:var(--muted)}
+.hist{margin:12px 0 -6px;font-size:13px;color:var(--muted)}
 .hist summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%;padding:6px 0}
 .hist p{margin:2px 0 0;line-height:1.8;font-variant-numeric:tabular-nums}
 .hist span{white-space:nowrap;margin-right:12px}
@@ -235,7 +237,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .ch.s{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--sub)}
 .art{border-top:1px solid var(--line)}
 .card>.art:first-child{border-top:0}
-.art>summary{display:flex;align-items:baseline;gap:10px;min-height:48px;padding:10px 14px 10px 18px;cursor:pointer;list-style:none;line-height:1.4;font-size:15px;font-weight:600;scroll-margin-top:12px}
+.art>summary{display:flex;align-items:baseline;gap:10px;min-height:48px;padding:12.75px 14px 14.25px 18px;cursor:pointer;list-style:none;line-height:1.4;font-size:15px;font-weight:600;scroll-margin-top:12px}
 .art>summary::-webkit-details-marker{display:none}
 .art>summary:focus-visible,.row:focus-visible,.hit:focus-visible{outline-offset:-2px;border-radius:16px}
 .art .no{flex:none;min-width:4.1em;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
@@ -283,7 +285,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 </style>
 <div class="wrap">
 <header>
-  <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
+  <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><a class="back tolist" id="tolist" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>내규 목록</span></a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
   <div id="hd">
   <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>공단 내규</h1><small>한국승강기안전공단 규정·규칙·지침</small></div></div>
   <div class="q"><button class="qgo" id="qgo" type="button" aria-label="찾기" title="찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="내규 찾기" placeholder="제목이나 조문 글로 찾기 (예: 출장 숙박비)"><button class="qclear" id="qclear" type="button" hidden>지우기</button></div>
@@ -375,11 +377,14 @@ const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).
 const key=(d,i)=>{const b=d.b[i];return b.k==="a"&&d.b.findIndex(x=>x.no===b.no)===i?b.no:"b"+i};
 const at=(d,k)=>{const i=/^b\d+$/.test(k)?+k.slice(1):d.b.findIndex(x=>x.no===k);return d.b[i]?i:-1};
 const href=(id,k)=>"#"+id+(k?"/"+encodeURIComponent(k):"");
+let going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
+const backName=()=>q.trim()?"찾은 결과":"내규 목록";
 const depth=()=>(history.state&&history.state.d)||0;
 function go(h){ if(!cur)listY=scrollY; SIDE?history.replaceState(null,"",h||"#"):history.pushState({d:depth()+1},"",h||location.pathname+location.search); route(); }
 function route(){
   let [id,k]=location.hash.slice(1).split("/"); try{k=k&&decodeURIComponent(k)}catch(_){k=""}
-  const r=byId[id]; $("#hd").hidden=!!r; $("#src").hidden=!r&&!!q;
+  const r=byId[id]; going=false; $("#hd").hidden=!!r;
+  $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로 $("#src").hidden=!r&&!!q;
   if(r){cur=r;doc(r,k)} else {cur=null;document.title=제목;list();requestAnimationFrame(()=>scrollTo(0,listY))}
 }
 addEventListener("popstate",route);
@@ -393,7 +398,8 @@ $("#home").addEventListener("click",e=>{
 });
 
 /* 목록과 찾은 결과 */
-const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time><span class="go" aria-hidden="true">›</span></a>`;
+const GO=`<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>`;
+const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time>${GO}</a>`;
 function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
   $("#gs").innerHTML=[["전체",L.r.length,-1],...L.g.map((x,i)=>[x,n[i],i])].map(([x,c,i])=>`<button type="button" class="qd" role="radio" aria-checked="${g===i}" data-g="${i}">${esc(x)}<i>${c}</i></button>`).join(""); fade(); }
 const fade=()=>{const s=$("#gs");s.classList.toggle("fl",s.scrollLeft>4);s.classList.toggle("fr",s.scrollLeft+s.clientWidth<s.scrollWidth-4)};
@@ -419,7 +425,7 @@ function hit(r,b,re){
   const d=T[r.i], ls=b.f.split("\n"); re.lastIndex=0;
   let s=ls.find(x=>{re.lastIndex=0;return re.test(x)})||ls[0]||""; re.lastIndex=0; const m=re.exec(s); re.lastIndex=0;
   if(m&&m.index>46)s="…"+s.slice(Math.max(0,m.index-30)); s=s.slice(0,150);
-  return `<a class="hit" href="${href(r.i,key(d,b.i))}"><span><b>${hl(label(b.b),re)}</b><em>${hl(s,re)}</em></span><span class="go" aria-hidden="true">›</span></a>`;
+  return `<a class="hit" href="${href(r.i,key(d,b.i))}"><span><b>${hl(label(b.b),re)}</b><em>${hl(s,re)}</em></span>${GO}</a>`;
 }
 const label=b=>b.no?b.no+(b.t?`(${b.t})`:""):b.t||"머리글";
 out.addEventListener("click",e=>{
@@ -445,7 +451,7 @@ function tbl(x,re,r){
 }
 function doc(r,k){
   document.title=제목.replace("공단 내규 |",()=>r.n+" | 공단 내규 |"); scrollTo(0,0);
-  const back=`<a class="back" id="tolist" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>${q?"찾은 결과":"내규 목록"}</a>`;
+  const back=SIDE?`<a class="back tolist" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>${backName()}</a>`:""; // 옆 칸은 위 머리가 없어서 여기에 둔다
   const head=d=>`${back}<section class="card doc"><h2>${esc(r.n)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</h2><p class="dm">${esc(L.g[r.g])} · ${r.d} 개정${r.c?` · 조문 ${r.c}개`:""}${r.o?` · ALIO에는 ${r.o} 판이 있어요`:""}</p><div class="db">${r.s?`<a class="chipbtn primary" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=${r.s}" target="_blank" rel="noopener">ALIO 원문 보기 ↗</a>`:""}${d?`<button type="button" class="chipbtn" id="all">모두 펼치기</button>`:""}</div>${d&&d.v&&d.v.length>1?`<details class="hist"><summary>개정 이력 ${d.v.length}번</summary><p>${d.v.map(x=>`<span>${esc(x)}</span>`).join("")}</p></details>`:""}</section>`;
   if(r.x){out.innerHTML=head()+`<p class="empty">이 내규는 ALIO 원문에서 볼 수 있어요.</p>`;return}
   if(!T){out.innerHTML=head()+`<p class="empty">본문을 받는 중이에요…</p>`;text().then(()=>{if(cur===r)doc(r,k)},()=>{if(cur===r)out.querySelector(".empty").textContent="본문을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요."});return}
@@ -461,19 +467,39 @@ function doc(r,k){
   });
   card(false); out.innerHTML=head(d)+h;
   const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;e.insertAdjacentHTML("beforeend",`<div class="bd">${parts(d.b[+e.dataset.i].p,re,r)}</div>`)};
-  out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{if(!e.open){fill(e);history.replaceState(history.state,"",href(r.i,key(d,+e.dataset.i)))}})});
-  $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art").forEach(e=>{if(o)fill(e);e.open=o})});
-  const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`); if(e){fill(e);e.open=true;requestAnimationFrame(()=>e.firstElementChild.scrollIntoView({block:"start"}))}
+  out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState(history.state,"",href(r.i,key(d,+e.dataset.i)))}})});
+  $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
+  const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`); if(e){fill(e);e.dataset.auto=1;e.open=true;requestAnimationFrame(()=>e.firstElementChild.scrollIntoView({block:"start"}))}
 }
-document.addEventListener("click",e=>{const a=e.target.closest("#tolist");if(!a)return;e.preventDefault();e.stopImmediatePropagation();
-  if(!SIDE&&depth()>0)history.back(); else {history.replaceState(history.state,"",location.pathname+location.search);route()}},true);
+function toList(){ if(going)return;
+  if(!SIDE&&depth()>0){going=true;history.back();setTimeout(()=>{going=false},700)} else {history.replaceState(history.state,"",location.pathname+location.search);route()} }
+document.addEventListener("click",e=>{const a=e.target.closest(".tolist");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();toList()},true);
+
+/* Esc: 누를 때마다 한 단계씩 밖으로. 펼친 조문 → 내규 → 찾은 말 → 고른 분류 → 내규 첫 화면(여기서 멈춤, 옆 칸이면 칸을 닫음) */
+function stepOut(){
+  if(cur){
+    const os=[...out.querySelectorAll("details[open]")];
+    if(os.some(e=>!e.dataset.auto)){ // 찾은 결과에서 바로 열어 준 조문만 펼쳐져 있으면 접지 않고 바로 나간다
+      const e=os.find(x=>x.getBoundingClientRect().bottom>0)||os[os.length-1];
+      os.forEach(x=>{x.open=false}); const a=$("#all"); if(a){a.dataset.o=0;a.textContent="모두 펼치기"}
+      history.replaceState(history.state,"",href(cur.i)); e.firstElementChild.scrollIntoView({block:"nearest"}); return true;
+    }
+    toList(); return true;
+  }
+  if(qi.value||q){clearTimeout(tmr);qi.value=q="";nshow=20;list();scrollTo(0,0);return true}
+  if(g>=0){$('#gs [data-g="-1"]').click();scrollTo(0,0);return true}
+  return false;
+}
+addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||e.isComposing||e.repeat||e.defaultPrevented||!L||!$("#tmenu").hidden)return; // 화면·글자 메뉴가 열려 있으면 그것만 닫힌다
+  if(stepOut())e.preventDefault(); else if(SIDE)parent.postMessage("elisn-side-close",location.origin);
+},true);
 
 // 인쇄: 펼친 조만 찍는다. 하나도 안 펼쳤으면 모두 펼쳐서 찍고 되돌린다
 addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector(".art[open]")){a.click();addEventListener("afterprint",()=>a.click(),{once:true})}
   out.querySelectorAll(".ch").forEach(h=>{const c=h.nextElementSibling;h.classList.toggle("np",!!c&&c.matches(".card")&&!c.querySelector(".art[open],:scope>.bd"))})});
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
-if(SIDE)addEventListener("keydown",e=>{if(e.key==="Escape"&&!qi.value)parent.postMessage("elisn-side-close",location.origin)});
 history.scrollRestoration="manual";
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
   $("#src").textContent=L.src||"공공기관 경영정보 공개시스템(ALIO)에 공개된 한국승강기안전공단 내규를 옮긴 참고용 자료예요. 표와 서식은 모양이 조금 다를 수 있으니, 실제 판단은 원문으로 하세요.";
