@@ -249,7 +249,9 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .art[open]>summary .cv{transform:rotate(180deg)}
 .art.off>summary{cursor:default;color:var(--muted);font-weight:500;font-size:14px}
 .art.off .no{color:var(--muted)}
-.bd{padding:0 18px 16px;font-size:15px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
+.art>.bd{background:color-mix(in srgb,var(--surface),var(--bg) 65%);border-top:1px solid var(--line)} /* 펼친 내용은 한 톤 들어간 바탕으로, 누르는 줄과 구분 */
+.bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
+.bd{padding:11px 18px 14px;font-size:15px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
 .ln{margin:0 0 4px;padding-left:calc(var(--l,0)*14px)}
 .ln.hg{padding-left:calc(var(--l,0)*14px + 1.25em);text-indent:-1.25em}
 .am{display:inline-block;max-width:100%;text-indent:0;font-size:12px;color:var(--muted)}
@@ -286,7 +288,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
   .art .no{min-width:3.9em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
-@media print{header,.back,.db,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.kt{overflow:visible}.im img{max-width:100%!important}}
+@media print{header,.back,.db,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -483,7 +485,7 @@ function doc(r,k){
   const d=T[r.i], re=q.trim()?rx(terms()):null; let h="", open=false, last="";
   const card=o=>{if(o&&!open)h+=`<div class="card">`;if(!o&&open)h+="</div>";open=o};
   d.b.forEach((b,i)=>{
-    if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t)}</h3>`;if(b.p.length){card(true);h+=`<div class="bd" style="padding-top:14px">${parts(b.p,re,r)}</div>`}last=b.k;return}
+    if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t)}</h3>`;if(b.p.length){card(true);h+=`<div class="bd">${parts(b.p,re,r)}</div>`}last=b.k;return}
     if((b.k==="b"||b.k==="x")&&last!==b.k){card(false);h+=`<h3 class="ch">${b.k==="b"?"부칙":"별표·별지"}</h3>`}
     last=b.k; card(true);
     const m=b.k==="x"&&/^([\[［〔<]?\s*(?:별표|별지|서식)[^\]］〕>]*[\]］〕>]?)\s*(.*)$/.exec(b.t), no=b.no||(m?m[1]:""), t=b.no?b.t:m?m[2]:b.t||"머리글";
