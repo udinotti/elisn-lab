@@ -202,6 +202,8 @@ a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
 mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;font-weight:600}
 .qd i{font-style:normal;font-weight:500;opacity:.75;margin-left:4px}
 .say{font-size:13px;color:var(--muted);margin:14px 2px 0;line-height:1.6}
+.alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0}
+.alt>span{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted)}
 .grp{margin-top:20px}
 .grp>h2{margin:0 2px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .grp>h2 i{font-style:normal;font-weight:700;color:var(--muted);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
@@ -408,6 +410,22 @@ function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
 const fade=()=>{const s=$("#gs");s.classList.toggle("fl",s.scrollLeft>4);s.classList.toggle("fr",s.scrollLeft+s.clientWidth<s.scrollWidth-4)};
 $("#gs").addEventListener("scroll",fade,{passive:true}); addEventListener("resize",fade);
 $("#gs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;g=+b.dataset.g;nshow=20;document.querySelectorAll("#gs .qd").forEach(x=>x.setAttribute("aria-checked",x===b));b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});list()});
+/* 내규에 거의 안 쓰인 일상 말 → 내규에서 쓰는 말. 찾은 곳이 NEAR 이하일 때만 권한다(핸드폰은 서식 칸 이름으로만 한 번 나와서 0곳으로 자르면 안 됨). 개정으로 짝이 안 맞게 되면 내규화면검사.js 가 잡는다 */
+const NEAR=3, ALT=[["핸드폰 스마트폰","통신보조비 휴대전화"],["핸드폰비 휴대폰비 폰비 전화비 통신비 통신요금","통신보조비"],["월급 봉급","보수 급여"],["보너스","상여금 성과급"],
+  ["야근 잔업 시간외근무","초과근무 연장근무"],["특근","휴일근무"],["월차 반차","연차휴가"],["연가보상 연차수당","연차휴가보상비"],["보상휴가","대체휴무"],["예비군 민방위","공가"],["시차출퇴근 탄력근무","유연근무"],
+  ["경조휴가","특별휴가 경조사"],["경조금 축의금 조의금 부의금","경조사"],["시말서","경위서"],["진급","승진"],["전근","전보"],["투잡 겸업","겸직"],["무기계약직","업무직"],["희망퇴직","명예퇴직"],
+  ["유류비 기름값","유류대 주유"],["톨비","통행료"],["주차비","주차료"],["회사차 관용차","업무용차량 공용차량"],["밥값 급식비","식비 식대"],["법카","법인카드"],["강의료","외부강의 사례금"],
+  ["김영란법","청탁금지 부정청탁"],["뇌물","금품"],["성추행","성희롱 성폭력"],["왕따","괴롭힘"],["내부고발","공익신고 부패신고"],
+  ["맞춤형복지","선택적복지 복지포인트"],["자녀학비 등록금","학자금"],["동아리","동호회"],["유니폼","근무복"],["노조","노동조합"],["패스워드","비밀번호"],["피씨","PC 컴퓨터"],["시시티브이","CCTV 영상정보처리기기"]].map(p=>p.map(x=>x.split(" ")));
+const cnt=w=>{const s=w.split(" ").map(sq);return index().reduce((n,d)=>n+(g<0||d.r.g===g?d.b.filter(b=>s.every(t=>b.s.includes(t))).length:0),0)};
+function alt(ts){ // 친 낱말만 바꿔 넣어 보고, 그래도 없으면 바꾼 낱말 하나로
+  const o=new Map();
+  for(const [k,ws] of ALT)for(const w of ws){
+    const i=ts.findIndex(t=>k.includes(t)); if(i<0)continue;
+    for(const x of [ts.map((t,j)=>j===i?w:t).join(" "),w]){const n=cnt(x);if(n){o.set(x,n);break}}
+  }
+  return o.size?`<div class="alt"><span>내규에서는 이렇게 써요</span>${[...o].map(([w,n])=>`<button type="button" class="qd" data-alt="${esc(w)}">${esc(w)}<i>${n}</i></button>`).join("")}</div>`:"";
+}
 let ask=0;
 function list(){
   const ts=terms(); $("#qclear").hidden=!q; $("#src").hidden=!!ts.length;
@@ -419,9 +437,9 @@ function list(){
   const sqs=ts.map(sq), re=rx(ts), has=s=>sqs.every(t=>s.includes(t));
   const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:has(d.n),h:d.b.filter(b=>has(b.s)).map(b=>({...b,w:has(b.h)})).sort((a,b)=>b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
     .sort((a,b)=>b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
-  const tot=found.reduce((s,d)=>s+d.h.length,0);
-  out.innerHTML=found.length?`<p class="say">내규 <b>${found.length}</b>개에서 <b>${tot}</b>곳을 찾았어요.</p>`+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">내규 ${found.length-nshow}개 더 보기</button>`:"")
-    :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 내규가 없어요.<br>낱말을 줄이거나 다른 말로 찾아 보세요.</p>`;
+  const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
+  out.innerHTML=found.length?`<p class="say">내규 <b>${found.length}</b>개에서 <b>${tot}</b>곳을 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">내규 ${found.length-nshow}개 더 보기</button>`:"")
+    :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 내규가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
   list.f=found; list.re=re;
 }
 function hit(r,b,re){
@@ -433,6 +451,7 @@ function hit(r,b,re){
 const label=b=>b.no?b.no+(b.t?`(${b.t})`:""):b.t||"머리글";
 out.addEventListener("click",e=>{
   const m=e.target.closest("[data-more]"); if(m){const d=list.f.find(x=>x.r.i===m.dataset.more);m.outerHTML=d.h.slice(3).map(b=>hit(d.r,b,list.re)).join("");return}
+  const a=e.target.closest("[data-alt]"); if(a){qi.value=q=a.dataset.alt;nshow=20;list();scrollTo(0,0);qi.focus({preventScroll:true});if(matchMedia("(pointer:coarse)").matches)qi.blur();return}
   if(e.target.closest("#more")){nshow+=20;const y=scrollY;list();scrollTo(0,y)}
 });
 let tmr; qi.addEventListener("input",()=>{clearTimeout(tmr);$("#qclear").hidden=!qi.value;tmr=setTimeout(()=>{q=qi.value;nshow=20;list()},160)});
