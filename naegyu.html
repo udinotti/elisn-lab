@@ -23,7 +23,6 @@ if(/iP(hone|ad|od)|Android|Mobile/i.test(navigator.userAgent)||(navigator.platfo
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-<script>if(/[?&]side\b/.test(location.search))document.documentElement.classList.add("side")</script>
 <style>
 /* 토스 느낌: 회색 바탕 + 흰 카드, 굵고 큰 글씨, 파란 포인트 하나, 테두리 대신 여백 */
 :root{
@@ -253,6 +252,13 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .ln.hg{padding-left:calc(var(--l,0)*14px + 1.25em);text-indent:-1.25em}
 .am{display:inline-block;max-width:100%;text-indent:0;font-size:12px;color:var(--muted)}
 .pic{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--fill);color:var(--muted);font-size:13px}
+/* 별표·별지 그림: 칸 너비에 맞춰 보이고, 줄어든 그림은 누르면 원래 크기(옆으로 밀어 봄) ↔ 맞춤 */
+.im{display:block;max-width:100%;overflow-x:auto;text-indent:0;-webkit-overflow-scrolling:touch}
+.im button{display:block;padding:0;border:0;border-radius:6px;background:#fff;cursor:zoom-in;max-width:100%}
+.im button:disabled{cursor:default}
+.im img{display:block;max-width:100%;height:auto;border-radius:6px}
+.im.z button{max-width:none;width:max-content;cursor:zoom-out}.im.z img{max-width:none}
+.kt:has(.im:not(.z)) table{width:100%;table-layout:fixed}
 .kt{margin:10px 0;max-width:100%;container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .kt table{border-collapse:collapse;font-size:13.5px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums}
 .kt th,.kt td{border:1px solid var(--frame);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word;min-width:3.2em}
@@ -264,9 +270,6 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .bx{margin:10px 0;padding:10px 14px;border:1px solid var(--frame);border-radius:12px}
 .src{margin:28px 2px 0;font-size:12.5px;line-height:1.7;color:var(--muted)}
 .totop:not([hidden]){display:grid!important}
-/* 기준 옆 칸으로 열렸을 때: 머리는 바깥 창이 그려서 감춘다 */
-.side .brand,.side .top1,.side .labbar,.side .say.hd{display:none}
-.side body{padding-inline:14px}.side header{padding-block:12px 4px}.side .wrap{padding-bottom:72px}
 @media (max-width:370px){.brand .mark{width:38px;height:38px}}
 @media (max-width:480px){
   body{font-size:14.5px;padding-inline:12px}
@@ -281,7 +284,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
   .art .no{min-width:3.9em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
-@media print{header,.back,.db,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.kt{overflow:visible}}
+@media print{header,.back,.db,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.kt{overflow:visible}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -347,7 +350,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden
 }
 showTheme();
 
-const SIDE=document.documentElement.classList.contains("side"); // 기준 옆 칸(iframe)으로 열림: 뒤로가기 기록을 남기지 않는다
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const out=$("#out"), qi=$("#q");
 let L=null, T=null, wait=null, IDX=null, byId={}, g=-1, q="", nshow=20, listY=0, cur=null;
@@ -380,11 +382,12 @@ const href=(id,k)=>"#"+id+(k?"/"+encodeURIComponent(k):"");
 let going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
 const backName=()=>q.trim()?"찾은 결과":"내규 목록";
 const depth=()=>(history.state&&history.state.d)||0;
-function go(h){ if(!cur)listY=scrollY; SIDE?history.replaceState(null,"",h||"#"):history.pushState({d:depth()+1},"",h||location.pathname+location.search); route(); }
+function go(h){ if(!cur)listY=scrollY; history.pushState({d:depth()+1},"",h||location.pathname+location.search); route(); }
 function route(){
   let [id,k]=location.hash.slice(1).split("/"); try{k=k&&decodeURIComponent(k)}catch(_){k=""}
   const r=byId[id]; going=false; $("#hd").hidden=!!r;
-  $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로 $("#src").hidden=!r&&!!q;
+  $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로
+  $("#src").hidden=!r&&!!q;
   if(r){cur=r;doc(r,k)} else {cur=null;document.title=제목;list();requestAnimationFrame(()=>scrollTo(0,listY))}
 }
 addEventListener("popstate",route);
@@ -441,7 +444,11 @@ $("#qclear").addEventListener("click",()=>{qi.value=q="";list();qi.focus()});
 /* 내규 하나: 조문 줄을 누르면 그 조문 본문이 열린다 */
 const CV=`<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const AM=/(<\s*(?:개\s*정|신\s*설|삭\s*제|본조|전문|제목|종전|시행|\d)[^<>]{0,160}>|\[\s*(?:본조|전문|제목|종전|시행)[^\[\]]{0,160}\])/g;
-const inl=(s,re,r)=>s.split(AM).map((x,i)=>i%2?`<span class="am">${hl(x,re)}</span>`:x.split("[그림]").map(y=>hl(y,re)).join(`<span class="pic">그림은 ${r.s?"ALIO 원문":"원문 파일"}에서 볼 수 있어요</span>`)).join("");
+// 별표·별지 그림(원본/내규그림.json): 펼치는 조각의 그림을 차례로 [그림] 자리에 넣는다. 짝이 없으면 원문 안내
+let pics=[], picT="";
+const noPic=r=>`<span class="pic">그림은 ${r.s?"ALIO 원문":"원문 파일"}에서 볼 수 있어요</span>`;
+const pic=r=>{const g=pics.shift();return g?`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></button></span>`:noPic(r)};
+const inl=(s,re,r)=>s.split(AM).map((x,i)=>i%2?`<span class="am">${hl(x,re)}</span>`:x.split("[그림]").map((y,j)=>(j?pic(r):"")+hl(y,re)).join("")).join("");
 const LV=[[/^[①-⑳㉑-㉟]/,0],[/^\d{1,2}(의\d+)?\.\s/,1],[/^[가-하]\.\s/,2],[/^\d{1,2}\)\s?/,3],[/^[가-하]\)\s?/,4],[/^(\(\d{1,2}\)|\([가-하]\))/,4],[/^[-·ㆍ∙○ㅇ◦❍□▶※*]\s/,1]];
 function line(s,re,r){ const m=LV.find(x=>x[0].test(s)); return `<p class="ln${m?" hg":""}"${m&&m[1]?` style="--l:${m[1]}"`:""}>${inl(s,re,r)}</p>`; }
 function parts(p,re,r){ return (p||[]).map(x=>typeof x==="string"?line(x,re,r):x.box?`<div class="bx">${parts(x.box,re,r)}</div>`:(x.cap?`<p class="cap">${hl(x.cap,re)}</p>`:"")+tbl(x,re,r)).join(""); }
@@ -451,8 +458,7 @@ function tbl(x,re,r){
 }
 function doc(r,k){
   document.title=제목.replace("공단 내규 |",()=>r.n+" | 공단 내규 |"); scrollTo(0,0);
-  const back=SIDE?`<a class="back tolist" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>${backName()}</a>`:""; // 옆 칸은 위 머리가 없어서 여기에 둔다
-  const head=d=>`${back}<section class="card doc"><h2>${esc(r.n)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</h2><p class="dm">${esc(L.g[r.g])} · ${r.d} 개정${r.c?` · 조문 ${r.c}개`:""}${r.o?` · ALIO에는 ${r.o} 판이 있어요`:""}</p><div class="db">${r.s?`<a class="chipbtn primary" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=${r.s}" target="_blank" rel="noopener">ALIO 원문 보기 ↗</a>`:""}${d?`<button type="button" class="chipbtn" id="all">모두 펼치기</button>`:""}</div>${d&&d.v&&d.v.length>1?`<details class="hist"><summary>개정 이력 ${d.v.length}번</summary><p>${d.v.map(x=>`<span>${esc(x)}</span>`).join("")}</p></details>`:""}</section>`;
+  const head=d=>`<section class="card doc"><h2>${esc(r.n)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</h2><p class="dm">${esc(L.g[r.g])} · ${r.d} 개정${r.c?` · 조문 ${r.c}개`:""}${r.o?` · ALIO에는 ${r.o} 판이 있어요`:""}</p><div class="db">${r.s?`<a class="chipbtn primary" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=${r.s}" target="_blank" rel="noopener">ALIO 원문 보기 ↗</a>`:""}${d?`<button type="button" class="chipbtn" id="all">모두 펼치기</button>`:""}</div>${d&&d.v&&d.v.length>1?`<details class="hist"><summary>개정 이력 ${d.v.length}번</summary><p>${d.v.map(x=>`<span>${esc(x)}</span>`).join("")}</p></details>`:""}</section>`;
   if(r.x){out.innerHTML=head()+`<p class="empty">이 내규는 ALIO 원문에서 볼 수 있어요.</p>`;return}
   if(!T){out.innerHTML=head()+`<p class="empty">본문을 받는 중이에요…</p>`;text().then(()=>{if(cur===r)doc(r,k)},()=>{if(cur===r)out.querySelector(".empty").textContent="본문을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요."});return}
   const d=T[r.i], re=q.trim()?rx(terms()):null; let h="", open=false, last="";
@@ -466,16 +472,16 @@ function doc(r,k){
     h+=!b.p.length||b.del?`<div class="art off"><summary>${b.del?`<span class="no">${esc(no)}</span><span class="tt">${inl(flat(b.p)[0]||"삭제",null,r)}</span>`:tt}</summary></div>`:`<details class="art" data-i="${i}"><summary>${tt}${CV}</summary></details>`;
   });
   card(false); out.innerHTML=head(d)+h;
-  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;e.insertAdjacentHTML("beforeend",`<div class="bd">${parts(d.b[+e.dataset.i].p,re,r)}</div>`)};
+  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";pics=[...(L.pic?.[r.i]?.[b.t]||[])];e.insertAdjacentHTML("beforeend",`<div class="bd">${parts(b.p,re,r)}</div>`);pics=[]};
   out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState(history.state,"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`); if(e){fill(e);e.dataset.auto=1;e.open=true;requestAnimationFrame(()=>e.firstElementChild.scrollIntoView({block:"start"}))}
 }
 function toList(){ if(going)return;
-  if(!SIDE&&depth()>0){going=true;history.back();setTimeout(()=>{going=false},700)} else {history.replaceState(history.state,"",location.pathname+location.search);route()} }
+  if(depth()>0){going=true;history.back();setTimeout(()=>{going=false},700)} else {history.replaceState(history.state,"",location.pathname+location.search);route()} }
 document.addEventListener("click",e=>{const a=e.target.closest(".tolist");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();toList()},true);
 
-/* Esc: 누를 때마다 한 단계씩 밖으로. 펼친 조문 → 내규 → 찾은 말 → 고른 분류 → 내규 첫 화면(여기서 멈춤, 옆 칸이면 칸을 닫음) */
+/* Esc: 누를 때마다 한 단계씩 밖으로. 펼친 조문 → 내규 → 찾은 말 → 고른 분류 → 내규 첫 화면(여기서 멈춤) */
 function stepOut(){
   if(cur){
     const os=[...out.querySelectorAll("details[open]")];
@@ -492,12 +498,17 @@ function stepOut(){
 }
 addEventListener("keydown",e=>{
   if(e.key!=="Escape"||e.isComposing||e.repeat||e.defaultPrevented||!L||!$("#tmenu").hidden)return; // 화면·글자 메뉴가 열려 있으면 그것만 닫힌다
-  if(stepOut())e.preventDefault(); else if(SIDE)parent.postMessage("elisn-side-close",location.origin);
+  if(stepOut())e.preventDefault();
 },true);
 
 // 인쇄: 펼친 조만 찍는다. 하나도 안 펼쳤으면 모두 펼쳐서 찍고 되돌린다
 addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector(".art[open]")){a.click();addEventListener("afterprint",()=>a.click(),{once:true})}
   out.querySelectorAll(".ch").forEach(h=>{const c=h.nextElementSibling;h.classList.toggle("np",!!c&&c.matches(".card")&&!c.querySelector(".art[open],:scope>.bd"))})});
+// 그림: 줄어들어 보일 때만 누를 수 있게, 못 받으면 원문 안내로
+const fitPics=()=>out.querySelectorAll(".im:not(.z) button").forEach(b=>{const i=b.firstElementChild;if(i.clientWidth)b.disabled=i.clientWidth>=+i.getAttribute("width")});
+out.addEventListener("load",fitPics,true); addEventListener("resize",fitPics);
+out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
+out.addEventListener("click",e=>{const b=e.target.closest(".im button");if(!b)return;const z=b.parentElement.classList.toggle("z");b.setAttribute("aria-pressed",z);b.title=z?"맞춰 보기":"크게 보기";if(!z)fitPics()});
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
