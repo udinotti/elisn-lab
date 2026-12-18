@@ -193,6 +193,13 @@ html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: �
 .back[hidden]{display:none!important}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:6px 10px 6px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .back svg{width:18px;height:18px}
+/* 내규 안: 위 막대를 붙여 두고, 제목 칸이 지나가면 지금 보는 내규 이름을 띄운다(어디로 왔는지 늘 알게) */
+.crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:var(--ink);opacity:0;transition:opacity .2s}
+.crumb.on{opacity:1}
+.indoc header{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+.indoc .art>summary{scroll-margin-top:60px}
+.art.here>summary{animation:here 1.8s ease-out} /* 찾아서 들어온 조문: 잠깐 물들였다가 빠진다 */
+@keyframes here{0%,45%{background:color-mix(in srgb,var(--accent) 16%,transparent)}100%{background:transparent}}
 @media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.row:hover,.art>summary:hover,.hit:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}}
 .top1{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .top1 .theme{margin-top:0}
@@ -303,7 +310,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 </style>
 <div class="wrap">
 <header>
-  <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><a class="back tolist" id="tolist" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>내규 목록</span></a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
+  <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><a class="back tolist" id="tolist" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>내규 목록</span></a><span class="crumb" id="crumb" aria-hidden="true"></span><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
   <div id="hd">
   <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>공단 내규</h1><small>한국승강기안전공단 규정·규칙·지침</small></div></div>
   <div class="q"><button class="qgo" id="qgo" type="button" aria-label="찾기" title="찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="내규 찾기" placeholder="제목이나 조문 글로 찾기 (예: 출장 숙박비)"><button class="qclear" id="qclear" type="button" hidden>지우기</button></div>
@@ -394,7 +401,7 @@ const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).
 const key=(d,i)=>{const b=d.b[i];return b.k==="a"&&d.b.findIndex(x=>x.no===b.no)===i?b.no:"b"+i};
 const at=(d,k)=>{const i=/^b\d+$/.test(k)?+k.slice(1):d.b.findIndex(x=>x.no===k);return d.b[i]?i:-1};
 const href=(id,k)=>"#"+id+(k?"/"+encodeURIComponent(k):"");
-let show=null, going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
+const crumb=$("#crumb"); let show=null, going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
 const backName=()=>q.trim()?"찾은 결과":"내규 목록";
 const depth=()=>(history.state&&history.state.d)||0;
 // 상태 d: 이 페이지에서 들어온 걸음 수, l: 목록에서부터 걸음 수(내규에서 내규로 건너가도 목록으로 한 번에 돌아가게. 0이면 주소로 바로 연 것), y: 떠날 때 보던 자리
@@ -403,7 +410,7 @@ function go(h,from){ const s=history.state||{}; if(!cur)listY=scrollY; else hist
 function route(){
   let [id,k]=location.hash.slice(1).split("/"); try{k=k&&decodeURIComponent(k)}catch(_){k=""}
   const r=byId[id]; going=false; if(r&&r===cur&&show){show(k,(history.state||{}).y);return} // 같은 내규 안에서는 펼쳐 둔 것을 그대로 두고 자리만 옮긴다
-  show=null; $("#hd").hidden=!!r;
+  show=null; $("#hd").hidden=!!r; document.body.classList.toggle("indoc",!!r); crumb.textContent=r?r.n:""; crumb.classList.remove("on");
   $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로
   $("#src").hidden=!r&&!!q;
   if(r){cur=r;doc(r,k)} else {cur=null;document.title=제목;list();requestAnimationFrame(()=>scrollTo(0,listY))}
@@ -587,7 +594,10 @@ function doc(r,k){
     $("#fclear").addEventListener("click",()=>{f.value="";find();f.focus()}); doc.clear=()=>{if(!f.value)return false;f.value="";find();return true} } else doc.clear=()=>false;
   show=(k,y)=>{ const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`);
     if(e){if(e.hidden)doc.clear();fill(e);if(!e.open){e.dataset.auto=1;e.open=true}}
-    if(y===undefined&&!e)return; requestAnimationFrame(()=>{ if(y!==undefined)scrollTo(0,y); if(!e)return; const b=e.getBoundingClientRect(); if(y===undefined||b.bottom<0||b.top>innerHeight)e.firstElementChild.scrollIntoView({block:"start"}) }) };
+    if(y===undefined&&!e)return; requestAnimationFrame(()=>{ if(y!==undefined)scrollTo(0,y); if(!e)return; const b=e.getBoundingClientRect(); if(y===undefined||b.bottom<0||b.top>innerHeight){ const t=e.firstElementChild;
+      if(y===undefined&&!matchMedia("(prefers-reduced-motion:reduce)").matches)setTimeout(()=>t.scrollIntoView({block:"start",behavior:"smooth"}),scrollY<10?300:0); // 새로 열면 내규 제목을 잠깐 보인 뒤 조문까지 미끄러져 간다
+      else t.scrollIntoView({block:"start"}) }
+    if(y===undefined){e.classList.remove("here");void e.offsetWidth;e.classList.add("here")} }) };
   if(k)show(k);
 }
 const snip=(s,re)=>{re.lastIndex=0;const m=re.exec(s);re.lastIndex=0;if(m&&m.index>46)s="…"+s.slice(Math.max(0,m.index-30));return hl(s.slice(0,150),re)};
@@ -624,7 +634,7 @@ const fitPics=()=>out.querySelectorAll(".im:not(.z) button").forEach(b=>{const i
 out.addEventListener("load",fitPics,true); addEventListener("resize",fitPics);
 out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
 out.addEventListener("click",e=>{const b=e.target.closest(".im button");if(!b)return;const z=b.parentElement.classList.toggle("z");b.setAttribute("aria-pressed",z);b.title=z?"맞춰 보기":"크게 보기";if(!z)fitPics()});
-const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
+const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
