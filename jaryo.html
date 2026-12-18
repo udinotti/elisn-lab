@@ -259,6 +259,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .art.off .no{color:var(--muted)}
 .art>.bd{background:color-mix(in srgb,var(--surface),var(--bg) 65%);border-top:1px solid var(--line)} /* 펼친 내용은 한 톤 들어간 바탕으로, 누르는 줄과 구분 */
 .bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
+.fm{display:grid;gap:8px}.ftx{margin-top:8px}.ftx>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:4px 0}
 .bd{padding:11px 18px 14px;font-size:15px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
 .ln{margin:0 0 4px;padding-left:calc(var(--l,0)*14px)}
 .ln.hg{padding-left:calc(var(--l,0)*14px + 1.25em);text-indent:-1.25em}
@@ -528,6 +529,8 @@ function ties(s,id,no,bare){ // → [시작, 끝, 내규 번호, 조]
 let tie=null; // 지금 그리는 조각 {no, bare}. 없으면 잇지 않는다(부칙·장 머리글·삭제 줄)
 // 별표·별지 그림(원본/내규그림.json): 펼치는 조각의 그림을 차례로 [그림] 자리에 넣는다. 짝이 없으면 원문 안내
 let pics=[], picT="";
+const fimg=(g,t)=>`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(t)} 원문"></button></span>`;
+const prefetch=r=>{const F=L.form?.[r.i];if(!F||navigator.connection?.saveData)return;const fs=Object.values(F).flat().map(g=>"images/naegyu/"+g[0]);let k=0;const go=()=>{if(k<fs.length&&cur===r){fetch(fs[k++],{priority:"low"}).catch(()=>{}).finally(()=>setTimeout(go,300))}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,1500)}; // 보고 있는 내규의 서식 그림만 뒤에서 하나씩 받아 둔다
 const noPic=r=>`<span class="pic">그림은 원문에서 볼 수 있어요</span>`;
 const pic=r=>{const g=pics.shift();return g?`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></button></span>`:noPic(r)};
 function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 끊기지 않게 줄 전체에서 자리를 먼저 잡는다
@@ -562,8 +565,8 @@ function doc(r,k){
     const tt=`${no?`<span class="no${b.no?"":" w"}">${esc(no)}</span>`:""}<span class="tt">${esc(t).replace(/(&lt;.*?&gt;)/g,"<small>$1</small>")}</span>`;
     h+=!b.p.length||b.del?`<div class="art off" data-i="${i}"><summary>${b.del?`<span class="no">${esc(no)}</span><span class="tt">${inl(flat(b.p)[0]||"삭제",null,r)}</span>`:tt}</summary></div>`:`<details class="art" data-i="${i}"><summary>${tt}${CV}</summary></details>`;
   });
-  card(false); out.innerHTML=head(d)+h;
-  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];e.insertAdjacentHTML("beforeend",`<div class="bd">${parts(b.p,re,r)}</div>`);pics=[];tie=null};
+  card(false); out.innerHTML=head(d)+h; prefetch(r);
+  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);pics=[];tie=null};
   out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
