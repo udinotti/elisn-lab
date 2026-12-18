@@ -497,8 +497,8 @@ function ties(s,id,no,bare){ // → [시작, 끝, 내규 번호, 조]
     const a=m.index, z=a+m[0].length;
     if(m[0][0]==="."||m[0][0]==="。"){ if(!/\d$/.test(t.slice(0,a))){seen=false;ctx=bare?id:"";end=z} continue }
     if(m[1]){
-      let k=nm(m[1]), e=z; const more=/^\s*(시행규칙|시행세칙)/.exec(t.slice(z)); if(more){k+=nm(more[1]);e+=more[0].length} else if(/^\s*시행령/.test(t.slice(z)))k="";
-      ctx=N.get(k)||""; seen=ctx!==id; end=e; if(ctx&&ctx!==id)o.push([a,e,ctx,""]); continue;
+      let k=nm(m[1]), e=z; const more=/^\s*(시행규칙|시행세칙)/.exec(t.slice(z)); if(more){k+=nm(more[1]);e+=more[0].length} else if(/^\s*시행령/.test(t.slice(z)))k+="시행령";
+      ctx=N.get(k)||""; seen=ctx!==id; end=e; if(ctx&&ctx!==id)o.push([a,e,ctx,""]); else if(!ctx&&L.ext&&L.ext[k])o.push([a,e,"@"+L.ext[k],""]); continue; // 법령·고시 이름은 법령·자료 화면으로
     }
     const gap=t.slice(end,a), n=m[0].replace(/\s/g,""); let to;
     if(!t.slice(0,a).trim()&&/^\s*[(（]/.test(t.slice(z))){end=z;continue} // 줄 첫머리 「제2조(경과조치)」는 제목
@@ -533,7 +533,7 @@ function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 
   const ts=[...s.matchAll(AM)].map(m=>[m.index,m.index+m[0].length]); for(const m of s.matchAll(/\[그림\]/g))ts.push([m.index,m.index+4,""]);
   if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare)); ts.sort((a,b)=>a[0]-b[0]);
   let h="",p=0; for(const [a,z,to,n] of ts){ if(a<p)continue; h+=put(p,a); p=z;
-    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
+    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="@"?`<a class="jo" href="jaryo.html#${to.slice(1)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
   return h+put(p,s.length);
 }
 const LV=[[/^[①-⑳㉑-㉟]/,0],[/^\d{1,2}(의\d+)?\.\s/,1],[/^[가-하]\.\s/,2],[/^\d{1,2}\)\s?/,3],[/^[가-하]\)\s?/,4],[/^(\(\d{1,2}\)|\([가-하]\))/,4],[/^[-·ㆍ∙○ㅇ◦❍□▶※*]\s/,1]];

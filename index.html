@@ -909,7 +909,7 @@ html.vtimg::view-transition-group(elisn-card){animation:none;transform-origin:0 
     <section><h3>의견 남기기</h3><button type="button" class="chipbtn primary ft-btn" data-act="feedback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>의견 남기기 →</button></section>
     <section class="wide"><h3>앱처럼 쓰기 (인터넷 없이)</h3><p id="installtxt">한 번 열어 두면 조항 자료와 원문이 기기에 저장돼, 기계실이나 공사 중인 건물처럼 신호가 없는 곳에서도 검색과 원문 보기가 돼요. 새 자료는 인터넷이 될 때 저절로 받아져요.<br>아래 버튼을 누르면 쓰는 기기에 맞는 설치 방법을 알려 줘요.</p><button type="button" class="chipbtn primary ft-btn" id="install" hidden>홈 화면에 추가</button><p class="installhow" id="installhow" hidden></p></section>
   </div>
-  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.18.1"</script>버전 v2026.12.18.1 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
+  <p class="ft-meta"><script>window.ELISN_VER="v2026.12.18.2"</script>버전 v2026.12.18.2 · 현행 고시 행정안전부고시 제2022-18호(2022.3.2 시행) 기준</p>
 <script>/* 운영자 본인 방문 빼기: 주소의 #은 아래에서 곧 지워져 집계 파일의 #toggle-goatcounter가 못 읽는다 */if(location.hash==="#no-count"){localStorage.setItem("skipgc","t");alert("이 브라우저의 방문은 이제 통계에 안 세어요")}</script>
   <p class="ft-copy">Copyright ⓒ 2026 ELISN. Created by 김찬호.</p>
 </footer>
@@ -923,6 +923,7 @@ html.vtimg::view-transition-group(elisn-card){animation:none;transform-origin:0 
     <div class="sm-h"><h2 id="smttl">메뉴</h2><button type="button" class="chipbtn" id="smclose">닫기</button></div>
     <h3>관련 자료</h3>
     <a class="sm-i" id="smrules" href="naegyu.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5a2 2 0 0 1 2-2h12v18H6.5A1.5 1.5 0 0 1 5 19.5zm0 0A1.5 1.5 0 0 1 6.5 18H19M9 7.5h6"/></svg><span><b>공단 내규</b><small>규정과 지침을 찾아 읽어요</small></span></a>
+    <a class="sm-i" id="smlaws" href="jaryo.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zm14 0-3 7a3 3 0 0 0 6 0z"/></svg><span><b>법령·자료</b><small>법·고시·민원 질의·부품 절차서</small></span></a>
     <h3>화면 설정</h3>
     <div class="tmenu" id="tmenu"></div>
   </nav>
@@ -1941,7 +1942,8 @@ function render0(){ closeTip();
     `${part.slice(0,40).map(o=>card(o.x,rxs,isStd)).join("")}</div></div>`:"";
   const tail=partBlock;
   const sxH=!isStd&&!lv&&!favOnly&&!fOn&&q.trim()?stdHits(q):[]; $("#stdcnt").hidden=!sxH.length; $("#stdcnt").textContent=sxH.length?` · ${sxH.length}`:""; // 검사기준 검색: 맞는 표준화 자료(기준적용일과 상관없이)를 함께 보인다
-  const endFb=`<p class="endfb">찾는 조항이 없나요? <button type="button" class="linkbtn nofb">의견 남기기</button></p>`; // 결과를 다 본 뒤 맨 끝에 한 줄
+  const qq=q.trim().slice(0,60), toLaw=qq&&!isStd?`<p class="endfb">법령·고시에서도 찾기: <a href="jaryo.html?q=${encodeURIComponent(qq)}">「${esc(qq)}」 →</a></p>`:""; // 법령·자료(lab) 화면으로 같은 말 넘기기
+  const endFb=toLaw+`<p class="endfb">찾는 조항이 없나요? <button type="button" class="linkbtn nofb">의견 남기기</button></p>`; // 결과를 다 본 뒤 맨 끝에 한 줄
   // 즐겨찾기 중 맞는 게 없을 때: 걸린 조건(허가일·검색어)만 짚고, 그 조건을 바로 푸는 버튼을 둔다 (2026-10-03 운영자)
   const offB=`<button class="chipbtn" type="button" data-act="filteroff">거르기 끄기</button>`;
   if(lv){ out.innerHTML=(fold?`<details class="tfold"${tfoldOpen?" open":""}><summary>항목으로 찾기</summary>${topicPanel(false,fgCnt)}</details><div class="cardhead">불합격 기준 ${fgN.toLocaleString()}건</div>`:"")+(fgN?`<div class="list">${fgHtml}</div>`:`<p class="empty-msg">조건에 맞는 불합격 항목이 없어요. 거르기를 끄면 다시 보여요.<br>${offB}${q.trim()?` <button class="chipbtn" type="button" data-act="qclear">검색어 지우기</button>`:""}</p>`); return; }
@@ -1957,7 +1959,7 @@ function render0(){ closeTip();
     out.innerHTML=`<p class="empty-msg">${msg}</p>`+tail;return}
   if(!res.length&&fOn){ const hq=!!q.trim(), qb=`<button class="chipbtn" type="button" data-act="qclear">검색어 지우기</button>`, db=`<button class="chipbtn" type="button" data-act="dclear">기준적용일 지우기</button>`;
     out.innerHTML=`<p class="empty-msg">불합격 항목만으로 거른 결과가 없어요. 거르기를 끄면 다시 보여요.<br>${offB}${hq?" "+qb:""}${useDate?" "+db:""}</p>`+tail;return}
-  if(!res.length){out.innerHTML=`<p class="empty-msg">${useDate&&!q.trim()?"이 기준적용일에 적용되는 조항이 없어요. 날짜나 종류를 바꿔 보세요.":useDate?"이 기준적용일에 모든 낱말이 맞는 조항은 없어요.":"모든 낱말이 맞는 조항이 없어요. 낱말을 줄이거나 다른 말로 찾아보세요 (예: \"상부\" 대신 \"지붕\")."}<br><span class="nofbl">찾는 조항이 없나요? <button type="button" class="linkbtn nofb">의견 남기기</button></span></p>`+(sxH.length?stdSection(sxH,rxs,"c",useDate):"")+tail;return}
+  if(!res.length){out.innerHTML=`<p class="empty-msg">${useDate&&!q.trim()?"이 기준적용일에 적용되는 조항이 없어요. 날짜나 종류를 바꿔 보세요.":useDate?"이 기준적용일에 모든 낱말이 맞는 조항은 없어요.":"모든 낱말이 맞는 조항이 없어요. 낱말을 줄이거나 다른 말로 찾아보세요 (예: \"상부\" 대신 \"지붕\")."}<br><span class="nofbl">찾는 조항이 없나요? <button type="button" class="linkbtn nofb">의견 남기기</button></span></p>`+(sxH.length?stdSection(sxH,rxs,"c",useDate):"")+tail+toLaw;return}
   const topics=!q.trim()&&!favOnly&&hasTopics(isStd)?(fold?`<details class="tfold"${tfoldOpen?" open":""}><summary>항목으로 찾기</summary>${topicPanel(isStd)}</details>`:topicPanel(isStd)):""; // 항목으로 찾기: 종류마다 따로 만든 말로 (다른 종류의 표준화 자료는 분류가 엘리베이터 것이라 뺀다)
   if(home){ out.innerHTML=topics+`<p class="empty-msg firstmsg">검색하거나 위 주제를 눌러 조항을 찾아보세요.</p>`+endFb; return; } // 첫 화면: 조항 카드 대신 안내 한 줄 (2026-11-13)
   out.innerHTML=topics+(fold?`<div class="cardhead">${isStd?"자료":"조항"} ${res.length.toLocaleString()}건</div>`:"")+`<div class="list">${res.slice(0,limit).map(o=>exclSel?card(o.x,rxs,false,false,whyNot(o.x,d)):card(o.x,rxs,isStd)).join("")}</div>`+
@@ -3068,7 +3070,7 @@ Promise.all([...["data/criteria.json","data/standardization.json","data/fixes.js
   $("#smclose").addEventListener("click",()=>sm.close());
   sm.addEventListener("click",e=>{ if(e.target===sm) sm.close(); }); // 바깥(어두운 곳)을 누르면 닫힘
   // 메뉴가 뒤로가기 기록에 쌓은 한 칸을 내규 페이지로 바꿔 끼운다 → 내규에서 뒤로가기 한 번이면 보던 검색 결과로
-  $("#smrules").addEventListener("click",e=>{ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); const h=sm._h; sm._h=0; sm.close(); if(h) location.replace(e.currentTarget.href); else location.href=e.currentTarget.href; });
+  for(const id of ["#smrules","#smlaws"])$(id).addEventListener("click",e=>{ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); const h=sm._h; sm._h=0; sm.close(); if(h) location.replace(e.currentTarget.href); else location.href=e.currentTarget.href; });
 }
 })();
 </script>

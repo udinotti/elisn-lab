@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="승강기 법령·고시·민원 질의를 찾아보는 참고용 화면">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ELISN LAB">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>[LAB] 법령·자료 | ELISN 승강기 검사기준 길잡이</title>
+<!-- 화면 모드(자동·밝게·어둡게): 고른 값을 글자 그리기 전에 먼저 적용해 깜빡이지 않게 -->
+<script>try{var m=localStorage.getItem("elisn-lab-theme");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m;var z=+localStorage.getItem("elisn-lab-fz");if(z>=0.8&&z<=1.6)document.documentElement.style.setProperty("--fz",z)}catch(e){}
+// 폰·태블릿 판단은 여기 한 곳: 그리기 전에 정해야 폰에서 인쇄 버튼이 잠깐 보였다 사라지지 않는다. S펜 갤럭시는 hover가 되는 기기로 잡혀 기기 이름으로도 본다
+if(/iP(hone|ad|od)|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("mob")</script>
+<!-- 탭 아이콘: 연하늘 바탕에 파란 승강기 문, 가운데 노란 빛, 위에 파란 ▲ (토스 느낌) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23e8f3ff'/><rect x='11' y='13' width='42' height='41' rx='10' fill='%23ffe08a'/><rect x='11' y='13' width='18' height='41' rx='8' fill='%233182f6'/><rect x='35' y='13' width='18' height='41' rx='8' fill='%233182f6'/><path d='M32 4l5 5h-10z' fill='%233182f6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* 토스 느낌: 회색 바탕 + 흰 카드, 굵고 큰 글씨, 파란 포인트 하나, 테두리 대신 여백 */
+:root{
+  --bg:#f2f4f6; --surface:#ffffff; --fill:#f2f4f6;--chip:#ffffff; --track:#e5e8eb; --line:#e5e8eb;
+  --ink:#191f28; --sub:#4e5968; --muted:#5f6b7a;
+  --accent:#1b64da; --accent-press:#1550b8; --accent-soft:#e8f3ff; --banner:#d6e8ff; --bn-muted:#4d5866; --bn-accent:#1556c4; /* 하늘색 요약 상자 위 글자는 조금 더 진하게(대비 4.35→5.8, 2026-12-02) */ --on-accent:#ffffff;
+  --now:#067a48; --now-soft:#e5f8ef; --old:#5f6b7a; --old-soft:#f2f4f6;
+  --warn:#9a5300; --warn-soft:#fff3e0; --mark:rgba(255,196,0,.34); /* 밝은 화면 글자색은 흰·연한 바탕 위에서 대비 4.5:1 넘게 진하게 (인쇄검사 4-1 글자 대비 시험, 2026-11-27) */
+  --del:#e5484d; --star:#9a5b00; --star-soft:#fff4d6;
+  --edge:transparent; --lift:0 1px 3px rgba(0,27,55,.10); --frame:#d1d6db; --bgedge:#d1d6db; --bgsum:rgba(0,27,55,.07); --sumedge:transparent; --relchip:var(--surface); /* 밝은 화면에서 그림·안쪽 카드·「배경」 단추 테두리 */
+  color-scheme:light;
+  --sans:"Pretendard","Pretendard Variable","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#101013; --surface:#1d1d22; --fill:#2a2a31;--chip:#2a2a31; --track:#2a2a31; --line:#2e2e36;
+  --ink:#f2f2f5; --sub:#c4c4cc; --muted:#9696a1;
+  --accent:#4c9aff; --accent-press:#3182f6; --accent-soft:#18263d; --banner:#18263d; --bn-muted:#9696a1; --bn-accent:#4c9aff; --on-accent:#101013;
+  --now:#41d392; --now-soft:#143023; --old:#a0a0aa; --old-soft:#2a2a31;
+  --warn:#ffb547; --warn-soft:#3a2a12; --mark:rgba(255,196,0,.26);
+  --del:#ff7a7f; --star:#ffc53d; --star-soft:#3a2f12;
+  --edge:rgba(255,255,255,.06); --lift:none; --frame:rgba(255,255,255,.18); --bgedge:var(--edge); --bgsum:var(--edge); --sumedge:var(--frame); --relchip:#3a3a43; /* 어두운 화면 안쪽 카드 테두리가 안 보여 진하게 (2026-11-18) */
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101013; --surface:#1d1d22; --fill:#2a2a31;--chip:#2a2a31; --track:#2a2a31; --line:#2e2e36;
+  --ink:#f2f2f5; --sub:#c4c4cc; --muted:#9696a1;
+  --accent:#4c9aff; --accent-press:#3182f6; --accent-soft:#18263d; --banner:#18263d; --bn-muted:#9696a1; --bn-accent:#4c9aff; --on-accent:#101013;
+  --now:#41d392; --now-soft:#143023; --old:#a0a0aa; --old-soft:#2a2a31;
+  --warn:#ffb547; --warn-soft:#3a2a12; --mark:rgba(255,196,0,.26);
+  --del:#ff7a7f; --star:#ffc53d; --star-soft:#3a2f12;
+  --edge:rgba(255,255,255,.06); --lift:none; --frame:rgba(255,255,255,.18); --bgedge:var(--edge); --bgsum:var(--edge); --sumedge:var(--frame); --relchip:#3a3a43; /* 어두운 화면 안쪽 카드 테두리가 안 보여 진하게 (2026-11-18) */
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;padding-inline:16px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding-block:8px calc(88px + env(safe-area-inset-bottom,0px))} /* 아래 여백: 떠 있는 ↑ 버튼(48px)이 맨 아래 글자를 가리지 않게 */
+[hidden]{display:none!important} /* 배포본 머리글에도 있지만, 원본 파일만 열어도 숨김이 먹게 */
+html,button,summary{-webkit-tap-highlight-color:transparent} /* 폰에서 누를 때 잠깐 뜨는 파란 상자(누름 강조)를 화면 어디서든 없애기 (링크·글자 칸·눌리는 상자 모두) */
+:focus:not(:focus-visible){outline:0} /* 손으로 누른 뒤 남는 테두리도 없애고, 키보드로 옮길 때 테두리는 남긴다 */
+button:active{transform:scale(.97)}
+.qd:active{transform:none} /* 줄 안의 칩(종류·바로 고르기·연관 검색어·항목·연도)은 눌러도 작아지지 않게: 0.97배로 줄었다 돌아오며 글자가 위아래로 들썩였다. 인쇄검사가 막음 (2026-11-27 찬호님) */
+button{transition:transform .12s ease,background-color .15s ease,color .15s ease}
+
+/* 머리 */
+header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러감: 내리면 얇은 검색줄(.minibar)만 위에 붙는다 */
+/* PC: 위에 붙는 머리가 스크롤 첫 8px 동안 따라 올라가던 것 — 감싼 칸의 위 여백을 머리 안쪽으로 옮겨 처음부터 딱 고정 (보이는 모양은 같음, 2026-09-30) */
+@media (min-width:561px){.wrap{padding-top:0}header{padding-top:24px}}
+.brand{margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+.brand>.bt{flex:1;min-width:0}
+.brand .mark{flex:none;width:56px;height:56px;align-self:center} /* 제목 앞 아이콘 (탭 아이콘과 같은 그림): 제목·영문 두 줄 높이에 맞춰 가운데 */
+.brand .mark{border-radius:25%;box-shadow:0 0 0 1px light-dark(#e1ebf7,transparent)} /* 밝은 화면에선 아이콘 바탕(#e8f3ff)이 페이지 바탕과 거의 같아 경계가 안 보여서 옅은 파랑 테두리, 어두운 화면은 그대로 */
+.brand .home{color:inherit;text-decoration:none;cursor:pointer} /* 제목·아이콘을 누르면 처음 화면으로 */
+/* 화면 모드 버튼: 누르면 자동·밝게·어둡게 중에 고르는 메뉴가 열린다 */
+.tm{position:relative;flex:none}
+.tmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;min-width:216px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.tmenu button{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+/* 마우스를 올렸을 때 색 바뀜은 마우스가 있는 기기에서만 (S펜 지원 갤럭시처럼 hover만 되는 터치 기기도 빼려고 pointer:fine까지): 폰에서는 누른 뒤 호버 상태가 남아 선택을 풀어도 파랗게 남던 것 */
+@media (hover:hover) and (pointer:fine){.tmenu button:hover{background:var(--fill)}}
+.tmenu button:active{transform:none}
+.tmenu svg{width:18px;height:18px;flex:none;color:var(--muted)}
+/* 밝게·어둡게 줄: 그림이 글자보다 1px 높아 보여서(실측) 1px 내림. 자동 줄은 두 줄 글 가운데에 맞춰 둔다 */
+.tmenu [data-theme=light]>svg:first-child,.tmenu [data-theme=dark]>svg:first-child{position:relative;top:1px}
+.tmenu small{display:block;white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted);line-height:1.3}
+.tmenu .ck{margin-left:auto;color:var(--accent);opacity:0}
+/* 글자 크기: 조항 글(결과 칸)만 키운다 */
+#out,.sh-body,.cmp-body{zoom:var(--fz,1)}
+.tmenu .fz{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:6px;padding:10px 12px 4px 12px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.tmenu .fz span{flex:1;white-space:nowrap}
+.tmenu .fz output{min-width:2.8em;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tmenu .fz button{width:auto;flex:none;justify-content:center;padding:6px 10px;background:var(--fill);font-size:14px}
+.tmenu .fz button:disabled{opacity:.4;cursor:default}
+.tmenu [aria-checked=true]{color:var(--accent)}
+.tmenu [aria-checked=true] svg{color:var(--accent)}
+.tmenu [aria-checked=true] .ck{opacity:1}
+/* 왼쪽 여백·그림과 글자 사이는 그림 안 빈 칸까지 쳐서 오른쪽 여백과 맞춤(실측) */
+.theme{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--edge);background:var(--surface);color:var(--sub);border-radius:999px;padding:7px 12px 7px 9px;cursor:pointer;box-shadow:var(--lift);margin-top:2px;white-space:nowrap}
+/* 가운데 맞춤만 하면 그림이 '화면·글자' 글자보다 1px 높아 보여서(실측) 1px 내림
+   누를 때 찌그러져 보이던 것(2026-10-02): 그림을 top 대신 transform으로 내리고, 버튼을 한 장으로 줄어들게(will-change) */
+.theme{will-change:transform}
+.theme svg{width:18px;height:18px;transform:translateY(1px)}
+.theme .aa{display:none;font-size:16px;font-weight:800;line-height:1} /* 글씨(화면·글자)가 안 보이는 폰에서만 "가"를 보인다 */
+@media (hover:hover) and (pointer:fine){.theme:hover{color:var(--accent)}}
+.brand h1{word-break:keep-all;font-size:26px;line-height:1.3;margin:0;font-weight:800;letter-spacing:-.035em}
+.brand small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px;letter-spacing:.01em;padding-left:.073em}
+.brand small b{color:var(--accent);font-weight:800}
+.brand small i{font-style:italic;font-weight:500}
+.logo{color:var(--accent);letter-spacing:-.02em;font-weight:800;margin-right:4px}
+.intro{margin:-4px 0 16px;font-size:14px;color:var(--sub);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 제목 아래 한 줄 안내: 폰에서도 한 줄 (2026-11-10) */
+/* 글자처럼 보이는 가벼운 버튼 (의견 남기기) */
+.linkbtn{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 6px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+@media (hover:hover) and (pointer:fine){.linkbtn:hover{color:var(--accent);text-decoration-color:currentColor}}
+/* 맨 위 의견 남기기: 화면 모드 버튼 옆에 같은 모양으로 (폰에서는 말풍선만). 안내 글 끝에 붙어 있으면 그 문장에 대한 의견처럼 보여서 옮김 */
+/* 의견 남기기: 위쪽 도구 줄 버튼 + 결과가 없을 때·결과 맨 끝 안내 줄 */
+.endfb{text-align:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
+.endfb .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
+.nofbl{display:inline-block;margin-top:10px;font-size:14px}
+.nofbl .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
+.chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
+/* 맨 위로 */
+.totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.totop svg{width:22px;height:22px}
+.totop[hidden]{display:none}
+.mtop{display:none}
+@media (min-width:561px) and (hover:hover) and (pointer:fine){.minibar .mtop{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;margin-left:auto;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift)}.mtop svg{width:16px;height:16px}.totop{display:none!important}} /* 마우스 쓰는 넓은 화면만: 맨 위로 버튼을 얇은 검색줄 오른쪽에. 폰·태블릿(손가락)은 폭과 상관없이 오른쪽 아래 둥근 버튼 그대로 */
+/* 카드 아래 오른쪽 묶음(의견 남기기·원문): 자리가 모자라면 둘이 함께 다음 줄 오른쪽으로 내려가 '원문'만 혼자 떨어지지 않게 */
+.acts-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.fbico svg{display:none;pointer-events:none} /* PC는 글자 그대로, 폰 너비에서만 말풍선 */
+@media (max-width:480px){.fbico svg{display:block}}
+a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:12px 18px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}
+.controls{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:10px} /* 넓은 화면: 검색칸이 날짜 칸보다 길게(3:2), 날짜 칸은 280px 아래로는 안 줄임 */
+@media (max-width:640px){.controls{grid-template-columns:minmax(0,1fr)}}
+.q{position:relative}
+.qgo{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--sub);cursor:pointer;padding:0}
+@media (hover:hover) and (pointer:fine){.qgo:hover{color:var(--accent)}}
+/* 누를 때: 제자리에서 살짝 줄고 연한 바탕이 깔린다 (모든 버튼 공통 눌림 효과가 위치 잡기를 덮어써 아래로 튀던 것 바로잡음) */
+.qgo:active{transform:translateY(-50%) scale(.88);background:var(--fill);color:var(--accent)}
+.qgo svg{width:20px;height:20px;pointer-events:none}
+/* 검색어 지우기: 검색어가 있으면 커서가 없어도 늘 보인다 (브라우저 기본 ×는 포커스 때만 보여서 숨김) */
+.qclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:34px;padding:0 12px;display:grid;place-items:center;border:0;border-radius:999px;background:var(--fill);color:var(--sub);font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer} /* × 아이콘(30px 원, 14px 선)은 폰에서 누르기 작아 글자 버튼 "지우기"로, 검색창·기준적용일 칸 같은 모양 (2026-10-18) */
+@media (hover:hover) and (pointer:fine){.qclear:hover{color:var(--ink)}}
+.qclear:active{transform:translateY(-50%) scale(.88)}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+input#q{padding-right:78px}
+input#q:placeholder-shown{padding-right:14px} /* 비어 있어 지우기 버튼이 없을 땐 예시 글이 버튼 자리 뒤까지 쓰도록 (긴 예시 끝 괄호가 잘리던 것) */
+input[type=search],input[type=text]{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:14px 16px;box-shadow:var(--lift);outline:2px solid transparent;transition:box-shadow .15s ease}
+input[type=search]{padding-left:46px}
+input::placeholder{color:var(--muted);font-weight:400}
+input:focus{box-shadow:0 0 0 2px var(--accent)}
+/* 체크칸(빠진 말도 보기 등)은 눌렀을 때 파란 네모가 생기지 않게: 키보드로 옮겨 갈 때만 보인다 */
+input[type=checkbox]:focus{box-shadow:none}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 키보드 포커스 링: 단추·칩·탭·링크·요약 모두 둥근 모양을 따라가는 2px 링(글자 칸은 위에서 칸 테두리가 대신함) */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.date{position:relative;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:4px 6px 4px 16px;box-shadow:var(--lift)}
+.date:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.date label{font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+.date input{border:0;box-shadow:none!important;background:transparent;padding:10px 4px;flex:1;width:auto;min-width:0;font-variant-numeric:tabular-nums} /* 칸 폭에 맞춰 줄어듦(검색칸 3 : 날짜칸 2) */
+.date:has(#dclear:not([hidden])) #d{padding-right:72px} /* 칸 안 오른쪽 지우기 버튼 자리: 입력 글자가 버튼에 가리지 않게 */
+@media (max-width:640px){.date input{flex:1;width:auto;min-width:0}}
+.quick{display:flex;gap:8px;align-items:center;margin-top:12px}
+.quick.kinds{margin:0 0 12px} /* 승강기 종류 줄: 검색창 위 */
+/* 라벨(바로 고르기·연관 검색어)은 제자리에 두고, 옆 버튼들만 옆으로 민다 */
+.qs{display:flex;gap:inherit;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px -4px -2px}
+.qs::-webkit-scrollbar{display:none}
+.qs.drag,.qs.drag *{cursor:grabbing;user-select:none}
+/* 옆에 버튼이 더 있으면 그쪽 끝을 흐리게 해서 밀 수 있다는 걸 알린다 */
+.qs.fr,.banner .rvs.fr{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}
+.qs.fl,.banner .rvs.fl{-webkit-mask-image:linear-gradient(to left,#000 80%,transparent);mask-image:linear-gradient(to left,#000 80%,transparent)}
+.qs.fl.fr,.banner .rvs.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 15%,#000 80%,transparent);mask-image:linear-gradient(to right,transparent,#000 15%,#000 80%,transparent)}
+/* 아래로 내려가면 위에 붙는 얇은 검색줄: 누르면 맨 위 검색창·날짜 칸으로 */
+.minibar{position:fixed;left:0;right:0;top:0;z-index:12;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--bg);box-shadow:0 1px 0 var(--line);transform:translateY(-110%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+.minibar.on{transform:none;visibility:visible}
+@media (min-width:561px){.minibar{padding-inline:max(16px,calc((100% - 880px)/2))}.mq{max-width:480px}html{scroll-padding-top:72px}} /* 넓은 화면: 줄 배경은 전체 폭, 버튼은 본문 폭(880px) 안에. scroll-padding은 scrollIntoView가 줄에 가리지 않게 */
+.mq{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:9px 12px;box-shadow:var(--lift);text-align:left;cursor:pointer}
+.mq svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.mq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mq span.ph{color:var(--muted);font-weight:500}
+.md{flex:none;font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:12px;padding:10px 12px;background:var(--banner);color:var(--accent);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.md.none{background:var(--fill);color:var(--muted)}
+.qlabel{flex:none;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;margin-right:2px}
+.qd{font:inherit;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--edge);background:var(--surface);color:var(--sub);border-radius:999px;padding:8px 14px;cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:var(--lift)}
+@media (hover:hover) and (pointer:fine){.qd:hover{color:var(--accent)}}
+.qd[aria-pressed=true],.qd[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* ── 법령·자료 페이지 (naegyu.html 을 틀로) ── 위쪽(색·글꼴·머리·찾기 칸·칩 모양)은 사이트만들기.js 가 index.html 첫머리에서 그대로 가져온다 */
+html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: 짧은 화면(분류 하나)과 긴 화면을 오갈 때 좌우로 튀지 않게 (첫 화면과 같음) */
+.back[hidden]{display:none!important}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:6px 10px 6px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.back svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.row:hover,.art>summary:hover,.hit:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}}
+.top1{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.top1 .theme{margin-top:0}
+.chipbtn{font:inherit;font-size:13.5px;font-weight:600;border:0;background:var(--fill);color:var(--sub);border-radius:10px;padding:7.5px 12px 8.5px;cursor:pointer;white-space:nowrap}
+.chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.chipbtn.fav[aria-pressed=true]{background:var(--star-soft);color:var(--star);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--star)}
+@media (max-width:480px){#fav{min-width:44px;justify-content:center;font-size:17px}#fav .favl{display:none}} /* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
+a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
+mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;font-weight:600}
+.qd i{font-style:normal;font-weight:500;opacity:.9;margin-left:4px}
+/* 분류 단추: 넓은 화면이나 마우스로 쓸 때는 줄을 바꿔 모두 보이고, 폰은 손가락으로 옆으로 민다. 한 줄로 두면 마우스로는 뒤쪽 단추를 누를 길이 없었다 (2026-12-17 찬호님) */
+@media (min-width:700px),(hover:hover) and (pointer:fine){#gs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}}
+.say{font-size:13px;color:var(--muted);margin:14px 2px 0;line-height:1.6}
+.alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0}
+.alt>span{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted)}
+.grp{margin-top:20px}
+.grp>h2{margin:0 2px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.grp>h2 i{font-style:normal;font-weight:700;color:var(--muted);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--lift);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 14px 11px 18px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4}
+.card>.row:first-child{border-top:0}
+.row b{flex:1;min-width:0;font-weight:600;font-size:15px}
+.row time{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .go,.hit .go{flex:none;display:flex;color:var(--muted)} .go svg{width:16px;height:16px;margin-right:-3px}
+.row:active,.hit:active,.art>summary:active{background:color-mix(in srgb,var(--surface),var(--ink) 7%)}
+.tag{display:inline-block;vertical-align:1px;padding:1px 7px 2px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:11.5px;font-weight:700;white-space:nowrap}
+/* 찾은 결과 */
+.fnd{margin-top:12px}
+.fnd>.row b{font-weight:700}
+.hit{display:flex;align-items:center;gap:10px;padding:10px 14px 11px 18px;border-top:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:14px;line-height:1.55}
+.hit>span{flex:1;min-width:0}
+.hit b{display:block;font-size:13.5px;font-weight:700;color:var(--accent)}
+.hit em{font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hmore{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--accent);cursor:pointer}
+.more{margin:18px auto 0;display:block;padding:12px 20px;border-radius:14px;background:var(--surface);box-shadow:var(--lift);border:1px solid var(--edge)}
+.empty{color:var(--sub);font-size:15px;padding:32px 4px;text-align:center}
+/* 내규 하나 */
+.doc{padding:20px 20px 18px;margin-top:4px}
+.doc h2{margin:0;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.03em}
+.doc .dm{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.doc .db{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fq{margin-top:14px}.fq .qgo{pointer-events:none}.doc .say{margin:10px 2px 0}
+.hist{margin:12px 0 -6px;font-size:13px;color:var(--muted)}
+.hist summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%;padding:6px 0}
+.hist p{margin:2px 0 0;line-height:1.8;font-variant-numeric:tabular-nums}
+.hist span{white-space:nowrap;margin-right:12px}
+.ch{margin:22px 4px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ch.s{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.art{border-top:1px solid var(--line)}
+.card>.art:first-child{border-top:0}
+.card>.art:nth-child(1 of :not([hidden])){border-top:0}
+.art>summary{display:flex;align-items:baseline;gap:10px;min-height:48px;padding:12.75px 14px 14.25px 18px;cursor:pointer;list-style:none;line-height:1.4;font-size:15px;font-weight:600;scroll-margin-top:12px}
+.art>summary::-webkit-details-marker{display:none}
+.art>summary:focus-visible,.row:focus-visible,.hit:focus-visible{outline-offset:-2px;border-radius:16px}
+.art .no{flex:none;min-width:4.1em;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.art .no.w{min-width:0}
+.art .tt{flex:1;min-width:0}
+.art .tt small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.art .tt em{font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:13.5px;font-weight:400;line-height:1.55;color:var(--sub)}
+.art[open] .tt em{display:none}
+.art .cv{flex:none;align-self:center;width:18px;height:18px;color:var(--muted);transition:transform .15s ease}
+.art[open]>summary .cv{transform:rotate(180deg)}
+.art.off>summary{cursor:default;color:var(--muted);font-weight:500;font-size:14px}
+.art.off .no{color:var(--muted)}
+.art>.bd{background:color-mix(in srgb,var(--surface),var(--bg) 65%);border-top:1px solid var(--line)} /* 펼친 내용은 한 톤 들어간 바탕으로, 누르는 줄과 구분 */
+.bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
+.bd{padding:11px 18px 14px;font-size:15px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
+.ln{margin:0 0 4px;padding-left:calc(var(--l,0)*14px)}
+.ln.hg{padding-left:calc(var(--l,0)*14px + 1.25em);text-indent:-1.25em}
+.jo{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+@media (hover:hover) and (pointer:fine){.jo:hover{text-decoration-color:currentColor}}
+.am{display:inline-block;max-width:100%;text-indent:0;font-size:12px;color:var(--muted)}
+.pic{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--fill);color:var(--muted);font-size:13px}
+/* 별표·별지 그림: 칸 너비에 맞춰 보이고, 줄어든 그림은 누르면 원래 크기(옆으로 밀어 봄) ↔ 맞춤 */
+.im{display:block;max-width:100%;overflow-x:auto;text-indent:0;-webkit-overflow-scrolling:touch}
+.im button{display:block;padding:0;border:0;border-radius:6px;background:#fff;cursor:zoom-in;max-width:100%}
+.im button:disabled{cursor:default}
+.im img{display:block;max-width:100%;height:auto;border-radius:6px}
+.im.z button{max-width:none;width:max-content;cursor:zoom-out}.im.z img{max-width:none}
+.kt:has(.im:not(.z)) table{width:100%;table-layout:fixed}
+.kt{margin:10px 0;max-width:100%;container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kt table{border-collapse:collapse;font-size:13.5px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums}
+.kt th,.kt td{border:1px solid var(--frame);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word;min-width:3.2em}
+.kt th{background:var(--fill);color:var(--ink);font-weight:700}
+.kt .kt{margin:4px 0;container-type:normal}
+/* 표 너비를 다 쓰는 칸(비고 따위)은 표를 옆으로 밀지 않아도 읽히게 화면 너비에 맞춘다 */
+.kt .fw{position:sticky;left:9px;max-width:calc(100cqi - 20px)}
+.cap{margin:10px 0 0;font-weight:700;font-size:14px;color:var(--ink)}
+.bx{margin:10px 0;padding:10px 14px;border:1px solid var(--frame);border-radius:12px}
+.src{margin:28px 2px 0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.totop:not([hidden]){display:grid!important}
+@media (max-width:370px){.brand .mark{width:38px;height:38px}}
+@media (max-width:480px){
+  body{font-size:14.5px;padding-inline:12px}
+  header{background:transparent;padding-block:6px 6px}
+  .top1{margin-bottom:4px}
+  .brand{margin-bottom:12px;gap:8px}.brand h1{font-size:20px}.brand .mark{width:42px;height:42px}.brand small{font-size:12px;margin-top:1px}
+  .theme{padding:8px 10px 8px 8px;font-size:0;gap:3px;min-height:40px}.theme .aa{display:inline}.theme svg{width:20px;height:20px}
+  input[type=search]{padding:12px 14px 12px 42px}.qgo{left:4px;width:40px;height:40px}
+  .quick{margin-top:10px;gap:6px}.qd{font-size:13.5px;padding:6px 12px;min-height:40px}
+  .doc{padding:16px 16px 14px;border-radius:18px}.doc h2{font-size:19px}.doc .chipbtn{min-height:40px}
+  .row,.art>summary{padding-inline:14px 10px}.hit{padding-inline:14px 10px}.bd{padding-inline:14px}
+  .art .no{min-width:3.9em}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible}.im img{max-width:100%!important}}
+</style>
+<div class="wrap">
+<header>
+  <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><a class="back tolist" id="tolist" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>자료 목록</span></a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
+  <div id="hd">
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>법령·자료</h1><small>승강기 법령·고시·민원 질의·공단 자료</small></div></div>
+  <div class="q"><button class="qgo" id="qgo" type="button" aria-label="찾기" title="찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="법령·자료 찾기" placeholder="조문·질의 글로 찾기 (예: 검사주기)"><button class="qclear" id="qclear" type="button" hidden>지우기</button></div>
+  <div class="quick"><div class="qs" id="gs" role="radiogroup" aria-label="분류"></div></div>
+  </div>
+</header>
+<main id="out" aria-live="polite"><p class="empty">불러오는 중이에요…</p></main>
+<p class="src" id="src" hidden></p>
+</div>
+<button type="button" class="totop" id="totop" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+const $=s=>document.querySelector(s), 제목=document.title;
+// 화면 모드: 버튼을 누르면 자동(기기 설정 따라)·밝게·어둡게 중에 고르는 메뉴가 열린다. 고른 값은 이 기기에 기억
+const THEMES=[["auto","자동","기기 설정을 따라가요.",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>'],
+  ["light","밝게","",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+  ["dark","어둡게","",'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']];
+const svg=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${i}</svg>`;
+let theme=document.documentElement.dataset.theme||"auto";
+const tmBtn=$("#theme"); // 펼침 메뉴를 여는 버튼: 공단 내규 페이지에만 있다. 기준 화면은 ☰ 메뉴 안에 늘 펼쳐 둔다
+$("#tmenu").innerHTML=(tmBtn?"":'<div role="radiogroup" aria-label="화면 모드">')+THEMES.map(([k,name,sub,icon])=>`<button type="button" role="${tmBtn?"menuitemradio":"radio"}" data-theme="${k}">${svg(icon)}<span>${name}${sub?`<small>${sub}</small>`:""}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`).join("")+(tmBtn?"":"</div>")+
+  `<div class="fz"><span>글자 크기</span><button type="button" data-fz="-1" aria-label="글자 작게">가−</button><output id="fzv"></output><button type="button" data-fz="1" aria-label="글자 크게">가+</button></div>`+(tmBtn?"":'<p class="fzs"><span>조항 글이 이 크기로 보여요.</span></p>');
+// 글자 크기: 조항 글과 원문·시기별 비교 창 글을 90~150%로. 이 기기에 기억 (메뉴는 닫지 않아 여러 번 눌러 맞출 수 있게)
+const FZ=[0.9,1,1.15,1.3,1.5];
+let fz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fz"))||1;
+function showFz(){
+  document.documentElement.style.setProperty("--fz",fz);
+  $("#fzv").textContent=Math.round(fz*100)+"%";
+  $("#tmenu [data-fz='-1']").disabled=fz<=FZ[0]; $("#tmenu [data-fz='1']").disabled=fz>=FZ[FZ.length-1];
+}
+showFz();
+function showTheme(){
+  const [k,name,,icon]=THEMES.find(t=>t[0]===theme);
+  if(k==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=k;
+  // 버튼에는 화면 모드 그림과 "가"를 함께 보여, 글자 크기도 여기서 바꾼다는 걸 알린다
+  if(tmBtn){ tmBtn.innerHTML=svg(icon)+`<span class="aa" aria-hidden="true">가</span><span class="tl">화면·글자</span>`;
+    tmBtn.setAttribute("aria-label",`화면 모드(${name})와 글자 크기`); }
+  document.querySelectorAll("#tmenu [data-theme]").forEach(b=>{const on=b.dataset.theme===k;b.setAttribute("aria-checked",on);if(!tmBtn)b.tabIndex=on?0:-1});
+}
+const menuOpen=open=>{$("#tmenu").hidden=!open;tmBtn.setAttribute("aria-expanded",open);if(open)$("#tmenu [aria-checked=true]").focus()};
+$("#tmenu").addEventListener("click",e=>{
+  const z=e.target.closest("[data-fz]");
+  if(z){ let i=FZ.findIndex(v=>v>=fz-0.01); if(i<0) i=1; fz=FZ[Math.max(0,Math.min(FZ.length-1,i+ +z.dataset.fz))];
+    try{fz===1?localStorage.removeItem("elisn-lab-fz"):localStorage.setItem("elisn-lab-fz",fz)}catch(_){} showFz(); return; }
+  const b=e.target.closest("[data-theme]"); if(!b) return;
+  theme=b.dataset.theme;
+  try{theme==="auto"?localStorage.removeItem("elisn-lab-theme"):localStorage.setItem("elisn-lab-theme",theme)}catch(_){}
+  showTheme(); if(tmBtn){menuOpen(false); tmBtn.focus()}
+});
+if(tmBtn){ // 펼침 메뉴 여닫기
+document.addEventListener("click",e=>{if(!$("#tmenu").hidden&&!e.target.closest(".tm"))menuOpen(false)});
+// 화면 모드 메뉴도 검색어 창처럼 스크롤하면 닫는다: 페이지가 12px 넘게 움직이거나, 폰에서 메뉴 밖을 위아래로 12px 넘게 끌면
+let tmY=0, tmTouch=null;
+tmBtn.addEventListener("click",e=>{e.stopPropagation();menuOpen($("#tmenu").hidden)});
+tmBtn.addEventListener("click",()=>{tmY=scrollY});
+addEventListener("scroll",()=>{if(!$("#tmenu").hidden&&Math.abs(scrollY-tmY)>=12)menuOpen(false)},{passive:true});
+addEventListener("touchstart",e=>{tmTouch=e.touches.length===1&&!e.target.closest(".tm")?e.touches[0].clientY:null},{passive:true});
+addEventListener("touchmove",e=>{if(tmTouch===null||$("#tmenu").hidden||Math.abs(e.touches[0].clientY-tmTouch)<12)return;tmTouch=null;menuOpen(false)},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden){menuOpen(false);tmBtn.focus()}});
+}
+showTheme();
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const out=$("#out"), qi=$("#q");
+let L=null, T=null, wait=null, IDX=null, byId={}, g=-1, q="", nshow=20, listY=0, cur=null;
+
+/* 자료: 목록은 바로, 본문은 찾거나 내규를 열 때 한 번만 받는다 */
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const text=()=>T?Promise.resolve(T):wait||(wait=get("data/jaryo-text.json").then(j=>T=j,e=>{wait=null;throw e}));
+
+/* 글 줄 모으기 (표·상자 안 글까지) */
+function flat(p,o=[]){
+  for(const x of p||[]){
+    if(typeof x==="string")o.push(x);
+    else if(x.box)flat(x.box,o);
+    else if(x.t){ if(x.cap)o.push(x.cap); for(const r of x.t)for(const c of r){const v=c&&c.v!==undefined?c.v:c; Array.isArray(v)?flat(v,o):v&&o.push(String(v))} }
+  }
+  return o;
+}
+const sq=s=>s.replace(/\s+/g,"").toLowerCase();
+function index(){ // 띄어쓰기 없이 견줘서 「여비지급」으로도 「여비 지급」을 찾는다
+  return IDX||(IDX=L.r.map(r=>({r,n:sq(r.n),b:((T[r.i]||{}).b||[]).map((b,i)=>{const h=(b.no?b.no+" ":"")+(b.t||""),f=flat(b.p).join("\n");return{b,i,h:sq(h),s:sq(h+" "+f),f}})})));
+}
+const terms=()=>q.trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
+const rx=ts=>new RegExp("("+ts.map(t=>[...sq(t)].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
+const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join(""):esc(s);
+
+/* 주소: #번호 또는 #번호/제3조 */
+const key=(d,i)=>{const b=d.b[i];return b.k==="a"&&d.b.findIndex(x=>x.no===b.no)===i?b.no:"b"+i};
+const at=(d,k)=>{const i=/^b\d+$/.test(k)?+k.slice(1):d.b.findIndex(x=>x.no===k);return d.b[i]?i:-1};
+const href=(id,k)=>"#"+id+(k?"/"+encodeURIComponent(k):"");
+let show=null, going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
+const backName=()=>q.trim()?"찾은 결과":"자료 목록";
+const depth=()=>(history.state&&history.state.d)||0;
+// 상태 d: 이 페이지에서 들어온 걸음 수, l: 목록에서부터 걸음 수(내규에서 내규로 건너가도 목록으로 한 번에 돌아가게. 0이면 주소로 바로 연 것), y: 떠날 때 보던 자리
+function go(h,from){ const s=history.state||{}; if(!cur)listY=scrollY; else history.replaceState({...s,y:scrollY},"",from||location.href);
+  history.pushState({d:depth()+1,l:cur?(s.l?s.l+1:0):1},"",h||location.pathname+location.search); route(); }
+function route(){
+  let [id,k]=location.hash.slice(1).split("/"); try{k=k&&decodeURIComponent(k)}catch(_){k=""}
+  const r=byId[id]; going=false; if(r&&r===cur&&show){show(k,(history.state||{}).y);return} // 같은 내규 안에서는 펼쳐 둔 것을 그대로 두고 자리만 옮긴다
+  show=null; $("#hd").hidden=!!r;
+  $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로
+  $("#src").hidden=!r&&!!q;
+  if(r){cur=r;doc(r,k)} else {cur=null;document.title=제목;list();requestAnimationFrame(()=>scrollTo(0,listY))}
+}
+addEventListener("popstate",route);
+addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("/")[0];if((cur?cur.i:"")!==id)route()});
+document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const t=cur&&a.closest("details.art");go(a.getAttribute("href"),t&&T?href(cur.i,key(T[cur.i],+t.dataset.i)):"")});
+/* ELISN 에서 넘어왔으면 뒤로 가서 보던 결과 그대로, 아니면 처음 화면 */
+$("#home").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+  let same=false; try{const u=new URL(document.referrer);same=u.origin===location.origin&&u.pathname.replace(/index\.html$/,"")===new URL("./",location.href).pathname}catch(_){}
+  if(!same||history.length<depth()+2)return; e.preventDefault(); history.go(-depth()-1); setTimeout(()=>{location.href="./"},700);
+});
+
+/* 목록과 찾은 결과 */
+const GO=`<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>`;
+/* 즐겨찾기: 이 기기에만 저장. 번호는 내규를 새로 받으면 바뀔 수 있어 이름으로 적는다 */
+const FAV="elisn-jaryo-fav";
+const favs=()=>{try{const a=JSON.parse(localStorage.getItem(FAV));return Array.isArray(a)?a:[]}catch(_){return[]}};
+const favBtn=r=>{const on=favs().includes(r.n);return `<button type="button" class="chipbtn fav" id="fav" aria-pressed="${on}" aria-label="즐겨찾기">${on?"★":"☆"}<span class="favl"> 즐겨찾기${on?"됨":""}</span></button>`};
+const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time>${GO}</a>`;
+function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
+  $("#gs").innerHTML=[["전체",L.r.length,-1],...L.g.map((x,i)=>[x,n[i],i])].map(([x,c,i])=>`<button type="button" class="qd" role="radio" aria-checked="${g===i}" data-g="${i}">${esc(x)}<i>${c}</i></button>`).join(""); fade(); }
+const fade=()=>{const s=$("#gs");s.classList.toggle("fl",s.scrollLeft>4);s.classList.toggle("fr",s.scrollLeft+s.clientWidth<s.scrollWidth-4)};
+$("#gs").addEventListener("scroll",fade,{passive:true}); addEventListener("resize",fade);
+$("#gs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;g=+b.dataset.g;nshow=20;document.querySelectorAll("#gs .qd").forEach(x=>x.setAttribute("aria-checked",x===b));b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});list()});
+/* 내규에 거의 안 쓰인 일상 말 → 내규에서 쓰는 말. 찾은 곳이 NEAR 이하일 때만 권한다(핸드폰은 서식 칸 이름으로만 한 번 나와서 0곳으로 자르면 안 됨). 개정으로 짝이 안 맞게 되면 내규화면검사.js 가 잡는다 */
+const NEAR=3, ALT=[["핸드폰 스마트폰","통신보조비 휴대전화"],["핸드폰비 휴대폰비 폰비 전화비 통신비 통신요금","통신보조비"],["월급 봉급","보수 급여"],["보너스","상여금 성과급"],
+  ["야근 잔업 시간외근무","초과근무 연장근무"],["특근","휴일근무"],["월차 반차","연차휴가"],["연가보상 연차수당","연차휴가보상비"],["보상휴가","대체휴무"],["예비군 민방위","공가"],["시차출퇴근 탄력근무","유연근무"],
+  ["경조휴가","특별휴가 경조사"],["경조금 축의금 조의금 부의금","경조사"],["시말서","경위서"],["진급","승진"],["전근","전보"],["투잡 겸업","겸직"],["무기계약직","업무직"],["희망퇴직","명예퇴직"],
+  ["유류비 기름값","유류대 주유"],["톨비","통행료"],["주차비","주차료"],["회사차 관용차","업무용차량 공용차량"],["밥값 급식비","식비 식대"],["법카","법인카드"],["강의료","외부강의 사례금"],
+  ["김영란법","청탁금지 부정청탁"],["뇌물","금품"],["성추행","성희롱 성폭력"],["왕따","괴롭힘"],["내부고발","공익신고 부패신고"],
+  ["맞춤형복지","선택적복지 복지포인트"],["자녀학비 등록금","학자금"],["동아리","동호회"],["유니폼","근무복"],["노조","노동조합"],["패스워드","비밀번호"],["피씨","PC 컴퓨터"],["시시티브이","CCTV 영상정보처리기기"]].map(p=>p.map(x=>x.split(" ")));
+const cnt=w=>{const s=w.split(" ").map(sq);return index().reduce((n,d)=>n+(g<0||d.r.g===g?d.b.filter(b=>s.every(t=>b.s.includes(t))).length:0),0)};
+function alt(ts){ // 친 낱말만 바꿔 넣어 보고, 그래도 없으면 바꾼 낱말 하나로
+  const o=new Map();
+  for(const [k,ws] of ALT)for(const w of ws){
+    const i=ts.findIndex(t=>k.includes(t)); if(i<0)continue;
+    for(const x of [ts.map((t,j)=>j===i?w:t).join(" "),w]){const n=cnt(x);if(n){o.set(x,n);break}}
+  }
+  return o.size?`<div class="alt"><span>자료에서는 이렇게 써요</span>${[...o].map(([w,n])=>`<button type="button" class="qd" data-alt="${esc(w)}">${esc(w)}<i>${n}</i></button>`).join("")}</div>`:"";
+}
+let ask=0;
+function list(){
+  const ts=terms(); $("#qclear").hidden=!q; $("#src").hidden=!!ts.length;
+  if(!ts.length){
+    const fv=favs(), fr=g<0?L.r.filter(r=>fv.includes(r.n)):[];
+    out.innerHTML=`<p class="say hd">날짜는 시행일이에요.</p>`+(fr.length?`<section class="grp favs"><h2>즐겨찾기<i>${fr.length}</i></h2><div class="card">${fr.map(r=>row(r)).join("")}</div></section>`:"")+L.g.map((x,i)=>{const rs=g<0||g===i?L.r.filter(r=>r.g===i):[];return rs.length?`<section class="grp"><h2>${esc(x)}<i>${rs.length}</i></h2><div class="card">${rs.map(r=>row(r)).join("")}</div></section>`:""}).join("");
+    return;
+  }
+  if(!T){ const me=++ask; out.innerHTML=`<p class="empty">본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
+  const sqs=ts.map(sq), re=rx(ts), has=s=>sqs.every(t=>s.includes(t));
+  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:has(d.n),h:d.b.filter(b=>has(b.s)).map(b=>({...b,w:has(b.h)})).sort((a,b)=>b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
+    .sort((a,b)=>b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
+  const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
+  out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개에서 <b>${tot}</b>곳을 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">내규 ${found.length-nshow}개 더 보기</button>`:"")
+    :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 자료가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
+  list.f=found; list.re=re;
+}
+function hit(r,b,re){
+  const d=T[r.i], ls=b.f.split("\n"); re.lastIndex=0;
+  const s=ls.find(x=>{re.lastIndex=0;return re.test(x)})||ls[0]||"";
+  return `<a class="hit" href="${href(r.i,key(d,b.i))}"><span><b>${hl(label(b.b),re)}</b><em>${snip(s,re)}</em></span>${GO}</a>`;
+}
+const label=b=>b.no?b.no+(b.t?`(${b.t})`:""):b.t||"머리글";
+out.addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]"); if(m){const d=list.f.find(x=>x.r.i===m.dataset.more);m.outerHTML=d.h.slice(3).map(b=>hit(d.r,b,list.re)).join("");return}
+  const a=e.target.closest("[data-alt]"); if(a){qi.value=q=a.dataset.alt;nshow=20;list();scrollTo(0,0);qi.focus({preventScroll:true});if(matchMedia("(pointer:coarse)").matches)qi.blur();return}
+  if(e.target.closest("#fav")){const a=favs(),i=a.indexOf(cur.n);i<0?a.push(cur.n):a.splice(i,1);try{localStorage.setItem(FAV,JSON.stringify(a))}catch(_){} $("#fav").outerHTML=favBtn(cur);$("#fav").focus({preventScroll:true});return}
+  if(e.target.closest("#more")){nshow+=20;const y=scrollY;list();scrollTo(0,y)}
+});
+let tmr; qi.addEventListener("input",()=>{clearTimeout(tmr);$("#qclear").hidden=!qi.value;tmr=setTimeout(()=>{q=qi.value;nshow=20;list()},160)});
+qi.addEventListener("focus",()=>text().catch(()=>{}),{once:true});
+qi.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(tmr);q=qi.value;nshow=20;list();if(matchMedia("(pointer:coarse)").matches)qi.blur()}});
+$("#qgo").addEventListener("click",()=>{q=qi.value;nshow=20;list();if(!q)qi.focus()});
+$("#qclear").addEventListener("click",()=>{qi.value=q="";list();qi.focus()});
+
+/* 자료 하나: 조문 줄을 누르면 그 조문 본문이 열린다 */
+const CV=`<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+const AM=/(<\s*(?:개\s*정|신\s*설|삭\s*제|본조|전문|제목|종전|시행|\d)[^<>]{0,160}>|\[\s*(?:본조|전문|제목|종전|시행)[^\[\]]{0,160}\])/g;
+/* 본문 속 조·다른 내규 이름 잇기. 잘못 잇는 것보다 안 잇는 게 낫다: 법·시행령의 조, 부칙, 앞 문장에 다른 법이 나온 뒤의 조는 그냥 글로 둔다 */
+const nm=s=>s.replace(/[\s·ㆍ‧]/g,"").replace(/^한국승강기안전공단/,"").replace(/^공단(?=.)/,"");
+let NM=null, ART={};
+const AL={법:"law",영:"dec",시행령:"dec",규칙:"rule",시행규칙:"rule"}; // 법령·고시에서 「법」「영」「규칙」은 승강기 안전관리법 셋
+const names=()=>NM||(NM=new Map(L.r.map(r=>[nm(r.n),r.i])));
+const arts=id=>ART[id]||(ART[id]=new Set(((T[id]||{}).b||[]).filter((b,i,a)=>b.k==="a"&&b.no&&!b.del&&b.p.length&&a.findIndex(x=>x.no===b.no&&x.k==="a")===i).map(b=>b.no)));
+const LAWISH=/(?:법|법률|영|령|규정|규칙|지침|기준|고시|정관|요령|강령|요강|세칙|약관|계약서?|협약|조례|예규|훈령|편람|매뉴얼|부칙|별표|종전의?|개정|현행|구|전문)(?:의|에|에서|에따라|에따른|에의한|에의하여|은|는|및|과|와|또는)?$/;
+const JOIN=/^(?:\s|,|ㆍ|·|~|∼|및|또는|과|와|이나|나|내지|부터|까지|에서|의|단서|본문|전단|후단|각\s?호|제\s?\d+\s?(?:항|호|목)(?:의\s?\d+)?|[가-하]목)*$/;
+function ties(s,id,no,bare){ // → [시작, 끝, 내규 번호, 조]
+  const o=[], N=names(), self=nm(byId[id].n); let ctx=bare?id:"", end=0, seen=false; // ctx: 지금 가리키는 내규(""=밖의 법), seen: 이 문장에서 다른 글 이름이 나왔음
+  const t=s.replace(AM,x=>" ".repeat(x.length)).replace(/[\[〔][^\]〕]*이동[^\]〕]*/g,x=>" ".repeat(x.length)); // 「[제12조에서 이동]」은 옛 번호
+  for(const m of t.matchAll(/[「｢『]([^「｢『」｣』]{2,60})[」｣』]|제\s?\d+\s?조(?:의\s?\d+(?!\s?[항호목\d]))?|[.。](?=\s|$)/g)){
+    const a=m.index, z=a+m[0].length;
+    if(m[0][0]==="."||m[0][0]==="。"){ if(!/\d$/.test(t.slice(0,a))){seen=false;ctx=bare?id:"";end=z} continue }
+    if(m[1]){
+      let k=nm(m[1]), e=z; const more=/^\s*(시행규칙|시행세칙)/.exec(t.slice(z)); if(more){k+=nm(more[1]);e+=more[0].length} else if(/^\s*시행령/.test(t.slice(z)))k+="시행령";
+      ctx=N.get(k)||""; seen=ctx!==id; end=e; if(ctx&&ctx!==id)o.push([a,e,ctx,""]); else if(!ctx&&L.ext&&L.ext[k])o.push([a,e,"@"+L.ext[k],""]); continue; // 법령·고시 이름은 법령·자료 화면으로
+    }
+    const gap=t.slice(end,a), n=m[0].replace(/\s/g,""); let to;
+    if(!t.slice(0,a).trim()&&/^\s*[(（]/.test(t.slice(z))){end=z;continue} // 줄 첫머리 「제2조(경과조치)」는 제목
+    if(end&&JOIN.test(gap)&&(seen||o.length||ctx===""||end>0))to=ctx; // 앞 이름·앞 조에서 이어지는 조
+    else {
+      const p=gap.replace(/[(（][^()（）]*[)）]\s*$/,"").trimEnd(), w=p.replace(/\s/g,"");
+      if(end&&!w)to=ctx; // 「이름」(이하 …) 제3조
+      else if(/(?:^|[\s(,①-⑳])(?:이|본)\s?(?:규정|규칙|지침|정관|강령|기준)$/.test(p)){to=self.endsWith(p.slice(-2))?id:"";seen=to!==id}
+      else {
+        let hit=""; for(const [k,v] of N)if(k.length>3&&k.length>hit.length&&w.endsWith(k)){ // 따옴표 없이 쓴 내규 이름: 앞이 띄어쓰기·문장 부호일 때만
+          let i=p.length,c=k.length; while(c)if(/[^\s·ㆍ‧]/.test(p[--i]))c--; if(!i||/[(,①-⑳]$|(?:[은는의에를을및]|에서|하여|또는|따라)\s+$/.test(p.slice(0,i)))hit=k }
+        const base=self.endsWith("시행규칙")&&N.get(self.slice(0,-4));
+        const al=/(?:^|[\s(,①-⑳」｣])(?:이\s?|같은\s?)?(시행령|시행규칙|법|영|규칙)$/.exec(p);
+        if(al&&!hit){to=AL[al[1]];seen=to!==id}
+        else if(hit){to=N.get(hit);seen=to!==id}
+        else if(base&&/(?:^|[(,①-⑳]|\d\.|[」｣]|은|는|및|다만,)\s*규정$/.test(p)){to=base;seen=true}
+        else if(LAWISH.test(w)||/[‘“"'’”]$/.test(w)){to="";seen=true}
+        else to=seen?"":bare||/^[^()（）]*관련\s*[)）]/.test(t.slice(a))?id:"";
+      }
+    }
+    ctx=to; end=z;
+    if(to&&!(to===id&&n===no)&&arts(to).has(n))o.push([a,z,to,n]);
+  }
+  return o;
+}
+let tie=null; // 지금 그리는 조각 {no, bare}. 없으면 잇지 않는다(부칙·장 머리글·삭제 줄)
+// 별표·별지 그림(원본/내규그림.json): 펼치는 조각의 그림을 차례로 [그림] 자리에 넣는다. 짝이 없으면 원문 안내
+let pics=[], picT="";
+const noPic=r=>`<span class="pic">그림은 원문에서 볼 수 있어요</span>`;
+const pic=r=>{const g=pics.shift();return g?`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></button></span>`:noPic(r)};
+function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 끊기지 않게 줄 전체에서 자리를 먼저 잡는다
+  if(re)re.lastIndex=0; const ms=re?[...s.matchAll(re)].map(m=>[m.index,m.index+m[0].length]):[];
+  const put=(a,z)=>{let h="";for(const [x,y] of ms){if(y<=a||x>=z)continue;const i=Math.max(x,a),j=Math.min(y,z);h+=esc(s.slice(a,i))+`<mark>${esc(s.slice(i,j))}</mark>`;a=j}return h+esc(s.slice(a,z))};
+  const ts=[...s.matchAll(AM)].map(m=>[m.index,m.index+m[0].length]); for(const m of s.matchAll(/\[그림\]/g))ts.push([m.index,m.index+4,""]);
+  if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare)); ts.sort((a,b)=>a[0]-b[0]);
+  let h="",p=0; for(const [a,z,to,n] of ts){ if(a<p)continue; h+=put(p,a); p=z;
+    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="@"?`<a class="jo" href="jaryo.html#${to.slice(1)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
+  return h+put(p,s.length);
+}
+const LV=[[/^[①-⑳㉑-㉟]/,0],[/^\d{1,2}(의\d+)?\.\s/,1],[/^[가-하]\.\s/,2],[/^\d{1,2}\)\s?/,3],[/^[가-하]\)\s?/,4],[/^(\(\d{1,2}\)|\([가-하]\))/,4],[/^[-·ㆍ∙○ㅇ◦❍□▶※*]\s/,1]];
+function line(s,re,r){ const m=LV.find(x=>x[0].test(s)); return `<p class="ln${m?" hg":""}"${m&&m[1]?` style="--l:${m[1]}"`:""}>${inl(s,re,r)}</p>`; }
+const inner=f=>{const t=tie;if(t)tie={no:t.no,bare:false};const h=f();tie=t;return h}; // 상자·표 안 글의 「제3조」는 이 내규의 조가 아닐 수 있다(계약서 서식 따위)
+function parts(p,re,r){ return (p||[]).map(x=>typeof x==="string"?line(x,re,r):inner(()=>x.box?`<div class="bx">${parts(x.box,re,r)}</div>`:(x.cap?`<p class="cap">${hl(x.cap,re)}</p>`:"")+tbl(x,re,r))).join(""); }
+function tbl(x,re,r){
+  const cols=x.t[0].reduce((s,c)=>s+(c&&c.cs||1),0);
+  return `<div class="kt" tabindex="0"><table${cols>4?` style="min-width:${Math.min(cols*5.4,220)}em"`:""}>${x.t.map((rw,i)=>`<tr>${rw.map(c=>{const o=c&&c.v!==undefined?c:{v:c},t=i<(x.h||0)?"th":"td",f=cols>4&&o.cs===cols;return `<${t}${o.rs?` rowspan="${o.rs}"`:""}${o.cs?` colspan="${o.cs}"`:""}>${f?'<div class="fw">':""}${Array.isArray(o.v)?parts(o.v,re,r):String(o.v==null?"":o.v).split("\n").map(y=>inl(y,re,r)).join("<br>")}${f?"</div>":""}</${t}>`}).join("")}</tr>`).join("")}</table></div>`;
+}
+function doc(r,k){
+  document.title=제목.replace("법령·자료 |",()=>r.n+" | 법령·자료 |"); scrollTo(0,0);
+  const head=d=>`<section class="card doc"><h2>${esc(r.n)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</h2><p class="dm">${esc(L.g[r.g])}${r.d?` · ${r.d}${r.g<3?" 시행":r.g===3?"년판":""}`:""}${r.c?` · ${r.g===3?"질의":r.g===5?"항목":"조문"} ${r.c}개`:""}</p>${r.v?`<p class="dm">${esc(r.v)}</p>`:""}${r.note?`<p class="say">${esc(r.note)}</p>`:""}<div class="db">${r.u?`<a class="chipbtn primary" href="${esc(r.u)}" target="_blank" rel="noopener">원문 보기 ↗</a>`:""}${d?`<button type="button" class="chipbtn" id="all">모두 펼치기</button>`:""}${favBtn(r)}</div>${d&&r.c>=30?`<div class="q fq"><span class="qgo" aria-hidden="true">${$("#qgo").innerHTML}</span><input id="f" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="이 자료 안에서 찾기" placeholder="이 자료 안에서 찾기"><button class="qclear" id="fclear" type="button" hidden>지우기</button></div><p class="say" id="fn" hidden></p>`:""}${d&&d.v&&d.v.length>1?`<details class="hist"><summary>개정 이력 ${d.v.length}번</summary><p>${d.v.map(x=>`<span>${esc(x)}</span>`).join("")}</p></details>`:""}</section>`;
+  if(r.f){out.innerHTML=head()+`<div class="card">${r.f.map(([n,f])=>`<a class="row" href="${esc(f)}" download><b>${esc(n)}</b><time>hwp</time>${GO}</a>`).join("")}</div>`;return}
+  if(!T){out.innerHTML=head()+`<p class="empty">본문을 받는 중이에요…</p>`;text().then(()=>{if(cur===r)doc(r,k)},()=>{if(cur===r)out.querySelector(".empty").textContent="본문을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요."});return}
+  const d=T[r.i], re0=q.trim()?rx(terms()):null; let re=re0, h="", open=false, last=""; tie=null;
+  const card=o=>{if(o&&!open)h+=`<div class="card">`;if(!o&&open)h+="</div>";open=o};
+  d.b.forEach((b,i)=>{
+    if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t)}</h3>`;if(b.p.length){card(true);h+=`<div class="bd">${parts(b.p,re,r)}</div>`}last=b.k;return}
+    if((b.k==="b"||b.k==="x")&&last!==b.k){card(false);h+=`<h3 class="ch">${b.k==="b"?"부칙":"별표·별지"}</h3>`}
+    last=b.k; card(true);
+    const m=b.k==="x"&&/^([\[［〔<]?\s*(?:별표|별지|서식)[^\]］〕>]*[\]］〕>]?)\s*(.*)$/.exec(b.t), no=b.no||(m?m[1]:""), t=b.no?b.t:m?m[2]:b.t||"머리글";
+    const tt=`${no?`<span class="no${b.no?"":" w"}">${esc(no)}</span>`:""}<span class="tt">${esc(t).replace(/(&lt;.*?&gt;)/g,"<small>$1</small>")}</span>`;
+    h+=!b.p.length||b.del?`<div class="art off" data-i="${i}"><summary>${b.del?`<span class="no">${esc(no)}</span><span class="tt">${inl(flat(b.p)[0]||"삭제",null,r)}</span>`:tt}</summary></div>`:`<details class="art" data-i="${i}"><summary>${tt}${CV}</summary></details>`;
+  });
+  card(false); out.innerHTML=head(d)+h;
+  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];e.insertAdjacentHTML("beforeend",`<div class="bd">${parts(b.p,re,r)}</div>`);pics=[];tie=null};
+  out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
+  $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
+  const f=$("#f"), tts=new Map(); let ft;
+  const find=()=>{ // 이 내규 안에서 찾기: 맞는 조문만 남기고, 맞은 줄을 제목 아래 보여 준다
+    clearTimeout(ft); const ts=f.value.trim().split(/\s+/).filter(Boolean), sqs=ts.map(sq); re=ts.length?rx(ts):re0; let n=0;
+    const it=ts.length?index().find(x=>x.r===r).b:[];
+    out.querySelectorAll(".art").forEach(e=>{
+      const i=+e.dataset.i, x=it[i], ok=!x||sqs.every(t=>x.s.includes(t)), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
+      if(!tts.has(e))tts.set(e,tt.innerHTML);
+      if(!x||!ok)tt.innerHTML=tts.get(e);
+      else if(e.matches("details")){ const s=x.f.split("\n").find(l=>{re.lastIndex=0;return re.test(l)}); tt.innerHTML=hl(tt.dataset.t||(tt.dataset.t=tt.textContent),re)+(s?`<em>${snip(s,re)}</em>`:"") }
+      if(e.dataset.ok){e.querySelector(":scope>.bd").remove();delete e.dataset.ok;if(e.open)fill(e)}
+    });
+    let vs=false, vc=false; [...out.children].reverse().forEach(e=>{ // 맞는 조문이 없는 장·절 제목과 칸은 숨긴다
+      if(e.matches(".doc"))return; if(e.matches(".card")){const v=!ts.length||!!e.querySelector(".art:not([hidden])");e.hidden=!v;if(v)vs=vc=true;return}
+      if(e.matches(".ch.s")){e.hidden=!vs;vs=false}else if(e.matches(".ch")){e.hidden=!vc;vs=vc=false} });
+    $("#fclear").hidden=!f.value; const m=$("#fn"); m.hidden=!ts.length; m.innerHTML=n?`<b>${n}</b>곳에서 찾았어요.`:`「${esc(f.value.trim())}」이(가) 들어 있는 조문이 없어요.`;
+  };
+  if(f){ f.addEventListener("input",()=>{clearTimeout(ft);$("#fclear").hidden=!f.value;ft=setTimeout(find,160)});
+    f.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){find();if(matchMedia("(pointer:coarse)").matches)f.blur()}});
+    $("#fclear").addEventListener("click",()=>{f.value="";find();f.focus()}); doc.clear=()=>{if(!f.value)return false;f.value="";find();return true} } else doc.clear=()=>false;
+  show=(k,y)=>{ const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`);
+    if(e){if(e.hidden)doc.clear();fill(e);if(!e.open){e.dataset.auto=1;e.open=true}}
+    if(y===undefined&&!e)return; requestAnimationFrame(()=>{ if(y!==undefined)scrollTo(0,y); if(!e)return; const b=e.getBoundingClientRect(); if(y===undefined||b.bottom<0||b.top>innerHeight)e.firstElementChild.scrollIntoView({block:"start"}) }) };
+  if(k)show(k);
+}
+const snip=(s,re)=>{re.lastIndex=0;const m=re.exec(s);re.lastIndex=0;if(m&&m.index>46)s="…"+s.slice(Math.max(0,m.index-30));return hl(s.slice(0,150),re)};
+function toList(){ if(going)return;
+  const l=(history.state||{}).l||0; if(l>0){going=true;history.go(-l);setTimeout(()=>{going=false},700)} else {history.replaceState({d:depth()},"",location.pathname+location.search);route()} }
+document.addEventListener("click",e=>{const a=e.target.closest(".tolist");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();toList()},true);
+
+/* Esc: 누를 때마다 한 단계씩 밖으로. 펼친 조문 → 이 내규 안에서 찾은 말 → 내규 → 찾은 말 → 고른 분류 → 내규 첫 화면(여기서 멈춤) */
+function stepOut(){
+  if(cur){
+    const os=[...out.querySelectorAll("details[open]")];
+    if(os.some(e=>!e.dataset.auto)){ // 찾은 결과에서 바로 열어 준 조문만 펼쳐져 있으면 접지 않고 바로 나간다
+      const e=os.find(x=>x.getBoundingClientRect().bottom>0)||os[os.length-1];
+      os.forEach(x=>{x.open=false}); const a=$("#all"); if(a){a.dataset.o=0;a.textContent="모두 펼치기"}
+      history.replaceState(history.state,"",href(cur.i)); e.firstElementChild.scrollIntoView({block:"nearest"}); return true;
+    }
+    if(show&&doc.clear()){scrollTo(0,0);return true}
+    toList(); return true;
+  }
+  if(qi.value||q){clearTimeout(tmr);qi.value=q="";nshow=20;list();scrollTo(0,0);return true}
+  if(g>=0){$('#gs [data-g="-1"]').click();scrollTo(0,0);return true}
+  return false;
+}
+addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||e.isComposing||e.repeat||e.defaultPrevented||!L||!$("#tmenu").hidden)return; // 화면·글자 메뉴가 열려 있으면 그것만 닫힌다
+  if(stepOut())e.preventDefault();
+},true);
+
+// 인쇄: 펼친 조만 찍는다. 하나도 안 펼쳤으면 모두 펼쳐서 찍고 되돌린다
+addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector(".art[open]")){a.click();addEventListener("afterprint",()=>a.click(),{once:true})}
+  out.querySelectorAll(".ch").forEach(h=>{const c=h.nextElementSibling;h.classList.toggle("np",!!c&&c.matches(".card")&&!c.querySelector(".art[open],:scope>.bd"))})});
+// 그림: 줄어들어 보일 때만 누를 수 있게, 못 받으면 원문 안내로
+const fitPics=()=>out.querySelectorAll(".im:not(.z) button").forEach(b=>{const i=b.firstElementChild;if(i.clientWidth)b.disabled=i.clientWidth>=+i.getAttribute("width")});
+out.addEventListener("load",fitPics,true); addEventListener("resize",fitPics);
+out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
+out.addEventListener("click",e=>{const b=e.target.closest(".im button");if(!b)return;const z=b.parentElement.classList.toggle("z");b.setAttribute("aria-pressed",z);b.title=z?"맞춰 보기":"크게 보기";if(!z)fitPics()});
+const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
+top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+history.scrollRestoration="manual";
+get("data/jaryo.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
+  $("#src").textContent=L.src||"참고용 자료예요. 실제 판단은 원문으로 하세요.";
+  const q0=new URLSearchParams(location.search).get("q"); if(q0){qi.value=q=q0.slice(0,60);$("#qclear").hidden=false}
+  chips(); route(); },()=>{out.innerHTML=`<p class="empty">자료 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
+</script>
+
+</html>
