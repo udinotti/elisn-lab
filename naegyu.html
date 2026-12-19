@@ -275,12 +275,12 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .am{display:inline-block;max-width:100%;text-indent:0;font-size:12px;color:var(--muted)}
 .pic{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--fill);color:var(--muted);font-size:13px}
 /* 별표·별지 그림: 칸 너비에 맞춰 보이고, 줄어든 그림은 누르면 원래 크기(옆으로 밀어 봄) ↔ 맞춤 */
-.im{display:block;max-width:100%;overflow-x:auto;text-indent:0;-webkit-overflow-scrolling:touch}
-.im button{display:block;padding:0;border:0;border-radius:6px;background:#fff;cursor:zoom-in;max-width:100%}
-.im button:disabled{cursor:default}
-.im img{display:block;max-width:100%;height:auto;border-radius:6px}
-.im.z button{max-width:none;width:max-content;cursor:zoom-out}.im.z img{max-width:none}
-.kt:has(.im:not(.z)) table{width:100%;table-layout:fixed}
+.im{display:block;max-width:100%;text-indent:0}
+
+
+.im img{display:block;max-width:100%;height:auto;border-radius:6px;background:#fff}
+
+.kt:has(.im) table{width:100%;table-layout:fixed}
 .kt{margin:10px 0;max-width:100%;container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .kt table{border-collapse:collapse;font-size:13.5px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums}
 .kt th,.kt td{border:1px solid var(--frame);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word;min-width:3.2em}
@@ -535,10 +535,10 @@ function ties(s,id,no,bare){ // → [시작, 끝, 내규 번호, 조]
 let tie=null; // 지금 그리는 조각 {no, bare}. 없으면 잇지 않는다(부칙·장 머리글·삭제 줄)
 // 별표·별지 그림(원본/내규그림.json): 펼치는 조각의 그림을 차례로 [그림] 자리에 넣는다. 짝이 없으면 원문 안내
 let pics=[], picT="";
-const fimg=(g,t)=>`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(t)} 원문"></button></span>`;
+const fimg=(g,t)=>`<span class="im"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(t)} 원문"></span>`;
 const prefetch=r=>{const F=L.form?.[r.i];if(!F||navigator.connection?.saveData)return;const fs=Object.values(F).flat().map(g=>"images/naegyu/"+g[0]);let k=0;const go=()=>{if(k<fs.length&&cur===r){fetch(fs[k++],{priority:"low"}).catch(()=>{}).finally(()=>setTimeout(go,300))}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,1500)}; // 보고 있는 내규의 서식 그림만 뒤에서 하나씩 받아 둔다
 const noPic=r=>`<span class="pic">그림은 ${r.s?"ALIO 원문":"원문 파일"}에서 볼 수 있어요</span>`;
-const pic=r=>{const g=pics.shift();return g?`<span class="im"><button type="button" aria-pressed="false" title="크게 보기"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></button></span>`:noPic(r)};
+const pic=r=>{const g=pics.shift();return g?`<span class="im"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></span>`:noPic(r)};
 function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 끊기지 않게 줄 전체에서 자리를 먼저 잡는다
   if(re)re.lastIndex=0; const ms=re?[...s.matchAll(re)].map(m=>[m.index,m.index+m[0].length]):[];
   const put=(a,z)=>{let h="";for(const [x,y] of ms){if(y<=a||x>=z)continue;const i=Math.max(x,a),j=Math.min(y,z);h+=esc(s.slice(a,i))+`<mark>${esc(s.slice(i,j))}</mark>`;a=j}return h+esc(s.slice(a,z))};
@@ -635,10 +635,7 @@ addEventListener("keydown",e=>{
 addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector(".art[open]")){a.click();addEventListener("afterprint",()=>a.click(),{once:true})}
   out.querySelectorAll(".ch").forEach(h=>{const c=h.nextElementSibling;h.classList.toggle("np",!!c&&c.matches(".card")&&!c.querySelector(".art[open],:scope>.bd"))})});
 // 그림: 줄어들어 보일 때만 누를 수 있게, 못 받으면 원문 안내로
-const fitPics=()=>out.querySelectorAll(".im:not(.z) button").forEach(b=>{const i=b.firstElementChild;if(i.clientWidth)b.disabled=i.clientWidth>=+i.getAttribute("width")});
-out.addEventListener("load",fitPics,true); addEventListener("resize",fitPics);
 out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
-out.addEventListener("click",e=>{const b=e.target.closest(".im button");if(!b)return;const z=b.parentElement.classList.toggle("z");b.setAttribute("aria-pressed",z);b.title=z?"맞춰 보기":"크게 보기";if(!z)fitPics()});
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
