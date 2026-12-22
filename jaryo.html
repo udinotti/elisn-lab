@@ -117,6 +117,7 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 /* 맨 위 의견 남기기: 화면 모드 버튼 옆에 같은 모양으로 (폰에서는 말풍선만). 안내 글 끝에 붙어 있으면 그 문장에 대한 의견처럼 보여서 옮김 */
 /* 의견 남기기: 위쪽 도구 줄 버튼 + 결과가 없을 때·결과 맨 끝 안내 줄 */
 .endfb{text-align:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
+.endfb a{color:var(--accent);font-weight:700;text-underline-offset:3px}
 .endfb .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
 .nofbl{display:inline-block;margin-top:10px;font-size:14px}
 .nofbl .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
@@ -151,6 +152,7 @@ input#q{padding-right:78px}
 input#q:placeholder-shown{padding-right:14px} /* 비어 있어 지우기 버튼이 없을 땐 예시 글이 버튼 자리 뒤까지 쓰도록 (긴 예시 끝 괄호가 잘리던 것) */
 input[type=search],input[type=text]{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:14px 16px;box-shadow:var(--lift);outline:2px solid transparent;transition:box-shadow .15s ease}
 input[type=search]{padding-left:46px}
+.q input[type=search]{border-color:var(--frame)} /* 바탕과 칸이 같은 밝기로 보여 어디까지가 칸인지 모르던 것(2026-12-22 찬호님). 기준적용일 칸도 같은 테두리 */
 input::placeholder{color:var(--muted);font-weight:400}
 input:focus{box-shadow:0 0 0 2px var(--accent)}
 /* 체크칸(빠진 말도 보기 등)은 눌렀을 때 파란 네모가 생기지 않게: 키보드로 옮겨 갈 때만 보인다 */
@@ -158,7 +160,7 @@ input[type=checkbox]:focus{box-shadow:none}
 input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* 키보드 포커스 링: 단추·칩·탭·링크·요약 모두 둥근 모양을 따라가는 2px 링(글자 칸은 위에서 칸 테두리가 대신함) */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.date{position:relative;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:4px 6px 4px 16px;box-shadow:var(--lift)}
+.date{position:relative;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--frame);border-radius:16px;padding:4px 6px 4px 16px;box-shadow:var(--lift)}
 .date:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
 .date label{font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
 .date input{border:0;box-shadow:none!important;background:transparent;padding:10px 4px;flex:1;width:auto;min-width:0;font-variant-numeric:tabular-nums} /* 칸 폭에 맞춰 줄어듦(검색칸 3 : 날짜칸 2) */
@@ -183,7 +185,7 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offse
 .mq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mq span.ph{color:var(--muted);font-weight:500}
 .md{flex:none;font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:12px;padding:10px 12px;background:var(--banner);color:var(--accent);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
-.md.none{background:var(--fill);color:var(--muted)}
+.md.none{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--lift);color:var(--sub)}
 .qlabel{flex:none;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;margin-right:2px}
 .qd{font:inherit;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--edge);background:var(--surface);color:var(--sub);border-radius:999px;padding:8px 14px;cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:var(--lift)}
 @media (hover:hover) and (pointer:fine){.qd:hover{color:var(--accent)}}
@@ -241,7 +243,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .doc h2{margin:0;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.03em}
 .doc .dm{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .doc .db{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.fq{margin-top:14px}.fq .qgo{pointer-events:none}.doc .say{margin:10px 2px 0}
+.fq{margin-top:14px}.fq .qgo{pointer-events:none}.fq input[type=search]{background:var(--fill);border-color:var(--frame)}.fq input[type=search]:not(:focus){box-shadow:none}.fq .qclear{background:var(--surface)}.doc .say{margin:10px 2px 0}
 .hist{margin:12px 0 -6px;font-size:13px;color:var(--muted)}
 .hist summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%;padding:6px 0}
 .hist p{margin:2px 0 0;line-height:1.8;font-variant-numeric:tabular-nums}
@@ -468,7 +470,7 @@ function list(){
   const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:has(d.n),h:d.b.filter(b=>hasB(b.s)).map(b=>({...b,w:hasB(b.h)})).sort((a,b)=>b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
     .sort((a,b)=>b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
   const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
-  out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개에서 <b>${tot}</b>곳을 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">내규 ${found.length-nshow}개 더 보기</button>`:"")
+  out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개${tot?`에서 <b>${tot}</b>곳을`:"를"} 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">자료 ${found.length-nshow}개 더 보기</button>`:"")
     :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 자료가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
   list.f=found; list.re=re;
 }
@@ -592,7 +594,7 @@ function doc(r,k){
     let vs=false, vc=false; [...out.children].reverse().forEach(e=>{ // 맞는 조문이 없는 장·절 제목과 칸은 숨긴다
       if(e.matches(".doc"))return; if(e.matches(".card")){const v=!ts.length||!!e.querySelector(".art:not([hidden])");e.hidden=!v;if(v)vs=vc=true;return}
       if(e.matches(".ch.s")){e.hidden=!vs;vs=false}else if(e.matches(".ch")){e.hidden=!vc;vs=vc=false} });
-    $("#fclear").hidden=!f.value; const m=$("#fn"); m.hidden=!ts.length; m.innerHTML=n?`<b>${n}</b>곳에서 찾았어요.`:`「${esc(f.value.trim())}」이(가) 들어 있는 조문이 없어요.`;
+    $("#fclear").hidden=!f.value; const m=$("#fn"); m.hidden=!ts.length; m.innerHTML=n?`<b>${n}</b>곳에서 찾았어요.`:`「${esc(f.value.trim())}」이(가) 들어 있는 ${r.g===3?"질의가":r.g===5?"항목이":"조문이"} 없어요.`;
   };
   if(f){ f.addEventListener("input",()=>{clearTimeout(ft);$("#fclear").hidden=!f.value;ft=setTimeout(find,160)});
     f.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){find();if(matchMedia("(pointer:coarse)").matches)f.blur()}});
