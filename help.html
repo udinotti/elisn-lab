@@ -190,79 +190,82 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offse
 .qd{font:inherit;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--edge);background:var(--surface);color:var(--sub);border-radius:999px;padding:8px 14px;cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:var(--lift)}
 @media (hover:hover) and (pointer:fine){.qd:hover{color:var(--accent)}}
 .qd[aria-pressed=true],.qd[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-/* ── 사용법 페이지 ── 글은 사용법만들기.js 가 사용안내/ 매뉴얼에서 뽑고, 위쪽(색·글꼴·머리)은 사이트만들기.js 가 index.html 첫머리에서 가져온다 */
+/* ── 사용법 페이지 ── 글은 사용안내/사용법글.js 에 있고 사용법만들기.js 가 끼우고, 위쪽(색·글꼴·머리)은 사이트만들기.js 가 index.html 첫머리에서 가져온다 */
 html{scrollbar-gutter:stable}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:6px 10px 6px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .back svg{width:18px;height:18px}
-@media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.art>summary:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}.jo:hover{text-decoration-color:currentColor}}
+@media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.art>summary:hover,.wc:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}.try:hover{filter:brightness(.97)}.jo:hover{text-decoration-color:currentColor}}
 .top1{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .top1 .theme{margin-top:0}
 .brand{margin-bottom:0}
 .grp{margin-top:22px}
 .grp>h2{margin:0 2px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .card{background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--lift);overflow:clip} /* clip: 펼친 장 제목이 위에 붙게(hidden 이면 안 붙음) */
-/* 세 단계로 찾기 */
-.steps{counter-reset:st;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.step{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--lift)}
-.step .t>b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;letter-spacing:-.02em}
-.step .t>b span{font-size:13px;font-weight:600;color:var(--muted)}
-.step .t>b::before{counter-increment:st;content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13.5px;line-height:24px;text-align:center;letter-spacing:0}
-.step:last-child .t>b::before{content:"✓"}
-.step .t>span{display:block;margin-top:6px;font-size:14px;line-height:1.6;color:var(--sub)}
+/* 맨 위: 사진 한 장 + 번호 설명 */
+.quick1{margin-top:12px;display:flex;align-items:center;gap:28px;padding:18px}
+.quick1 .ph{flex:0 0 340px;margin:0}.quick1 .qt{flex:1;min-width:0}
+.when{margin-top:18px}.when h2{margin:0 2px 8px;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.wc{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--lift);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+/* 번호: 사진 위(①…)와 설명 줄이 같은 모양 */
+.n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--num);color:#fff;font-style:normal;font-size:12.5px;font-weight:800;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+:root{--num:#e0342b} /* 화면이 파랑이라 번호는 빨강: 단추로 안 보이게 */
+.im{position:relative;border-radius:16px;overflow:clip;overflow-clip-margin:12px}
+.im img{display:block;width:100%;height:auto;border-radius:16px;background:var(--fill)}
+.im::after{content:"";position:absolute;inset:0;border:1px solid var(--frame);border-radius:16px;pointer-events:none}
+.im .n{zoom:calc(1/var(--fz,1));position:absolute;z-index:1;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.28)}
+.ph{width:min(100%,375px);margin:14px auto}.ph.wide{width:100%}
+.lg{list-style:none;margin:14px 0;padding:0!important}
+.lg li{display:flex;gap:11px;margin:0!important;padding:9px 0;border-top:1px solid var(--line)}.lg li:first-child{border-top:0}
+.lg .n{margin-top:1px}.lg b,.lg span{display:block}.lg b{font-size:15px;line-height:1.55;color:var(--ink)}.lg span{font-size:14px;line-height:1.6;color:var(--sub)}
+.lg span b{display:inline;font-size:inherit}
+/* 눌러 보기 */
+.try{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:6px 0;padding:9px 12px 9px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent)!important;font-size:14.5px;font-weight:700;line-height:1.35;text-decoration:none}
+.try .cv{width:16px;height:16px;color:inherit}.try.sm{margin:0;min-height:40px;padding:6px 9px 6px 13px}
+.quick1 .try{display:flex;margin:10px 0 0;background:var(--accent);color:var(--on-accent)!important}
+.bd>.try{display:flex;max-width:375px;margin:12px auto}
 /* 장 */
 .art{border-top:1px solid var(--line);scroll-margin-top:8px}
 .card>.art:first-child{border-top:0}
-.art>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 14px 13px 18px;cursor:pointer;list-style:none;line-height:1.4;font-size:15px;font-weight:600;background:var(--surface)}
-.art>summary::-webkit-details-marker{display:none}
-.art>summary:active{background:color-mix(in srgb,var(--surface),var(--ink) 7%)}
+.art>summary{display:flex;align-items:center;gap:10px;min-height:60px;padding:11px 14px 12px 18px;cursor:pointer;list-style:none;line-height:1.4;background:var(--surface)}
+summary::-webkit-details-marker{display:none}
+.art>summary:active,.more>summary:active{background:color-mix(in srgb,var(--surface),var(--ink) 7%)}
 .art>summary:focus-visible{outline-offset:-2px;border-radius:16px}
-.art[open]>summary{position:sticky;top:0;z-index:2;font-weight:800;box-shadow:0 1px 0 var(--line)} /* 긴 장도 제목이 위에 붙어 있어 어디서든 접을 수 있게 */
-.art .no{flex:none;min-width:1.6em;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.art .tt{flex:1;min-width:0}
-.art .cv{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s ease}
-.art[open]>summary .cv{transform:rotate(180deg)}
-.bd{padding:14px 18px 18px;font-size:15px;line-height:1.75;color:var(--sub);overflow-wrap:anywhere}
+.art[open]>summary{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)} /* 긴 장도 제목이 위에 붙어 있어 어디서든 접을 수 있게 */
+.tt{flex:1;min-width:0}.tt b,.tt small{display:block}.tt b{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.tt small{margin-top:1px;font-size:13px;color:var(--muted)}
+.art[open]>summary small{display:none}
+summary>.cv{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s ease}
+details[open]>summary>.cv{transform:rotate(180deg)}
+.bd{padding:14px 18px 20px;font-size:15px;line-height:1.7;color:var(--sub);overflow-wrap:anywhere}
+.bd>*{max-width:640px;margin-inline:auto}
 .bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
-.bd p{margin:8px 0}.bd b{color:var(--ink)}
-.bd h3{margin:20px 0 6px;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-.bd ul{margin:8px 0;padding-left:20px}.bd li{margin:5px 0}
-.bd .q{margin-top:18px;font-weight:700;color:var(--ink)}
-.bd a{color:var(--accent);text-underline-offset:3px}.bd a b{color:inherit}
-.jo{font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-decoration-thickness:1px;padding:6px 2px;margin:-6px -2px}
-.row{display:flex;gap:22px;align-items:flex-start;margin:10px 0}
-.row .txt{flex:1;min-width:0}.row .txt>:first-child{margin-top:0}
-.row>figure{flex:0 0 300px}
-.pair{display:flex;gap:16px;margin:14px 0}.pair figure{flex:1 1 0;min-width:0}
-figure{margin:0}figcaption,.bd .cap{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center}
-/* 사진: 원본에서 --cx --cy --cw --ch 만큼만 잘라 칸 너비에 맞춰 보인다 */
-.pic{position:relative;width:min(100%,calc(var(--cw)*1px));aspect-ratio:var(--cw)/var(--ch);margin:0 auto}
-.pic::after{content:"";position:absolute;inset:0;border:1px solid var(--frame);border-radius:16px;pointer-events:none}
-.pic .clip{position:absolute;inset:0;overflow:hidden;border-radius:16px;background:#fff}
-.pic img{position:absolute;display:block;max-width:none;width:calc(var(--iw)/var(--cw)*100%);left:calc(var(--cx)/var(--cw)*-100%);top:calc(var(--cy)/var(--ch)*-100%)}
-.gap{text-align:center;line-height:1;margin:6px 0}
-.bd table{width:100%;margin:10px 0;border-collapse:collapse;font-size:14px;line-height:1.55}
+.bd p{margin-block:9px}.bd b{color:var(--ink)}
+.bd h3{margin-block:26px 6px;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.bd h3[id]{scroll-margin-top:72px}
+.bd ul,.bd ol{margin-block:9px;padding-left:20px}.bd li{margin:6px 0}
+.bd a{color:var(--accent);text-underline-offset:3px}
+.jo{white-space:nowrap;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-decoration-thickness:1px;padding:6px 2px;margin:-6px -2px}
+.pair{display:flex;gap:14px;align-items:flex-start}.pair .ph{flex:1 1 0;min-width:0}
+figure{margin:0}figcaption{margin-top:7px;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.bd table{width:100%;margin-block:10px;border-collapse:collapse;font-size:14.5px;line-height:1.55}
 .bd th{padding:7px 10px;background:var(--fill);color:var(--ink);font-weight:700;text-align:left}
-.bd td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
-.bd td.k{width:34%;font-weight:700;color:var(--ink)}
+.bd td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}.bd tr:first-child>td{border-top:0}
+.bd td.k{width:34%;font-weight:700;color:var(--ink)}.tr td{vertical-align:middle!important;padding-block:5px!important}
 .bd .t3 td.k{width:18%}.t3 td:nth-child(2){width:30%}
-.bd td small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
-.cando{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
-.cando div{padding:9px 0;border-bottom:1px solid var(--line)}
-.cando b,.cando span{display:block}.cando span{font-size:14px;line-height:1.55}
-.ch8{list-style:none;padding:0!important}.ch8 li{display:grid;grid-template-columns:4em 1fr}.ch8 li>b:first-child{color:var(--accent)}
-.tip,.warn{margin:12px 0;padding:11px 14px;border-radius:12px;background:var(--fill)}
-.warn{background:var(--warn-soft);color:var(--ink)}.warn ul{margin:0}
-.chip,.btn{display:inline-block;padding:0 7px 1px;border-radius:7px;font-size:.9em;font-weight:700;line-height:1.5;white-space:nowrap}
+.tip,.warn{padding:11px 14px;border-radius:12px;background:var(--fill)}
+.warn{margin-block:12px;background:var(--warn-soft);color:var(--ink)}.warn ul{margin:0}
+.chip,.btn{padding:1px 7px 2px;border-radius:7px;font-size:.93em;font-weight:700;line-height:1.5;white-space:nowrap}
 .btn{border:1px solid var(--frame);background:var(--surface);color:var(--ink);font-weight:600}
-.on{background:var(--accent);color:var(--on-accent)}.off{background:var(--track);color:var(--sub)}.fail{background:color-mix(in srgb,var(--del) 14%,var(--surface));color:color-mix(in srgb,var(--del),var(--ink) 35%)}
-.btn.star{width:22px;height:22px;padding:0;border:0;background:none;vertical-align:-5px;color:var(--muted)}.btn.star svg{display:block;width:22px;height:22px;overflow:visible}
-.qr{flex:none;width:130px;text-align:center;font-size:12.5px;color:var(--muted)}.qr img{display:block;width:110px;height:110px;margin:0 auto 6px;padding:6px;border-radius:10px;background:#fff}
-.mob .qr{display:none} /* 폰에서 폰으로 비출 일은 없다 */
+.fail{background:color-mix(in srgb,var(--del) 14%,var(--surface));color:color-mix(in srgb,var(--del),var(--ink) 35%)}
+/* 더 알아보기: 가끔 필요한 것은 접어 둔다 */
+.more{margin-block:10px;border-radius:12px;background:var(--fill);overflow:clip}
+.more>summary{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:46px;padding:10px 12px 10px 14px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink)}
+.more>div{padding:0 14px 12px}.more>div>:first-child{margin-top:2px}.more>div>:last-child{margin-bottom:0}
 .totop:not([hidden]){display:grid!important}
-@media (max-width:640px){
-  .steps,.cando{grid-template-columns:1fr}
-  .row,.pair{flex-direction:column;align-items:stretch;gap:14px}.row>figure{flex:none;order:2}.qr{display:none}
-  .t3 tr,.st tr{display:block;padding:9px 0;border-top:1px solid var(--line)}.t3 tr:has(th),.st tr:has(th){display:none}.bd .t3 td,.bd .st td,.bd .t3 td.k{display:block;width:auto;padding:1px 0;border:0}
+@media (max-width:700px){
+  .quick1{flex-direction:column;align-items:stretch;gap:2px;padding:14px}.quick1 .ph{flex:none;margin:0 auto}
+  .t3 tr{display:block;padding:9px 0;border-top:1px solid var(--line)}.t3 tr:has(th){display:none}.bd .t3 td,.bd .t3 td.k{display:block;width:auto;padding:1px 0;border:0}
+  .wide{overflow-x:auto;margin-inline:0}.wide .im{width:640px} /* PC 사진은 줄이면 글자가 안 보여 옆으로 민다 */
 }
 @media (max-width:480px){
   body{font-size:14.5px;padding-inline:12px}
@@ -270,318 +273,181 @@ figure{margin:0}figcaption,.bd .cap{margin-top:6px;font-size:12.5px;line-height:
   .top1{margin-bottom:4px}
   .brand{gap:8px}.brand h1{font-size:20px}.brand .mark{width:42px;height:42px}.brand small{font-size:12px;margin-top:1px}
   .theme{padding:8px 10px 8px 8px;font-size:0;gap:3px;min-height:40px}.theme .aa{display:inline}.theme svg{width:20px;height:20px}
-  .art>summary{padding-inline:14px 10px}.bd{padding-inline:14px}
+  .art>summary{padding-inline:14px 10px}.bd{padding-inline:14px}.try{display:flex}.try.sm{display:inline-flex}.bd p>.try{margin-block:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
-@media print{header,.totop:not([hidden]),.labbar,.cv{display:none!important}body{background:#fff;color:#000;padding:0}.card,.step{border:0;box-shadow:none;border-radius:0}.art>summary{position:static!important}.bd{color:#000}figure,tr{break-inside:avoid}}
+@media print{header,.totop:not([hidden]),.labbar,.cv,.try,.when{display:none!important}body{background:#fff;color:#000;padding:0}.card,.step{border:0;box-shadow:none;border-radius:0}.art>summary{position:static!important}.bd{color:#000}figure,tr{break-inside:avoid}}
 </style>
 <div class="wrap">
 <header>
   <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>사용법</h1><small>필요한 곳만 눌러 펼쳐 보세요</small></div></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>사용법</h1><small>사진의 번호와 아래 설명이 짝이에요</small></div></div>
 </header>
 <main id="out">
-<section class="grp"><h2>세 단계로 찾기</h2><div class="steps">
-<div class="step">
-  <div class="t"><b>종류 고르기</b><span>맨 위에서 엘리베이터, 에스컬레이터·무빙워크, 휠체어리프트 등 승강기 종류를 누릅니다.</span></div>
-  <div class="pic" style="--iw:375;--cx:3;--cy:95;--cw:372;--ch:54"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="종류 버튼 줄"></div>
-    </div>
-</div>
-
-<div class="step">
-  <div class="t"><b>기준적용일 넣기</b><span>착공신고필증&nbsp;교부일(26.9.28 전 계약·착공분은 건축허가일 등, 필증 없는 교체공사는 계약·착수일)을 숫자로 적습니다.<br>예: <b>1905</b>(2019년 5월), <b>190501</b>(2019년 5월 1일)<br>
-    아래 <b>바로 고르기</b>에서 기준이 크게 바뀐 날을 눌러도 됩니다.</span></div>
-  <div class="pic" style="--iw:375;--cx:0;--cy:210;--cw:375;--ch:117"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="기준적용일 칸"></div>
-    </div>
-</div>
-
-<div class="step">
-  <div class="t"><b>낱말 넣기 <span>(초성 넣기)</span></b><span>"비상통화", "브레이크"처럼 낱말을, 또는 "16.3.3"처럼 조항&nbsp;번호를, 초성(과ㅅㅈㅈㄱ)만 적어도 됩니다.</span></div>
-  <div class="pic" style="--iw:375;--cx:0;--cy:148;--cw:375;--ch:68"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="검색 칸"></div>
-    </div>
-</div>
-
-<div class="step">
-  <div class="t"><b>결과 보기</b><span>파란 상자에 <b>적용 ○건</b>이 나오고, 그날 적용되지 않는 조항은 <b>적용 안 됨 ○건</b>으로 따로 모아 줍니다.</span></div>
-  <div class="pic" style="--iw:375;--cx:0;--cy:408;--cw:375;--ch:101"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="적용 건수 상자"></div></div>
-</div>
-</div></section>
-<section class="grp"><h2>들어가며</h2><div class="card"><details class="art" id="s1"><summary><span class="no">1</span><span class="tt">ELISN은 무엇인가요</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p>ELISN은 승강기 검사 현장에서 <b>기준적용일에 맞는 검사기준 조항과 근거 고시 원문</b>을 빠르게 찾기 위한 참고용 검색 서비스입니다. 이름은 <b>EL</b>evator <b>I</b>nspection <b>S</b>tandards <b>N</b>avigator(승강기 검사기준 길잡이)의 줄임말입니다.</p>
-<p>검사기준은 개정될 때마다 조항 번호와 글이 바뀌어, 승강기마다 어느 판을 적용해야 하는지 고시를 하나씩 뒤져야 했습니다. ELISN에 날짜를 넣으면 그날 적용되는 조항만 남기고, 적용되지 않는 조항은 이유와 함께 따로 모아 보여 줍니다.</p>
-<h3 class="cando-h">할 수 있는 일</h3>
-<div class="cando">
-  <div><b>기준적용일로 거르기</b><span>날짜를 넣으면 그날 적용되는 조항만 남깁니다.</span></div>
-  <div><b>바로 고르기</b><span>종류마다 기준이 크게 바뀐 날짜를 버튼으로 고릅니다.</span></div>
-  <div><b>낱말·조항 번호 검색</b><span>"비상조명", "5.1.2"처럼 찾습니다.</span></div>
-  <div><b>시기별 비교</b><span>시기마다 바뀐 글을 밑줄로 비교합니다.</span></div>
-  <div><b>원문 보기</b><span>조항마다 근거 고시 원문을 그날 시행 판으로 봅니다.</span></div>
-  <div><b>참조 바로 열기</b><span>카드 글 속 "표 3", "별표 11", "16.1.5"를 눌러 그 원문·조항을 바로 봅니다.</span></div>
-  <div><b>불합격 기준</b><span>공단의 검사항목별 불합격 내용을 조항과 함께 봅니다.</span></div>
-  <div><b>표준화 자료</b><span>검사 업무 표준화 자료를 함께 찾습니다.</span></div>
-  <div><b>즐겨찾기·인쇄·공유</b><span>자주 보는 조항을 모으고, 결과를 인쇄하거나 링크로 보냅니다.</span></div>
-  <div><b>인터넷 없이</b><span>한 번 열어 두면 신호가 없는 현장에서도 열립니다.</span></div>
-</div></div></details>
-<details class="art" id="s2"><summary><span class="no">2</span><span class="tt">담긴 자료와 출처</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><table class="t3">
-  <tr><th>자료</th><th>규모</th><th>출처</th></tr>
-  <tr><td class="k">검사기준 조항</td><td>6,600여 개<br>(엘리베이터 2,500여, 그 밖 4,000여)<br>+ MRL 옛 기준 카드 500여 장</td><td>국가법령정보센터 행정안전부 고시 (승강기 검사기준, 승강기 안전기준 등)<br>MRL 옛 기준: 기술표준원고시 제2004-913호(2004.12.1 고시, 2005.12.1 이후 건축허가분 적용) → 행정안전부고시 제2009-67호 별지 4 등</td></tr>
-  <tr><td class="k">불합격 기준</td><td>400여 개</td><td>한국승강기안전공단 「승강기 설치검사 및 안전검사결과 판정지침」 [별표 2] 설치검사 및 안전검사 검사항목별 불합격 내용 (2024.10.30. 개정)</td></tr>
-  <tr><td class="k">표준화 자료</td><td>700여 건</td><td>검사 업무 표준화 자료</td></tr>
-  <tr><td class="k">조항 그림</td><td>330여 장</td><td>고시 원문의 그림</td></tr>
-</table></div></details>
-<details class="art" id="s3"><summary><span class="no">3</span><span class="tt">시작하기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-<div class="txt">
-<h3>3-1. 열기</h3>
-<p>PC나 휴대폰 인터넷 창(크롬, 엣지, 사파리, 삼성 인터넷 등)에서 <a href="https://udinotti.github.io/elisn/"><b>udinotti.github.io/elisn</b></a> 을 엽니다. 회원 가입이나 로그인은 없습니다.</p>
-<h3>3-2. 휴대폰 홈 화면에 추가 (앱처럼 쓰기)</h3>
-<ul>
-  <li><b>아이폰</b>: 사파리 아래 공유 버튼 → <b>더 보기</b> → <b>홈 화면에 추가</b></li>
-  <li><b>안드로이드</b>: 인터넷 창 메뉴(<b>⋮</b> 또는 <b>≡</b>) → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>) → <b>설치</b>
-    <ul><li>인터넷 창(크롬·삼성 인터넷 같은 브라우저)에 따라 「안전하지 않은 앱 차단됨」이 뜨면 <b>세부정보 더보기</b> → <b>무시하고 설치하기</b>를 누릅니다(본인 인증이 나올 수 있습니다). 구글 보안 검사(Play Protect)가 홈 화면에 깔아 쓰는 사이트를 잘못 막는 것이라 괜찮습니다.</li></ul></li>
-  <li>사이트 맨 아래 「앱처럼 쓰기」 칸의 <span class="btn">홈 화면에 추가</span> 버튼으로도 할 수 있습니다.</li>
-  <li>사이트 맨 아래로 빨리 가려면 처음 쓰실 때 맨 위 <span class="btn fav"><span class="st">☆</span> 즐겨찾기만</span>을 누르세요(즐겨찾기를 아직 하지 않았을 때, 폰에서는 「☆」만 보입니다). 목록이 비어 화면을 한 번만 내리면 맨 아래입니다. 다시 누르면 돌아옵니다.</li>
-</ul>
-</div>
-<div class="qr"><img loading="lazy" src="images/help/qr_elisn.svg" alt="사이트 주소 QR">폰 카메라로 비추면 열려요</div>
-</div>
-<h3>3-3. 인터넷 없이 쓰기</h3>
-<p>한 번 열어 두면 조항 자료와 원문이 기기에 저장되어, 기계실이나 공사 중인 건물처럼 신호가 없는 곳에서도 검색과 원문 보기가 됩니다.</p>
-<ul>
-  <li>휴대폰이 <b>데이터 절약 모드</b>면 그림은 한 번 본 것만 저장됩니다.</li>
-  <li>의견 남기기는 인터넷이 있을 때만 됩니다.</li>
-  <li>새 자료는 인터넷이 될 때 저절로 받고, 앱으로 돌아올 때도 확인합니다. 첫 화면일 때 새 버전으로 바뀝니다(검색 중이면 다음에). 인터넷이 없으면 저장된 자료로 보입니다.</li>
-</ul>
-<h3>3-4. 기억해 두는 것</h3>
-<p>마지막으로 본 종류·자료·검색어·날짜, 최근 검색어 5개, 즐겨찾기, 화면 모드·글자 크기는 그 기기(인터넷 창)에 저장되어 다음에 열 때 그대로 이어집니다. 다른 기기와는 공유되지 않습니다.</p></div></details>
-<details class="art" id="s4"><summary><span class="no">4</span><span class="tt">화면 구성</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row c4">
-<figure><div class="pic" style="--iw:375;--cx:2;--cy:9;--cw:373;--ch:500"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="휴대폰 화면 구성"></div></div><figcaption>휴대폰 화면 ('비상통화', 기준적용일 2019.5.1)</figcaption></figure>
-<div class="txt">
-<table class="st">
-  <tr><th>이름 · 위치</th><th>하는 일</th></tr>
-  <tr><td class="k">ELISN 로고·이름<small>맨 위 왼쪽</small></td><td>누르면 처음 화면으로 돌아갑니다.</td></tr>
-  <tr><td class="k">화면·글자<small>맨 위 오른쪽</small></td><td>밝기와 글자 크기 (<a class="jo" href="#s17">17</a>장)</td></tr>
-  <tr><td class="k">종류<small>둘째 줄</small></td><td>승강기 종류 6가지 (<a class="jo" href="#s5">5</a>장)</td></tr>
-  <tr><td class="k">검색 칸<small>셋째 줄</small></td><td>낱말이나 조항 번호 (<a class="jo" href="#s7">7</a>장)</td></tr>
-  <tr><td class="k">기준적용일<small>넷째 줄</small></td><td>날짜 넣기, 칸 안 오른쪽 <b>지우기</b> 버튼 (<a class="jo" href="#s6">6</a>장)</td></tr>
-  <tr><td class="k">바로 고르기<small>다섯째 줄</small></td><td>기준이 크게 바뀐 날짜 (<a class="jo" href="#s6">6</a>장)</td></tr>
-  <tr><td class="k">☆ 즐겨찾기 · 불합격 · 표준화<small>도구 줄 왼쪽</small></td><td>골라 보기, 폰은 짧게 보임 (<a class="jo" href="#s14">14</a>·<a class="jo" href="#s12">12</a>·<a class="jo" href="#s13">13</a>장)</td></tr>
-  <tr><td class="k">결과 공유 · 말풍선<small>도구 줄 오른쪽</small></td><td><a class="jo" href="#s16">16</a>·<a class="jo" href="#s18">18</a>장</td></tr>
-  <tr><td class="k">요약 상자 · 연관 검색어<small>결과 위</small></td><td>적용 ○건 / 적용 안 됨 ○건 (<a class="jo" href="#s6">6</a>장), <span class="btn">+ 비상등</span>처럼 눌러 더하기</td></tr>
-  <tr><td class="k">조항 카드<small>아래</small></td><td>조항 하나씩 (<a class="jo" href="#s9">9</a>장)</td></tr>
-</table>
-</div>
-</div>
-<div class="tip">결과 공유(⇧)와 의견 남기기(말풍선)는 그림만 보입니다. 아래로 내리면 위에 <b>얇은 검색줄</b>이 붙어 지금 검색어와 날짜를 보여 주고, 누르면 그 칸으로 올라갑니다. 날짜는 친 글자 대신 읽은 뜻으로 보여 줍니다(13 → 2013년, 못 읽으면 '못 읽음'). 맨 위로 올라가려면 휴대폰은 오른쪽 아래 <b>↑</b> 버튼, PC는 얇은 검색줄 오른쪽 끝의 「맨 위로」를 누릅니다.<br>PC에서는 같은 내용이 가로로 넓게 놓이고(검색 칸과 기준적용일이 한 줄), 도구 줄 오른쪽에 <span class="btn">인쇄</span>가 더 있습니다(<a class="jo" href="#s15">15</a>장). <span class="btn">결과 공유</span>는 PC·휴대폰 모두 QR 창을 엽니다(<a class="jo" href="#s16">16</a>장).</div></div></details></div></section>
-<section class="grp"><h2>찾기</h2><div class="card"><details class="art" id="s5"><summary><span class="no">5</span><span class="tt">승강기 종류 고르기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p>엘리베이터, 에스컬레이터·무빙워크, 수직형 휠체어리프트, 경사형 휠체어리프트, 소형화물용 엘리베이터, 경사형 엘리베이터 중에서 고릅니다.</p>
-<ul>
-  <li><b>PC</b>: 버튼을 누르거나 키보드 <b>← →</b> 키로 바꿉니다.</li>
-  <li><b>휴대폰</b>: 버튼을 누르거나 화면을 <b>옆으로 밉니다</b>. 왼쪽으로 밀면 다음 종류, 오른쪽으로 밀면 앞 종류입니다. 맨 끝에서 한 번 더 밀면 바로 반대쪽 끝 종류로 넘어갑니다. PC의 ← → 키도 같습니다.</li>
-  <li>종류를 바꿔도 기준적용일과 직접 친 검색어는 그대로 두고, 바꾼 종류에서 다시 찾습니다(결과가 없으면 검색 칸의 <b>지우기</b>). 바로 고르기 날짜는 그 종류에 맞게 바뀝니다.</li>
-</ul></div></details>
-<details class="art" id="s6"><summary><span class="no">6</span><span class="tt">기준적용일 넣기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <p>그 승강기에 적용할 기준의 날짜를 넣습니다(어떤 날짜인지는 <a class="jo" href="#s19">19</a>장). 넣으면 그날 적용되는 조항만 위에 남고, 적용되지 않는 조항은 위쪽 요약의 <b>적용 안 됨</b> 칸을 누르면 모아 볼 수 있습니다.</p>
-    <h3>6-1. 적는 법</h3>
-    <p>숫자를 편하게 적으면 알아서 읽습니다.</p>
-    <table>
-      <tr><td class="k">240612</td><td>2024.6.12</td></tr>
-      <tr><td class="k">20240612</td><td>2024.6.12</td></tr>
-      <tr><td class="k">2024.6.12 / 24-6-12</td><td>2024.6.12</td></tr>
-      <tr><td class="k">2024년 6월 12일</td><td>2024.6.12</td></tr>
-      <tr><td class="k">2024.6 / 1309</td><td>달까지만 (2024년 6월 / 2013년 9월)</td></tr>
-      <tr><td class="k">2016</td><td>해만</td></tr>
-    </table>
-    <p>두 자리 해는 올해 기준으로 읽습니다(24 → 2024, 97 → 1997). 정확한 날짜를 알면 날짜까지 적는 것이 가장 정확합니다. 칸 아래에 <b>→ 2019년 5월 1일</b>처럼 읽은 날짜가 나오니 맞는지 확인하세요.</p>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:0;--cy:202;--cw:375;--ch:149"><div class="clip"><img loading="lazy" src="images/help/02.png" alt="기준적용일 넣은 화면"></div></div><figcaption>기준적용일 2019.5.1</figcaption></figure>
-</div>
-<h3>6-2. 바로 고르기</h3>
-<p>날짜를 모르거나 기준이 바뀐 경계를 보고 싶을 때 누릅니다. 종류마다 그 종류에 해당하는 날짜만 보이고, <b>오늘</b>이 맨 왼쪽, 그다음 최근 날짜부터 옛날 순서입니다.</p>
-<table class="st">
-  <tr><td class="k">엘리베이터</td><td>오늘 · 2022.3.2 · 2019.3.28 · 2017.1.28 · 2015.5.13 · 2013.9.15 · ~2013.9.14</td></tr>
-  <tr><td class="k">에스컬레이터·무빙워크</td><td>오늘 · 2022.3.2 · 2019.3.28 · 2013.9.15 · ~2013.9.14</td></tr>
-</table>
-<p>(그 밖의 종류도 같은 방식으로 그 종류의 날짜만 보입니다.)</p>
-<h3>6-3. 결과 요약과 '적용 안 됨'</h3>
-<div class="row">
-  <div class="txt">
-    <p>날짜를 넣으면 파란 요약 상자에 <b>적용</b>·<b>개정</b>·<b>적용 안 됨</b> 세 칸이 건수와 함께 나옵니다. 세 칸은 고르기 단추라, 누른 칸만 진해지고 그 조항만 보입니다. 같은 칸을 다시 누르면 「적용」으로 돌아갑니다.</p>
-    <ul>
-      <li>카드의 기간 표시가 <span class="chip on">✓ 기간</span> 파란색이면 적용, <span class="chip off">기간</span> 회색이면 적용 안 됨입니다.</li>
-      <li><b>적용 안 됨</b>을 누르면 그 날짜에 적용 안 되는 조항만 보입니다. 카드마다 "2023.3.2 이후 기준적용일부터 적용"처럼 이유가 붙습니다.</li>
-      <li>개정된 날이 여럿이면 <b>개정</b>을 눌렀을 때 아래에 「시행일」과 <span class="btn">2022.3.2 ○건</span> 같은 날짜 단추가 나와, 그날 개정된 조항만 볼 수 있습니다. <span class="btn">모두</span>를 누르면 개정 전체입니다.</li>
-      <li>날짜를 비우려면 기준적용일 칸 오른쪽 <b>지우기</b>를 누릅니다.</li>
-    </ul>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:0;--cy:165;--cw:375;--ch:250"><div class="clip"><img loading="lazy" src="images/help/06.png" alt="적용 안 됨 목록"></div></div><figcaption>‘적용 안 됨’ 칸을 누른 화면</figcaption></figure>
-</div></div></details>
-<details class="art" id="s7"><summary><span class="no">7</span><span class="tt">낱말·조항 번호로 찾기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-<ul>
-  <li>검색 칸에 <b>낱말</b>("비상통화", "카 지붕")이나 <b>조항 번호</b>("16.3.3", "5.1.2")를 넣고 Enter 또는 돋보기를 누릅니다.</li>
-  <li>띄어쓰기는 달라도 찾습니다. "카지붕"과 "카 지붕"은 같은 결과입니다. 초성으로 쳐도 찾습니다("과ㅅㅈㅈㄱ" → 과속조절기, 두 글자 이상 낱말).</li>
-  <li>찾은 낱말은 카드 안에서 노란색으로 칠해집니다.</li>
-  <li>검색 칸을 <b>비우면</b> 처음 화면(주제 목록)으로 돌아갑니다. 날짜나 거르기가 켜져 있으면 그 조건에 맞는 조항을 원래 순서대로 보여 줍니다. 빈 칸에 회색으로 보이는 예시(예: "주 개폐기")는 돋보기를 누르면 그 예시로 찾습니다.</li>
-  <li><b>최근 검색어</b>: 빈 검색 칸을 누르면 최근 검색어 5개가 뜹니다. PC에서는 ↓ ↑ 키로 고르고 Enter로 찾습니다.</li>
-  <li><b>연관 검색어</b>: 결과 위의 <span class="btn">+ 비상등</span> 같은 버튼을 누르면 그 낱말을 더해 찾습니다.</li>
-  <li>검색어를 지우려면 칸 오른쪽 <b>지우기</b>를 누릅니다. 휴대폰에서 지운 뒤 화면을 밀면 자판이 내려갑니다.</li>
-  <li><b>PC</b>: 키보드 <b>/</b> 키를 누르면 바로 검색 칸으로 갑니다. 적혀 있던 검색어가 통째로 골라져 있어 그대로 새 말을 치면 됩니다.</li>
-  <li>결과가 많으면 40건씩 보이고, 맨 아래 <span class="btn">○건 더 보기</span>로 이어 봅니다.</li>
-  <li><b>MRL</b> 또는 <b>기계실없는</b>을 넣으면 기계실 없는 엘리베이터 옛 기준 카드만 모아 봅니다. 2005.12.1~2013.9.14에 건축허가를 받은 것이라, 종류는 엘리베이터, 기준적용일은 이 기간 안의 날짜로 넣습니다.</li>
-</ul>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:0;--cy:1;--cw:375;--ch:343"><div class="clip"><img loading="lazy" src="images/help/08.png" alt="MRL 카드"></div></div><figcaption>MRL 카드 (기준적용일 2010.5.1)</figcaption></figure>
-</div></div></details>
-<details class="art" id="s8"><summary><span class="no">8</span><span class="tt">항목으로 찾기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <p>낱말이 떠오르지 않을 때 부위별로 골라 찾습니다.</p>
-    <ul class="ch8">
-      <li><b>열기</b><span>처음부터 펼쳐져 있습니다. 기준적용일을 넣으면 <b>항목으로 찾기</b> 한 줄로 접히니, 그 줄을 눌러 펼칩니다.</span></li>
-      <li><b>고르기</b><span>버튼을 누르면 그 낱말로 바로 찾아집니다. 버튼 옆 숫자는 조항 수입니다.</span></li>
-      <li><b>닫기</b><span>접힌 줄(<b>항목으로 찾기</b>)을 다시 누르면 칸이 닫힙니다.</span></li>
-    </ul>
-    <table class="st">
-      <tr><td class="k">엘리베이터</td><td>공간(승강로·기계실·피트·카 지붕…), 문(승강장문·카문·잠금…), 구동·매다는 장치, 안전장치, 전기·조명·통화, 레일·균형추 등, 엘리베이터 종류별(유압·비상용·소방구조용)</td></tr>
-      <tr><td class="k">에스컬레이터</td><td>디딤판(스텝·팔레트·콤…), 난간(핸드레일·손잡이·스커트) 등. 종류마다 묶음이 다릅니다.</td></tr>
-    </table>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:15;--cy:496;--cw:345;--ch:80"><div class="clip"><img loading="lazy" src="images/help/07.png" alt="항목으로 찾기"></div></div><figcaption>항목으로 찾기 (엘리베이터)</figcaption></figure>
-</div></div></details></div></section>
-<section class="grp"><h2>읽기</h2><div class="card"><details class="art" id="s9"><summary><span class="no">9</span><span class="tt">조항 카드 읽는 법</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="pair"><figure><div class="pic" style="--iw:351;--cx:8;--cy:8;--cw:335;--ch:100"><div class="clip"><img loading="lazy" src="images/help/03.png" alt="조항 카드 위쪽"></div></div></figure><figure><div class="pic" style="--iw:351;--cx:8;--cy:806;--cw:335;--ch:51"><div class="clip"><img loading="lazy" src="images/help/03.png" alt="조항 카드 아래 줄"></div></div></figure></div>
-<p class="cap">조항 카드</p>
-    <table class="st">
-      <tr><td class="k">16.3.3</td><td>조항 번호 (파란 글씨). 기계실 없는 엘리베이터 옛 기준은 번호 앞에 <b>MRL</b>이 붙습니다.</td></tr>
-      <tr><td class="k">굵은 제목</td><td>조항 내용을 한 줄로 줄인 제목</td></tr>
-      <tr><td class="k"><span class="chip on">✓ 2019.3.28 ~ 2023.3.1</span></td><td>이 글이 적용되던 기간. "~ 현재"는 지금도 적용, "~ 2013.9.14까지"는 그날까지 적용</td></tr>
-      <tr><td class="k">본문</td><td>고시 글. 그림이 있는 조항은 본문 사이에 그림이 들어가고, 누르면 크게 봅니다. 긴 글은 아래가 흐리게 접혀 있고, 글을 누르거나 카드의 <b>본문 펼치기</b> 단추를 누르면 펼쳐지고, <b>본문 접기</b>를 누르면 다시 접힙니다.</td></tr>
-      <tr><td class="k"><span class="chip fail">불합격 2</span></td><td>오른쪽 위. 공단 불합격 기준 펼치기 (<a class="jo" href="#s12">12</a>장)</td></tr>
-      <tr><td class="k"><span class="btn star"><svg viewBox="0 0 24 24"><rect x="0.53" y="0.53" width="22.94" height="22.94" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.06"/><polygon transform="translate(12 12) scale(0.633) translate(-12 -12)" points="12,2.95 14.35,9.71 21.51,9.86 15.8,14.19 17.88,21.04 12,16.95 6.12,21.04 8.2,14.19 2.49,9.86 9.65,9.71" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span></td><td>즐겨찾기 (<a class="jo" href="#s14">14</a>장). PC에서는 「☆ 즐겨찾기」 글자로 보입니다</td></tr>
-      <tr><td class="k"><span class="btn">시기별 비교 2</span></td><td>같은 조항의 다른 시기 글이 2개 있음 (<a class="jo" href="#s11">11</a>장)</td></tr>
-      <tr><td class="k"><span class="btn">표준화 자료 3건 ⌄</span></td><td>관련 표준화 자료 펼치기 (<a class="jo" href="#s13">13</a>장)</td></tr>
-      <tr><td class="k">말풍선<small>PC는 「의견 남기기」</small></td><td>이 조항에 대해 의견 남기기 (<a class="jo" href="#s18">18</a>장)</td></tr>
-      <tr><td class="k"><span class="btn">원문</span></td><td>근거 고시 원문 (<a class="jo" href="#s10">10</a>장)</td></tr>
-      <tr><td class="k"><u>표 3</u> · <u>16.1.5</u></td><td>글 속 점선 밑줄 말. 누르면 그 원문이나 그 조항 카드가 뜹니다 (10-2)</td></tr>
-    </table>
-    <div class="tip">기준적용일을 넣기 전에는 같은 번호의 여러 시기 글이 함께 보입니다. 날짜를 넣으면 그날 적용되는 글만 위에 남습니다.</div></div></details>
-<details class="art" id="s10"><summary><span class="no">10</span><span class="tt">원문 보기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <h3>10-1. 원문 단추</h3>
-    <p>카드의 <span class="btn">원문</span>을 누르면 근거 고시 이름(예: 별표 22 엘리베이터 안전기준, 행정안전부고시 제2019-32호, 2019.4.4 시행)과 그 조항의 원문이 뜹니다.</p>
-    <ul>
-      <li>기준적용일을 넣었으면 <b>그날 시행 중이던 판</b>의 원문을 보여 줍니다.</li>
-      <li>아래 <span class="btn">고시 전체 보기</span>를 누르면 국가법령정보센터의 고시 전체로 갑니다(인터넷 필요).</li>
-      <li>원문은 국가법령정보센터 고시에서 옮긴 글입니다. 빠진 표·그림이 있으면 고시 전체 보기에서 확인하세요.</li>
-      <li>창은 <span class="btn">닫기</span>, 바깥 누르기, 휴대폰 뒤로가기, PC는 Esc 키로 닫습니다. 시기별 비교 등 다른 창도 같습니다. PC에서는 창이 열려 있을 때 PageUp·PageDown·Home·End·↑↓ 키로 본문을 움직입니다.</li>
-    </ul>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:24;--cy:56;--cw:327;--ch:117"><div class="clip"><img loading="lazy" src="images/help/05.png" alt="원문 보기 위쪽"></div></div><div class="gap">⋮</div><div class="pic" style="--iw:375;--cx:17;--cy:676;--cw:321;--ch:105"><div class="clip"><img loading="lazy" src="images/help/05.png" alt="원문 보기 아래쪽"></div></div><figcaption>원문 보기</figcaption></figure>
-</div>
-<h3>10-2. 카드 글 속 참조 바로 열기</h3>
-<div class="row">
-  <div class="txt">
-    <p>카드 글 속 <b>점선 밑줄</b>이 있는 말을 누르면 그 자리에서 바로 엽니다.</p>
-    <ul>
-      <li><b>표·부속서·안전부품 별표</b>("표 3", "부속서 Ⅵ", "별표 11"): 그 원문이 원문 창에 뜹니다. 기준적용일을 넣었으면 그날 시행 중인 판(안전부품 별표는 2019판·2022판)을 엽니다.</li>
-      <li>"별표 5의 5.1.2.3.1"처럼 안쪽 번호까지 적혀 있으면 그 단락으로 바로 가서 파란 띠로 표시하고, 아니면 창 위에 <span class="btn">1 적용범위</span> 같은 절 바로 가기 단추가 나옵니다. 지금 검색어는 창 안에서도 노랗게 칠해집니다.</li>
-      <li>원문에 그림으로만 있는 식은 <b>[수식: … 고시 전체 보기에서 확인하세요]</b>로, 칸이 풀린 채 옮겨진 표는 안내와 접은 칸 글로 보여 줍니다.</li>
-      <li><b>다른 조항 번호</b>("16.1.5에 따른"): 그 번호 카드의 글과 적용 기간이 뜹니다(같은 번호 카드가 여러 장이면 모두). 아래 <span class="btn">카드 전체 보기</span>를 누르면 그 번호로 찾아 그 카드로 바로 가서 파란 테두리로 잠깐 표시합니다. 그 조항에 딸린 <b>아래 조항</b> 목록이 있으면 창 안에서 함께 보입니다.</li>
-    </ul>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:12;--cy:52;--cw:351;--ch:362"><div class="clip"><img loading="lazy" src="images/help/15.png" alt="별표 11 참조 원문 창"></div></div><figcaption>'별표 11'을 누른 창</figcaption></figure>
-</div>
-<div class="pair"><figure><div class="pic" style="--iw:375;--cx:20;--cy:86;--cw:316;--ch:200"><div class="clip"><img loading="lazy" src="images/help/16.png" alt="카드 글 속 16.1.5"></div></div><figcaption>카드 글 속 '16.1.5' (점선 밑줄)</figcaption></figure><figure><div class="pic" style="--iw:375;--cx:22;--cy:62;--cw:332;--ch:222"><div class="clip"><img loading="lazy" src="images/help/16b.png" alt="16.1.5 조항 창"></div></div><figcaption>누르면 뜨는 조항 창</figcaption></figure></div></div></details>
-<details class="art" id="s11"><summary><span class="no">11</span><span class="tt">시기별 비교</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <figure><div class="pic" style="--iw:375;--cx:24;--cy:72;--cw:327;--ch:300"><div class="clip"><img loading="lazy" src="images/help/04.png" alt="시기별 비교"></div></div><figcaption>시기별 비교 (초록 밑줄 = 새로 생긴 말)</figcaption></figure>
-  <div class="txt">
-    <p>같은 조항이 개정되며 어떻게 바뀌었는지 옛 기준부터 차례로 보여 줍니다.</p>
-    <ul>
-      <li>바로 앞 시기에 비해 <b>새로 생긴 말에 밑줄</b>을 칩니다.</li>
-      <li><b>앞 시기에서 없어진 말도 보기</b>를 켜면 없어진 말도 줄을 그어 함께 보여 줍니다.</li>
-      <li>지금 보던 카드는 <span class="chip on">지금 보는 조항</span>으로 표시됩니다.</li>
-      <li>표현만 다듬고 뜻이 같은 변경에는 밑줄을 치지 않습니다.</li>
-      <li>2013.9.15, 2019.3.28처럼 기준 체계가 통째로 바뀐 때는 조항 번호와 글이 크게 달라질 수 있어, 그 경계를 알려 주는 안내가 붙습니다.</li>
-    </ul>
-  </div>
-</div></div></details>
-<details class="art" id="s12"><summary><span class="no">12</span><span class="tt">불합격 기준</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <p>한국승강기안전공단 「승강기 설치검사 및 안전검사결과 판정지침」 [별표 2] 설치검사 및 안전검사 검사항목별 불합격 내용 (2024.10.30. 개정)을 조항과 이어 두었습니다.</p>
-    <h3>12-1. 카드에서 보기</h3>
-    <p>불합격 기준이 이어진 카드에는 오른쪽 위에 <span class="chip fail">불합격 2</span>가 붙습니다. 누르면 불합격 내용이 펼쳐지고, 줄마다 복사 버튼, 위에 <span class="btn">전체 복사</span>가 있습니다. 검사 기록에 붙여 넣을 때 씁니다.</p>
-    <h3>12-2. 불합격 항목만</h3>
-    <p>도구 줄의 <span class="btn">불합격 항목만</span>을 켜면 공단 불합격 기준 항목을 모아 보여 주고, 버튼에 개수가 붙습니다(예: 불합격 항목만 · 3). 폰에서는 「불합격만」으로 보입니다. 항목마다 아래 「이 날짜의 관련 조항」을 누르면 그 항목 아래에 조항 카드가 펼쳐집니다.</p>
-    <div class="warn">표에 없어도 주요 안전장치가 없거나 카를 운행할 수 없으면 불합격이고, 경과조치 항목은 경과조치 규정에 따릅니다.</div>
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:0;--cy:73;--cw:375;--ch:308"><div class="clip"><img loading="lazy" src="images/help/10.png" alt="불합격 항목만"></div></div><figcaption>불합격 항목만 켠 화면</figcaption></figure>
-</div></div></details>
-<details class="art" id="s13"><summary><span class="no">13</span><span class="tt">표준화 자료</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <p>검사 업무 표준화 자료(수백 건)를 찾습니다. 두 가지 방법이 있습니다.</p>
-    <ul>
-      <li>도구 줄의 <span class="btn">표준화 자료만</span>(폰은 「표준화만」)을 켜면 그 자리에서 표준화 자료만 보이고, 다시 누르면 검사기준으로 돌아옵니다. 단추를 켜기 전에 먼저 검색 칸에 낱말을 넣으면 그 낱말에 맞는 표준화 자료 건수가 단추에 보이고(예: 표준화만 · 25), 단추를 누르면 그것만 남습니다. 날짜 대신 <b>발표 연도</b> 버튼으로 고르고, 기준적용일 칸은 흐리게 남습니다. 카드에는 관련 조항 번호, 분류(예: 피트), 안내 차수(예: 23년 제4차 안내)가 붙습니다.</li>
-      <li>검사기준 카드의 <span class="btn">표준화 자료 ○건 ⌄</span>을 누르면 그 조항과 이어진 표준화 자료가 카드 안에 펼쳐집니다.</li>
-    </ul>
-
-  </div>
-  <figure><div class="pic" style="--iw:375;--cx:2;--cy:356;--cw:371;--ch:454"><div class="clip"><img loading="lazy" src="images/help/09.png" alt="표준화 자료"></div></div><figcaption>표준화 자료만 켠 화면</figcaption></figure>
-</div></div></details></div></section>
-<section class="grp"><h2>더 쓰기</h2><div class="card"><details class="art" id="s14"><summary><span class="no">14</span><span class="tt">즐겨찾기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><ul>
-  <li>카드 왼쪽 아래 <span class="btn star"><svg viewBox="0 0 24 24"><rect x="0.53" y="0.53" width="22.94" height="22.94" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.06"/><polygon transform="translate(12 12) scale(0.633) translate(-12 -12)" points="12,2.95 14.35,9.71 21.51,9.86 15.8,14.19 17.88,21.04 12,16.95 6.12,21.04 8.2,14.19 2.49,9.86 9.65,9.71" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>을 누르면 노란 별로 바뀌며 즐겨찾기에 들어갑니다. 다시 누르면 빠집니다.</li>
-  <li>도구 줄의 <span class="btn fav"><span class="st">☆</span> 즐겨찾기만</span>을 켜면 별표한 조항만 모아 봅니다(폰에서는 별과 숫자만 보입니다). 숫자는 지금 누르면 남는 건수로, 검색어·기준적용일·불합격만으로 거르는 중이면 그 안에서 센 수입니다. 여기서 한꺼번에 지우기도 할 수 있습니다.</li>
-  <li>즐겨찾기는 그 기기(인터넷 창)에만 저장됩니다. 사이트 자료가 고쳐져도 별표는 이어지도록 되어 있습니다.</li>
-  <li>인쇄할 조항만 골라 뽑을 때도 즐겨찾기를 씁니다(<a class="jo" href="#s15">15</a>장).</li>
-</ul></div></details>
-<details class="art" id="s15"><summary><span class="no">15</span><span class="tt">인쇄·PDF 저장</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><ul>
-  <li><span class="btn">인쇄</span>를 누르면 지금 보이는 결과를 인쇄합니다. 결과가 60건을 넘으면 "종이가 많이 나올 수 있어요" 확인이 먼저 뜹니다. 고른 조항만 뽑으려면 즐겨찾기한 뒤 '즐겨찾기만'을 켜고 인쇄하세요.</li>
-  <li><b>PC에서 PDF로</b>: 인쇄 창의 프린터(대상) 칸에서 'PDF로 저장'을 고릅니다. 쪽 아래 주소 줄을 없애려면 '설정 더보기 → 머리글 및 바닥글' 체크를 끕니다.</li>
-  <li>폰(아이폰·안드로이드)에는 인쇄 단추가 없습니다. 인쇄와 PDF 저장은 PC에서 합니다.</li>
-</ul></div></details>
-<details class="art" id="s16"><summary><span class="no">16</span><span class="tt">결과 공유 (링크·QR)</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <div class="txt">
-    <h3>16-1. 결과 공유</h3>
-    <p><span class="btn">결과 공유</span>(휴대폰은 ⇧ 그림)를 누르면 PC든 휴대폰이든 <b>지금 종류·검색어·기준적용일·보기 방식이 담긴 주소</b>로 QR이 든 「이 화면 보내기」 창이 뜹니다. 받는 사람도 같은 화면을 봅니다.</p>
-    <h3>16-2. 이 화면 보내기</h3>
-    <p>창의 QR을 폰·태블릿 카메라로 비추면 지금 화면이 그대로 열립니다. <span class="btn">링크 복사</span>는 주소를 복사하고, 휴대폰에는 <span class="btn">다른 앱으로 보내기</span>가 더 있어 카톡·메일로 바로 보냅니다. 사무실에서 찾아 둔 화면을 현장에 들고 갈 때 쓸 수 있고, 옆 사람이 자기 폰으로 비추면 같은 화면을 바로 나눠 볼 수도 있습니다.</p>
-  </div>
-  <figure><div class="pic" style="--iw:1265;--cx:435;--cy:175;--cw:380;--ch:510"><div class="clip"><img loading="lazy" src="images/help/13.png" alt="이 화면 보내기 QR"></div></div><figcaption>이 화면 보내기 (PC)</figcaption></figure>
-</div></div></details>
-<details class="art" id="s17"><summary><span class="no">17</span><span class="tt">화면 모드·글자 크기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="row">
-  <figure><div class="pic" style="--iw:375;--cx:121;--cy:53;--cw:253;--ch:237"><div class="clip"><img loading="lazy" src="images/help/11.png" alt="화면·글자"></div></div><figcaption>화면·글자 메뉴</figcaption></figure>
-  <div class="txt">
-    <p>맨 위 오른쪽 <span class="btn">◐ 가</span>(PC는 '화면·글자') 버튼을 누릅니다.</p>
-    <ul>
-      <li><b>자동</b>: 기기 설정을 따라갑니다(처음 값).</li>
-      <li><b>밝게 / 어둡게</b>: 직접 고릅니다. 어두운 기계실에서는 '어둡게'가 눈이 덜 부십니다.</li>
-      <li><b>글자 크기</b>: <span class="btn">가−</span> <span class="btn">가+</span>로 줄이고 키웁니다. 지금 크기가 %로 보입니다.</li>
-    </ul>
-    <p>메뉴는 바깥을 누르거나 화면을 위아래로 밀면 닫힙니다. PC는 Esc 키로도 닫습니다.</p>
-  </div>
-</div></div></details>
-<details class="art" id="s18"><summary><span class="no">18</span><span class="tt">의견 남기기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><ul>
-  <li>도구 줄 말풍선, 카드의 말풍선, 결과 맨 끝 「찾는 조항이 없나요? 의견 남기기」, 맨 아래 「의견 남기기 →」 어디서든 누를 수 있습니다.</li>
-  <li><b>카드에서</b> 누르면 안내 창이 먼저 뜨고 <b>그 조항 정보와 사이트 버전이 자동으로 복사</b>됩니다("✓ 복사됐어요"). 창의 「의견 폼 열기」로 양식을 열어 붙여 넣고 내용을 적으면 됩니다.</li>
-  <li>나머지 세 곳은 안내 창 없이 의견 양식이 새 창으로 바로 열립니다.</li>
-  <li>복사가 안 되는 환경에서는 글이 선택된 채로 남으니 길게 눌러 복사하세요.</li>
-  <li>인터넷이 있을 때만 됩니다.</li>
-</ul></div></details></div></section>
-<section class="grp"><h2>마치며</h2><div class="card"><details class="art" id="s19"><summary><span class="no">19</span><span class="tt">자주 묻는 질문</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p class="q">Q. 기준적용일에 무슨 날짜를 넣나요?</p>
+<div class="card quick1"><figure class="ph"><div class="im"><img src="images/help/01.webp" width="375" height="578" alt="비상통화를 2019년 5월 1일 기준으로 찾은 폰 화면"><i class="n" aria-hidden="true" style="left:13.24%;top:1.9%">1</i><i class="n" aria-hidden="true" style="left:3.2%;top:12.14%">2</i><i class="n" aria-hidden="true" style="left:3.2%;top:22.8%">3</i><i class="n" aria-hidden="true" style="left:5.07%;top:57.49%">4</i></div></figure><div class="qt"><ol class="lg"><li><i class="n">1</i><div><b>종류</b><span>승강기 종류를 골라요. 옆으로 밀면 더 있어요.</span></div></li><li><i class="n">2</i><div><b>찾을 말</b><span>낱말, 조항 번호, 초성 모두 돼요.</span></div></li><li><i class="n">3</i><div><b>기준적용일</b><span><b>190501</b>처럼 숫자만 적으면 돼요.</span></div></li><li><i class="n">4</i><div><b>결과</b><span>그날 적용되는 조항만 남아요.</span></div></li></ol><a class="try" href="./?q=%EB%B9%84%EC%83%81%ED%86%B5%ED%99%94&amp;d=2019.5.1">이 화면 그대로 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div></div>
+<div class="when"><h2>이럴 땐</h2><div class="chips"><a class="wc" href="#s1-1">어떤 날짜를 넣나요</a><a class="wc" href="#s19">조항이 안 나와요</a><a class="wc" href="#s9">불합격 문구 복사</a><a class="wc" href="#s14">신호 없는 곳에서</a><a class="wc" href="#s13">다른 사람에게 보내기</a><a class="wc" href="#s8">바뀐 곳만 보기</a></div></div>
+<section class="grp"><h2>찾기</h2><div class="card"><details class="art" id="s1"><summary><span class="tt"><b>기준적용일 넣기</b><small>그날 적용되는 조항만 남겨요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/02.webp" width="375" height="152" alt="기준적용일 칸과 바로 고르기 줄" loading="lazy"><i class="n" aria-hidden="true" style="left:3.2%;top:9.34%">1</i><i class="n" aria-hidden="true" style="left:23.62%;top:46.45%">2</i><i class="n" aria-hidden="true" style="left:61.1%;top:87.37%">3</i></div></figure>
+<ol class="lg"><li><i class="n">1</i><div><b>숫자로 적기</b><span>190501, 2019.5.1, 1905(2019년 5월) 모두 읽어요.</span></div></li><li><i class="n">2</i><div><b>바로 고르기</b><span>기준이 크게 바뀐 날을 눌러요. 종류마다 날짜가 달라요.</span></div></li><li><i class="n">3</i><div><b>읽은 날짜</b><span>내가 넣은 날짜가 맞는지 여기서 확인해요.</span></div></li></ol>
+<a class="try" href="./?d=2019.5.1">2019년 5월 1일로 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<h3 id="s1-1">어떤 날짜를 넣나요?</h3>
 <p>그 승강기에 적용할 검사기준을 정하는 날짜입니다. 2026년 9월 28일 개정된 운영규정은 건축물의 착공신고필증 교부일을 기준으로 하고, 건축과 관련된 사항은 건축허가일 등으로 할 수 있습니다. 9월 28일 전에 설치공사 계약을 했거나 공사를 시작한 승강기는 지금처럼 건축허가일 등을 쓸 수 있고, 착공신고필증이 나오지 않는 교체공사는 설치공사 계약일이나 공사 착수일을 쓸 수 있습니다. 업무 기준에 맞는 날짜를 넣으세요.</p>
-<p class="q">Q. 찾는 조항이 안 나와요.</p>
-<p>① 종류가 맞는지 ② '즐겨찾기만'·'불합격 항목만'이 켜져 있지 않은지 ③ 위쪽 요약의 '적용 안 됨' 칸을 눌러 거기 들어 있지 않은지 보세요. 다른 낱말(예: "조속기" 대신 "과속조절기")이나 조항 번호로도 찾아보고, 그래도 없으면 의견 남기기로 알려 주세요.</p>
-<p class="q">Q. 같은 번호의 조항이 여러 개 나와요.</p>
-<p>시기마다 글이 달라서 그렇습니다. 기준적용일을 넣으면 그날 적용되는 것만 위에 남습니다.</p>
-<p class="q">Q. 화면을 옆으로 밀었더니 종류가 바뀌었어요.</p>
-<p>휴대폰에서는 옆으로 밀면 종류가 바뀝니다(<a class="jo" href="#s5">5</a>장). 위아래로 내릴 때나 표·버튼 줄을 밀 때는 바뀌지 않습니다. 검색어는 그대로 남으니, 바꾼 종류에 맞는 결과가 없으면 검색 칸의 <b>지우기</b>를 누르세요.</p>
-<p class="q">Q. 다른 기기에서 즐겨찾기가 안 보여요.</p>
-<p>즐겨찾기는 기기마다 따로 저장됩니다. 특정 결과를 옮기려면 결과 공유를 쓰세요.</p>
-<p class="q">Q. 회원 가입이나 개인정보가 필요한가요?</p>
-<p>필요 없습니다. 검색어·즐겨찾기 등은 그 기기 안에만 저장됩니다.</p></div></details>
-<details class="art" id="s20"><summary><span class="no">20</span><span class="tt">알아 두세요</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="warn">
-  <ul>
-    <li>ELISN은 <b>참고용</b>이며 법적 효력이 없습니다. 실제 판단과 결정은 반드시 해당 고시 원문을 기준으로 하세요.</li>
-    <li>적용 기간은 기준적용일(또는 시행일) 기준입니다. 끝 날짜가 없는 조항은 현재까지 적용되는 것으로 봅니다.</li>
-    <li>불합격 기준은 공단 자료(2024.10.30. 개정)를 그대로 옮긴 것이며, 표에 없어도 주요 안전장치가 없거나 카를 운행할 수 없으면 불합격입니다.</li>
-    <li>틀린 곳을 발견하면 의견 남기기로 알려 주세요.</li>
-  </ul>
+<details class="more"><summary>날짜 적는 법 모두 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><table>
+<tr><td class="k">240612</td><td>2024년 6월 12일</td></tr>
+<tr><td class="k">20240612</td><td>2024년 6월 12일</td></tr>
+<tr><td class="k">24-6-12</td><td>2024년 6월 12일</td></tr>
+<tr><td class="k">2024.6</td><td>2024년 6월(달까지만)</td></tr>
+<tr><td class="k">1309</td><td>2013년 9월(달까지만)</td></tr>
+<tr><td class="k">2016</td><td>2016년(해만)</td></tr></table>
+<p>날짜까지 다 적는 것이 가장 정확해요. 지우려면 칸 오른쪽 <span class="btn">지우기</span>를 누르세요.</p></div></details></div></details>
+<details class="art" id="s2"><summary><span class="tt"><b>적용 · 개정 · 적용 안 됨</b><small>날짜를 넣으면 나오는 파란 상자예요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/03.webp" width="375" height="103" alt="적용 731, 2022.3.2 개정 80, 적용 안 됨 2002로 나뉜 요약 상자" loading="lazy"></div></figure>
+<p>세 칸은 <b>누르는 단추</b>예요. 누른 칸의 조항만 보이고, 한 번 더 누르면 「적용」⁠으로 돌아와요.</p>
+<ul>
+<li><b>적용</b>: 그날 적용되는 조항</li>
+<li><b>개정</b>: 적용되는 조항 가운데 바뀌었거나 새로 생긴 것. 없으면 칸이 안 나와요.</li>
+<li><b>적용 안 됨</b>: 그날 적용되지 않는 조항. 카드마다 이유가 붙어요.</li>
+</ul>
+<figure class="ph"><div class="im"><img src="images/help/04.webp" width="375" height="289" alt="적용 안 됨 칸을 눌러 2023.3.2 이후 기준적용일부터 적용이라는 이유가 붙은 카드" loading="lazy"></div><figcaption>「적용 안 됨」⁠을 누른 화면. 카드 맨 위에 이유가 나와요</figcaption></figure>
+<a class="try" href="./?d=2022.3.2">2022년 3월 2일로 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<details class="more"><summary>개정된 날이 여러 번이면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>「개정」⁠을 누르면 아래에 시행일 단추가 나와요. 날짜를 누르면 그날 바뀐 조항만 보여요.</p></div></details></div></details>
+<details class="art" id="s3"><summary><span class="tt"><b>승강기 종류 바꾸기</b><small>폰은 화면을 옆으로 밀어도 바뀌어요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p>맨 위 줄에서 여섯 가지 가운데 고르세요. 폰은 화면을 <b>왼쪽으로 밀면 다음</b>, 오른쪽으로 밀면 앞 종류로 바뀌어요.</p>
+<p>종류를 바꿔도 찾던 말과 날짜는 그대로예요. 결과가 없으면 검색 칸의 <span class="btn">지우기</span>를 누르세요.</p>
+<a class="try" href="./?k=esc&amp;q=%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC">에스컬레이터 브레이크 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div></details>
+<details class="art" id="s4"><summary><span class="tt"><b>낱말·조항 번호로 찾기</b><small>띄어쓰기가 달라도, 초성만 쳐도 돼요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/05.webp" width="375" height="452" alt="과ㅅㅈㅈㄱ으로 과속조절기를 찾은 화면" loading="lazy"></div><figcaption>초성으로 찾은 화면. 찾은 말은 노랗게 칠해져요</figcaption></figure>
+<h3>눌러서 해 보세요</h3>
+<table class="tr">
+<tr><td class="k">낱말</td><td><a class="try sm" href="./?q=%EB%B9%84%EC%83%81%ED%86%B5%ED%99%94">비상통화<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></td></tr>
+<tr><td class="k">붙여 써도</td><td><a class="try sm" href="./?q=%EC%B9%B4%EC%A7%80%EB%B6%95">카지붕<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></td></tr>
+<tr><td class="k">조항 번호</td><td><a class="try sm" href="./?q=6.6.4.3.4">6.6.4.3.4<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></td></tr>
+<tr><td class="k">초성</td><td><a class="try sm" href="./?q=%EA%B3%BC%E3%85%85%E3%85%88%E3%85%88%E3%84%B1">과ㅅㅈㅈㄱ<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></td></tr>
+<tr><td class="k">옛 이름</td><td><a class="try sm" href="./?q=%EB%B9%84%EC%83%81%EC%A0%95%EC%A7%80%EC%9E%A5%EC%B9%98">비상정지장치<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></td></tr>
+</table>
+<h3>결과가 많으면 좁혀요</h3>
+<figure class="ph"><div class="im"><img src="images/help/06.webp" width="375" height="54" alt="연관 검색어 줄: 조명 4건, 점등 4건" loading="lazy"></div></figure>
+<p>「연관 검색어」⁠를 누르면 그 말이 더해져요. 옆 숫자는 누른 뒤 남는 건수예요.</p>
+<details class="more"><summary>최근 검색어 다시 쓰기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>빈 검색 칸을 누르면 최근 검색어 5개가 나와요.</p></div></details>
+<details class="more"><summary>기계실 없는 엘리베이터(MRL) 옛 기준<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p><b>MRL</b>로 찾으면 2005.12.1~2013.9.14 건축허가분의 옛 기준만 모여요. 날짜도 이 기간 안으로 넣으세요.</p>
+<figure class="ph"><div class="im"><img src="images/help/07.webp" width="375" height="113" alt="MRL 5.1.1 엘리베이터 승강로 일반사항 카드" loading="lazy"></div></figure>
+<a class="try" href="./?q=MRL&amp;d=2010.5.1">MRL, 2010년 5월 1일로 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div></details></div></details>
+<details class="art" id="s5"><summary><span class="tt"><b>낱말이 안 떠오를 때</b><small>기계실·문·안전장치처럼 부위로 골라요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/08.webp" width="375" height="342" alt="항목으로 찾기: 기계실, 승강로, 카 지붕 등 부위 단추" loading="lazy"></div></figure>
+<p>첫 화면의 「항목으로 찾기」⁠에서 단추를 누르면 바로 찾아져요. 숫자는 조항 수예요.</p>
+<p>날짜를 넣으면 한 줄로 접혀요. 그 줄을 누르면 다시 펼쳐져요.</p></div></details></div></section>
+<section class="grp"><h2>읽기</h2><div class="card"><details class="art" id="s6"><summary><span class="tt"><b>조항 카드 읽기</b><small>번호·기간·단추가 무엇인지 한 장으로</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/09.webp" width="375" height="735" alt="16.3.3 비상통화장치 및 내부통화시스템 카드" loading="lazy"><i class="n" aria-hidden="true" style="left:4%;top:5.27%">1</i><i class="n" aria-hidden="true" style="left:4%;top:9.05%">2</i><i class="n" aria-hidden="true" style="left:4%;top:13.2%">3</i><i class="n" aria-hidden="true" style="left:66.85%;top:5.27%">4</i><i class="n" aria-hidden="true" style="left:12.8%;top:97.82%">5</i><i class="n" aria-hidden="true" style="left:28.83%;top:97.82%">6</i><i class="n" aria-hidden="true" style="left:52.76%;top:97.82%">7</i><i class="n" aria-hidden="true" style="left:75.24%;top:97.82%">8</i><i class="n" aria-hidden="true" style="left:86.82%;top:97.82%">9</i></div></figure>
+<ol class="lg"><li><i class="n">1</i><div><b>조항 번호</b><span>고시에 적힌 번호예요.</span></div></li><li><i class="n">2</i><div><b>제목</b><span>내용을 한 줄로 줄인 말이에요.</span></div></li><li><i class="n">3</i><div><b>적용 기간</b><span>이 글이 적용되던 기간. 파란 ✓는 넣은 날짜에 적용된다는 뜻이에요.</span></div></li><li><i class="n">4</i><div><b>불합격</b><span>누르면 공단 불합격 기준이 펼쳐져요. <a class="jo" href="#s9">불합격 기준</a></span></div></li><li><i class="n">5</i><div><b>별</b><span>즐겨찾기에 넣어요. <a class="jo" href="#s12">즐겨찾기</a></span></div></li><li><i class="n">6</i><div><b>시기별</b><span>바뀐 곳을 비교해요. <a class="jo" href="#s8">시기별 비교</a></span></div></li><li><i class="n">7</i><div><b>표준화</b><span>이어진 표준화 자료를 펼쳐요. <a class="jo" href="#s10">표준화 자료</a></span></div></li><li><i class="n">8</i><div><b>말풍선</b><span>이 조항에 의견을 남겨요. <a class="jo" href="#s18">의견 남기기</a></span></div></li><li><i class="n">9</i><div><b>원문</b><span>근거 고시를 봐요. <a class="jo" href="#s7">원문과 글 속 링크</a></span></div></li></ol>
+<a class="try" href="./?q=%EB%B9%84%EC%83%81%ED%86%B5%ED%99%94&amp;d=2019.5.1">이 카드 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<details class="more"><summary>글이 중간에 흐려져 있으면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>긴 글은 접혀 있어요. 글을 누르거나 <span class="btn">본문 펼치기</span>를 누르면 다 보여요.</p></div></details>
+<details class="more"><summary>그림을 크게 보려면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>카드 속 그림을 누르면 커져요. <span class="btn">2배 확대</span>도 있어요.</p></div></details></div></details>
+<details class="art" id="s7"><summary><span class="tt"><b>원문과 글 속 링크</b><small>근거 고시와 「16.1.5」 같은 번호를 바로 열어요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><h3>원문 단추</h3>
+<figure class="ph"><div class="im"><img src="images/help/10.webp" width="375" height="430" alt="16.3.3 고시 원문 창" loading="lazy"></div></figure>
+<p>날짜를 넣었으면 <b>그날 시행 중이던 고시</b>의 글을 보여 줘요. 맨 위에 고시 이름과 시행일이 나와요.</p>
+<p>표나 그림이 빠져 있으면 창 아래 <span class="btn">고시 전체 보기</span>로 국가법령정보센터에서 확인하세요(인터넷 필요).</p>
+<h3>점선 밑줄이 있는 말</h3>
+<figure class="ph"><div class="im"><img src="images/help/11.webp" width="375" height="602" alt="카드 글 속 16.1.5에 점선 밑줄이 있는 모습" loading="lazy"></div></figure>
+<p>글 속 <b>16.1.5</b>, <b>표 3</b>, <b>별표 11</b>처럼 점선 밑줄이 있는 말을 누르면 그 내용이 창으로 떠요.</p>
+<figure class="ph"><div class="im"><img src="images/help/12.webp" width="375" height="669" alt="16.1.5를 눌러 뜬 점검운전 제어 조항 창" loading="lazy"></div><figcaption>16.1.5를 누른 창. 딸린 조항도 이어서 열 수 있어요</figcaption></figure>
+<a class="try" href="./?q=6.6.4.3.4">6.6.4.3.4 카드에서 눌러 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<p class="tip">창은 <span class="btn">닫기</span>, 창 바깥, 폰 뒤로 가기로 닫혀요.</p></div></details>
+<details class="art" id="s8"><summary><span class="tt"><b>시기별 비교</b><small>같은 조항이 언제 어떻게 바뀌었는지 봐요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/13.webp" width="375" height="669" alt="시기별 비교 창: 새로 생긴 말에 초록 밑줄" loading="lazy"></div></figure>
+<ul>
+<li>옛 기준부터 차례로 나와요.</li>
+<li><b>초록 밑줄</b>은 바로 앞 시기에 없던 말이에요.</li>
+<li>「없어진 말도 보기」⁠를 켜면 빠진 말도 줄을 그어 보여요.</li>
+<li>뜻이 같으면 밑줄 대신 「앞 시기와 뜻이 같아요」⁠라고 나와요.</li>
+</ul>
+<a class="try" href="./?q=%EB%B9%84%EC%83%81%ED%86%B5%ED%99%94&amp;d=2019.5.1">카드에서 「시기별」 눌러 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<details class="more"><summary>밑줄이 하나도 없으면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>2013.9.15, 2019.3.28처럼 기준이 통째로 바뀐 때는 글이 크게 달라 밑줄을 치지 않을 수 있어요. 안내가 함께 나와요.</p></div></details></div></details>
+<details class="art" id="s9"><summary><span class="tt"><b>불합격 기준</b><small>문구를 바로 복사할 수 있어요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><h3>카드에서 보기</h3>
+<figure class="ph"><div class="im"><img src="images/help/14.webp" width="375" height="319" alt="불합격 2를 눌러 펼친 불합격 기준과 복사 단추" loading="lazy"></div></figure>
+<p>카드 오른쪽 위 <span class="chip fail">불합격 2</span>를 누르세요. 줄마다 복사 단추가 있고, <span class="btn">전체 복사</span>도 돼요. 검사 기록에 붙여 넣을 때 쓰세요.</p>
+<h3>불합격 항목만 모아 보기</h3>
+<figure class="ph"><div class="im"><img src="images/help/15.webp" width="375" height="520" alt="불합격만을 켜고 브레이크를 찾은 화면" loading="lazy"></div></figure>
+<p><span class="btn">불합격만</span>을 켜면 공단 불합격 기준만 나와요. 「이 날짜의 관련 조항」⁠을 누르면 근거 조항이 펼쳐져요.</p>
+<a class="try" href="./?q=%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC&amp;d=2019.5.1&amp;f=1">브레이크 불합격 항목 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<h3>출처</h3>
+<p>한국승강기안전공단 「승강기 설치검사 및 안전검사결과 판정지침」 [별표 2] 설치검사 및 안전검사 검사항목별 불합격 내용 (2024.10.30. 개정)을 조항과 이어 두었습니다.</p><div class="warn">표에 없어도 주요 안전장치가 없거나 카를 운행할 수 없으면 불합격이고, 경과조치 항목은 경과조치 규정에 따릅니다.</div></div></details>
+<details class="art" id="s10"><summary><span class="tt"><b>표준화 자료</b><small>검사 업무 표준화 자료를 조항과 함께 봐요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/16.webp" width="375" height="543" alt="표준화만을 켜고 피트를 찾은 화면" loading="lazy"></div></figure>
+<ul>
+<li><b>모아 보기</b>: <span class="btn">표준화만</span>을 켜세요. 날짜 대신 <b>발표 연도</b>로 골라요.</li>
+<li><b>카드에서 보기</b>: 카드 아래 「표준화」⁠를 누르면 그 조항과 이어진 자료만 펼쳐져요.</li>
+</ul>
+<a class="try" href="./?q=%ED%94%BC%ED%8A%B8&amp;src=s">피트 표준화 자료 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<details class="more"><summary>「옛 표준화」 표시가 있으면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>최신 모음에 실리지 않은 옛 안건이에요. 지금 기준과 다를 수 있어요.</p></div></details>
+<details class="more"><summary>「이어지는 안건」⁠이 있으면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>같은 주제로 앞뒤 차수에 나온 안건이에요. 누르면 그 아래에 펼쳐져요.</p></div></details></div></details>
+<details class="art" id="s11"><summary><span class="tt"><b>해설</b><small>조항을 쉽게 풀어 쓴 참고 글이에요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/17.webp" width="375" height="420" alt="카드 아래 해설을 펼친 모습" loading="lazy"></div></figure>
+<p>카드에 「해설」 줄이 있으면 눌러 펼치세요. 해설집과 해설서에서 옮긴 풀이라 <b>고시 원문이 아니에요</b>. 판단은 원문으로 하세요.</p>
+<p>「※ 2022년 3월 판 기준 해설」⁠이 붙어 있으면 그 카드의 글과 해설의 기준 판이 다르다는 뜻이에요.</p></div></details></div></section>
+<section class="grp"><h2>더 쓰기</h2><div class="card"><details class="art" id="s12"><summary><span class="tt"><b>즐겨찾기</b><small>자주 보는 조항만 모아 봐요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p>카드 아래 <b>별</b>을 누르면 들어가고, 다시 누르면 빠져요. 위쪽 별 단추를 켜면 모아 볼 수 있어요.</p>
+<figure class="ph"><div class="im"><img src="images/help/18.webp" width="375" height="62" alt="즐겨찾기만을 켠 단추 줄" loading="lazy"></div><figcaption>별을 켠 화면. 숫자는 지금 보이는 즐겨찾기 수예요</figcaption></figure>
+<p class="tip">이 기기에만 저장돼요. 다른 기기로 보내려면 <a class="jo" href="#s13">보내기와 인쇄</a>를 쓰세요.</p></div></details>
+<details class="art" id="s13"><summary><span class="tt"><b>보내기와 인쇄</b><small>링크·QR로 지금 화면을 그대로 보내요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><h3>링크·QR로 보내기</h3>
+<figure class="ph"><div class="im"><img src="images/help/19.webp" width="375" height="534" alt="이 화면 보내기 창과 QR" loading="lazy"></div></figure>
+<p>위쪽 <b>공유</b> 단추를 누르세요. 받는 사람에게 종류·찾은 말·날짜가 그대로 열려요.</p>
+<ul>
+<li><b>옆 사람</b>: QR을 폰 카메라로 비추기</li>
+<li><b>카톡·메일</b>: <span class="btn">다른 앱으로 보내기</span> 또는 <span class="btn">링크 복사</span></li>
+</ul>
+<h3>인쇄·PDF</h3>
+<p>PC에서 <span class="btn">인쇄</span>를 누르세요. PDF가 필요하면 인쇄 창의 프린터 칸에서 「PDF로 저장」⁠을 고르면 돼요. 폰에는 인쇄 단추가 없어요.</p>
+<p class="tip">몇 개만 뽑으려면 별을 눌러 두고 <span class="btn">즐겨찾기만</span>을 켠 뒤 인쇄하세요.</p></div></details>
+<details class="art" id="s14"><summary><span class="tt"><b>신호 없는 곳에서 쓰기</b><small>미리 한 번 열어 두면 돼요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><p>와이파이나 데이터가 될 때 ELISN을 <b>몇 분 열어 두세요</b>. 조항·원문·그림이 기기에 저장돼 기계실에서도 찾을 수 있어요.</p>
+<p class="tip">폰이 데이터 절약 모드면 그림은 한 번 본 것만 저장돼요. 고시 전체 보기와 의견 남기기는 인터넷이 있어야 해요.</p>
+<h3>홈 화면에 추가하기</h3>
+<p>앱처럼 바로 열 수 있어요. ELISN 맨 아래 「앱처럼 쓰기」⁠의 <span class="btn">홈 화면에 추가</span>를 누르세요.</p>
+<figure class="ph"><div class="im"><img src="images/help/20.webp" width="375" height="251" alt="맨 아래 앱처럼 쓰기 칸과 홈 화면에 추가 단추" loading="lazy"></div></figure>
+<details class="more"><summary>직접 추가하려면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><ul>
+<li><b>아이폰</b>: 사파리 공유 단추 → 더 보기 → 홈 화면에 추가</li>
+<li><b>안드로이드</b>: 인터넷 창 메뉴(⋮ 또는 ≡) → 홈 화면에 추가(또는 앱 설치) → 설치</li></ul></div></details>
+<details class="more"><summary>「안전하지 않은 앱 차단됨」⁠이 뜨면<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>인터넷 창(크롬·삼성 인터넷 같은 브라우저)에 따라 「안전하지 않은 앱 차단됨」⁠이 뜨면 <b>세부정보 더보기</b> → <b>무시하고 설치하기</b>를 누릅니다(본인 인증이 나올 수 있습니다). 구글 보안 검사(Play Protect)가 홈 화면에 깔아 쓰는 사이트를 잘못 막는 것이라 괜찮습니다.</p></div></details></div></details>
+<details class="art" id="s15"><summary><span class="tt"><b>글자 크기·어두운 화면</b><small>눈이 편하게 바꿔요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/21.webp" width="320" height="640" alt="메뉴: 공단 내규, 법령·자료, 사용법, 화면 설정" loading="lazy"></div></figure>
+<p>오른쪽 위 <b>☰</b>를 누르세요.</p>
+<ul>
+<li><b>글자 크기</b>: <span class="btn">가−</span> <span class="btn">가+</span>로 줄이고 키워요.</li>
+<li><b>어둡게</b>: 어두운 기계실에서 눈이 덜 부셔요. 「자동」⁠은 기기 설정을 따라가요.</li>
+</ul>
+<figure class="ph"><div class="im"><img src="images/help/22.webp" width="375" height="620" alt="어둡게로 바꾼 화면" loading="lazy"></div></figure></div></details>
+<details class="art" id="s16"><summary><span class="tt"><b>공단 내규와 법령·자료</b><small>☰ 메뉴에서 열어요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="pair"><figure class="ph"><div class="im"><img src="images/help/23.webp" width="375" height="640" alt="공단 내규 목록" loading="lazy"></div><figcaption>공단 내규</figcaption></figure><figure class="ph"><div class="im"><img src="images/help/24.webp" width="375" height="640" alt="법령·자료 목록" loading="lazy"></div><figcaption>법령·자료</figcaption></figure></div>
+<ul>
+<li><b>찾기</b>: 제목이나 본문 낱말로 찾아요. 「ㅂㅅㄱㅈ」⁠처럼 이름 초성도 돼요.</li>
+<li><b>읽기</b>: 조를 누르면 그 자리에서 펼쳐져요.</li>
+<li><b>건너가기</b>: 글 속 「제12조」⁠나 「법 제28조」⁠를 누르면 그 조로 가요.</li>
+</ul>
+<p><a class="try" href="naegyu.html">공단 내규 열기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a> <a class="try" href="jaryo.html">법령·자료 열기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></p></div></details>
+<details class="art" id="s17"><summary><span class="tt"><b>PC에서 빠르게 쓰기</b><small>키보드로 찾고 바로 인쇄해요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph wide"><div class="im"><img src="images/help/25.webp" width="1000" height="640" alt="PC 화면: 비상통화를 2019.5.1로 찾은 모습" loading="lazy"><i class="n" aria-hidden="true" style="left:9.21%;top:19.75%">1</i><i class="n" aria-hidden="true" style="left:5.25%;top:28.61%">2</i><i class="n" aria-hidden="true" style="left:58.37%;top:28.61%">3</i><i class="n" aria-hidden="true" style="left:4.95%;top:49.87%">4</i><i class="n" aria-hidden="true" style="left:71.62%;top:49.87%">5</i><i class="n" aria-hidden="true" style="left:5.25%;top:59.51%">6</i></div></figure>
+<ol class="lg"><li><i class="n">1</i><div><b>종류</b><span>여섯 가지가 한 줄에 있어요.</span></div></li><li><i class="n">2</i><div><b>검색 칸</b><span>글 쓰는 칸 밖에서 <b>/</b> 키를 누르면 바로 와요.</span></div></li><li><i class="n">3</i><div><b>기준적용일</b><span>검색 칸 옆에 있어요.</span></div></li><li><i class="n">4</i><div><b>골라 보기</b><span>즐겨찾기만·불합격 항목만·표준화 자료만</span></div></li><li><i class="n">5</i><div><b>인쇄·공유</b><span>인쇄는 PC에만 있어요.</span></div></li><li><i class="n">6</i><div><b>요약</b><span>적용·적용 안 됨을 눌러 바꿔요.</span></div></li></ol>
+<table>
+<tr><td class="k">/</td><td>검색 칸으로 가기</td></tr>
+<tr><td class="k">← →</td><td>종류 줄에서 종류 바꾸기</td></tr>
+<tr><td class="k">↓ ↑ Enter</td><td>빈 검색 칸에서 최근 검색어 고르기</td></tr>
+<tr><td class="k">Esc</td><td>열린 창 닫기</td></tr>
+</table></div></details>
+<details class="art" id="s18"><summary><span class="tt"><b>의견 남기기</b><small>틀린 곳이나 없는 조항을 알려 주세요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><figure class="ph"><div class="im"><img src="images/help/26.webp" width="375" height="557" alt="의견 남기기 창: 조항 정보가 복사된 모습" loading="lazy"></div></figure>
+<ol><li>카드의 <b>말풍선</b>을 누르면 조항 정보가 저절로 복사돼요.</li><li><span class="btn">의견 폼 열기</span>를 눌러요.</li><li>「어느 조항·표준화 안건인가요?」 칸에 붙여 넣고 내용을 적으면 끝이에요.</li></ol>
+<p>조항과 상관없는 의견은 맨 위 말풍선으로 보내세요. 이름은 안 적어도 돼요.</p></div></details></div></section>
+<section class="grp"><h2>막힐 때 · 알아 둘 것</h2><div class="card"><details class="art" id="s19"><summary><span class="tt"><b>찾는 조항이 안 나와요</b><small>이 순서로 확인해 보세요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><ol>
+<li><b>종류</b>가 맞는지 보세요.</li>
+<li><b>별·불합격만·표준화만</b>이 켜져 있으면 끄세요.</li>
+<li>파란 상자의 <b>적용 안 됨</b>을 눌러 보세요. 그날 적용되지 않는 조항일 수 있어요.</li>
+<li><b>다른 말</b>로 찾아보세요. 예: 조속기 → 과속조절기</li>
+<li>그래도 없으면 <a class="jo" href="#s18">의견 남기기</a>로 알려 주세요.</li>
+</ol></div></details>
+<details class="art" id="s20"><summary><span class="tt"><b>자주 묻는 질문</b><small>번호가 여러 개, 저장되는 것 등</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><details class="more"><summary>같은 번호가 여러 개 나와요<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>시기마다 글이 달라서예요. 기준적용일을 넣으면 그날 것만 남아요.</p></div></details>
+<details class="more"><summary>화면을 밀었더니 종류가 바뀌었어요<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>폰에서는 옆으로 밀면 종류가 바뀌어요. 반대로 밀면 돌아와요.</p></div></details>
+<details class="more"><summary>다른 기기에서 즐겨찾기가 안 보여요<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>기기마다 따로 저장돼요. 찾은 화면을 옮기려면 <a class="jo" href="#s13">보내기와 인쇄</a>를 쓰세요.</p></div></details>
+<details class="more"><summary>가입이나 개인정보가 필요한가요?<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>필요 없어요. 최근 검색어와 즐겨찾기는 그 기기에 저장돼요. 방문 수와 검색어는 누구인지 모르게 세어 사이트를 고치는 데 써요.</p></div></details>
+<details class="more"><summary>새 자료는 어떻게 받나요?<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><p>인터넷이 될 때 저절로 받아요. 따로 하실 일은 없어요.</p></div></details></div></details>
+<details class="art" id="s21"><summary><span class="tt"><b>담긴 자료와 출처</b><small>고시·불합격 기준·표준화 자료</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><table class="t3">
+<tr><th>자료</th><th>규모</th><th>출처</th></tr>
+<tr><td class="k">검사기준 조항</td><td>6,600여 개<br>(엘리베이터 2,500여, 그 밖 4,000여)<br>+ MRL 옛 기준 카드 500여 장</td><td>국가법령정보센터 행정안전부 고시 (승강기 검사기준, 승강기 안전기준 등)<br>MRL 옛 기준: 기술표준원고시 제2004-913호(2004.12.1 고시, 2005.12.1 이후 건축허가분 적용) → 행정안전부고시 제2009-67호 별지 4 등</td></tr>
+<tr><td class="k">불합격 기준</td><td>400여 개</td><td>한국승강기안전공단 「승강기 설치검사 및 안전검사결과 판정지침」 [별표 2] 설치검사 및 안전검사 검사항목별 불합격 내용 (2024.10.30. 개정)</td></tr>
+<tr><td class="k">표준화 자료</td><td>700여 건</td><td>검사 업무 표준화 자료</td></tr>
+<tr><td class="k">조항 그림</td><td>330여 장</td><td>고시 원문의 그림</td></tr>
+</table></div></details>
+<details class="art" id="s22"><summary><span class="tt"><b>알아 두세요</b><small>참고용이에요. 판단은 고시 원문으로 하세요</small></span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="bd"><div class="warn">
+<ul>
+<li>ELISN은 <b>참고용</b>이며 법적 효력이 없습니다. 실제 판단과 결정은 반드시 해당 고시 원문을 기준으로 하세요.</li>
+<li>적용 기간은 기준적용일(또는 시행일) 기준입니다. 끝 날짜가 없는 조항은 현재까지 적용되는 것으로 봅니다.</li>
+<li>불합격 기준은 공단 자료(2024.10.30. 개정)를 그대로 옮긴 것이며, 표에 없어도 주요 안전장치가 없거나 카를 운행할 수 없으면 불합격입니다.</li>
+<li>틀린 곳을 발견하면 의견 남기기로 알려 주세요.</li>
+</ul>
 </div>
 <p>저작권: 코드·화면 구성·직접 쓴 안내 글의 권리는 운영자에게 있습니다. 고시 원문(행정안전부·기술표준원)은 저작권법 제7조에 따라 누구나 쓸 수 있고, 공단 불합격 기준의 출처는 한국승강기안전공단 판정지침 [별표 2]입니다.</p></div></details></div></section>
 </main>
@@ -639,13 +505,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden
 showTheme();
 
 const 느리게=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
-/* 주소 #s6 = 6장. 글 속 「17장」을 누르면 그 장이 펼쳐지고, 뒤로 가면 읽던 자리로 온다 */
+/* 주소 #s6 = 6번째 글. 글 속 링크를 누르면 그 글이 펼쳐지고, 뒤로 가면 읽던 자리로 온다. 예시(다른 화면)를 열었다 돌아와도 펼친 글과 자리가 그대로 */
 const depth=()=>(history.state&&history.state.d)||0;
-function route(y){ const e=/^#s\d+$/.test(location.hash)&&$(location.hash); if(e)e.open=true;
+const keep=()=>history.replaceState({...history.state,y:scrollY,o:[...document.querySelectorAll("details")].flatMap((d,i)=>d.open?[i]:[])},"");
+function route(y,o){ if(o){const D=document.querySelectorAll("details");o.forEach(i=>{if(D[i])D[i].open=true})} const e=/^#s\d+(-1)?$/.test(location.hash)&&$(location.hash); if(e)e.closest(".art").open=true;
   if(typeof y==="number")scrollTo(0,y); else if(e)e.scrollIntoView({block:"start"}); }
-document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#s']");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
-  history.replaceState({...history.state,y:scrollY},""); history.pushState({d:depth()+1},"",a.getAttribute("href")); route();});
-addEventListener("popstate",()=>route((history.state||{}).y));
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return; if(a.matches(".try")){keep();return} if(!a.matches("[href^='#s']"))return; e.preventDefault();
+  keep(); history.pushState({d:depth()+1},"",a.getAttribute("href")); route();});
+addEventListener("popstate",()=>{const s=history.state||{};route(s.y,s.o)});
 /* 긴 장을 읽다가 위에 붙은 제목을 눌러 접으면, 접힌 제목이 화면 밖으로 사라지지 않게 */
 $("#out").addEventListener("toggle",e=>{const d=e.target;if(d.matches("details.art")&&!d.open&&d.getBoundingClientRect().top<0)d.scrollIntoView({block:"start"})},true);
 /* ELISN 에서 넘어왔으면 뒤로 가서 보던 결과 그대로, 아니면 처음 화면 */
@@ -658,7 +525,7 @@ $("#home").addEventListener("click",e=>{
 addEventListener("beforeprint",()=>{const a=[...document.querySelectorAll(".art")];if(a.some(d=>d.open))return;a.forEach(d=>{d.open=true});addEventListener("afterprint",()=>a.forEach(d=>{d.open=false}),{once:true})});
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:느리게()}));
-history.scrollRestoration="manual"; route((history.state||{}).y);
+history.scrollRestoration="manual"; {const s=history.state||{};route(s.y,s.o);}
 </script>
 
 </html>
