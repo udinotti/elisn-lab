@@ -119,9 +119,9 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 /* 의견 남기기: 위쪽 도구 줄 버튼 + 결과가 없을 때·결과 맨 끝 안내 줄 */
 .endfb{text-align:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
 .endfb a{color:var(--accent);font-weight:700;text-underline-offset:3px}
-.endfb .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
+.endfb .linkbtn{padding:13px 10px;margin:-9px -8px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
 .nofbl{display:inline-block;margin-top:10px;font-size:14px}
-.nofbl .linkbtn{padding:4px 2px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
+.nofbl .linkbtn{padding:13px 10px;margin:-9px -8px;font-size:14px;color:var(--accent);font-weight:700;text-decoration-color:currentColor}
 .chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
 /* 맨 위로 */
 .totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.16)}
@@ -208,6 +208,7 @@ html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: �
 .top1 .theme{margin-top:0}
 .chipbtn{font:inherit;font-size:13.5px;font-weight:600;border:0;background:var(--fill);color:var(--sub);border-radius:10px;padding:7.5px 12px 8.5px;cursor:pointer;white-space:nowrap}
 .chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.chipbtn.fav svg{width:16px;height:16px;vertical-align:-3px}.chipbtn.fav[aria-pressed=true] svg{fill:currentColor}
 .chipbtn.fav[aria-pressed=true]{background:var(--star-soft);color:var(--star);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--star)}
 @media (max-width:480px){#fav{min-width:44px;justify-content:center;font-size:17px}#fav .favl{display:none}} /* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
 a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
@@ -215,6 +216,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .qd i{font-style:normal;font-weight:500;opacity:.9;margin-left:4px}
 /* 분류 단추: 넓은 화면이나 마우스로 쓸 때는 줄을 바꿔 모두 보이고, 폰은 손가락으로 옆으로 민다. 한 줄로 두면 마우스로는 뒤쪽 단추를 누를 길이 없었다 (2026-12-17 찬호님) */
 @media (min-width:700px),(hover:hover) and (pointer:fine){#gs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}}
+.say.nt{margin:0 0 10px;padding:9px 12px 10px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
 .say{font-size:13px;color:var(--muted);margin:14px 2px 0;line-height:1.6}
 .alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0}
 .alt>span{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted)}
@@ -242,6 +244,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 /* 내규 하나 */
 .doc{padding:20px 20px 18px;margin-top:4px}
 .doc h2{margin:0;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.03em}
+.doc+.card{margin-top:14px} /* 장 제목 없이 바로 이어지는 목록(민원 질의·부품·통신비)이 머리 상자에 붙지 않게 */
 .doc .dm{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .doc .db{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .fq{margin-top:14px}.fq .qgo{pointer-events:none}.fq input[type=search]{background:var(--fill);border-color:var(--frame)}.fq input[type=search]:not(:focus){box-shadow:none}.fq .qclear{background:var(--surface)}.doc .say{margin:10px 2px 0}
@@ -260,7 +263,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .art .no{flex:none;min-width:4.1em;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .art .no.w{min-width:0}
 .art .tt{flex:1;min-width:0}
-.art .tt small,.ch small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.art .tt small,.ch small{display:inline-block;font-size:12px;font-weight:500;color:var(--muted)}
 .art .tt em{font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:13.5px;font-weight:400;line-height:1.55;color:var(--sub)}
 .art[open] .tt em{display:none}
 .art .cv{flex:none;align-self:center;width:18px;height:18px;color:var(--muted);transition:transform .15s ease}
@@ -285,6 +288,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 
 .kt:has(.im) table{width:100%;table-layout:fixed}
 .kt{margin:10px 0;max-width:100%;container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kt.ktr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),rgba(0,0,0,.12));mask-image:linear-gradient(90deg,#000 calc(100% - 34px),rgba(0,0,0,.12))} /* 옆으로 더 있는 표: 오른쪽 끝을 흐리게, 끝까지 밀면 풀린다 (2026-12-25) */
 .kt table{border-collapse:collapse;font-size:13.5px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums}
 .kt th,.kt td{border:1px solid var(--frame);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word;min-width:3.2em}
 .kt th{background:var(--fill);color:var(--ink);font-weight:700}
@@ -309,7 +313,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
   .art .no{min-width:3.9em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
-@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible}.im img{max-width:100%!important}}
+@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -435,7 +439,8 @@ const GO=`<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="non
 /* 즐겨찾기: 이 기기에만 저장. 번호는 내규를 새로 받으면 바뀔 수 있어 이름으로 적는다 */
 const FAV="elisn-naegyu-fav";
 const favs=()=>{try{const a=JSON.parse(localStorage.getItem(FAV));return Array.isArray(a)?a:[]}catch(_){return[]}};
-const favBtn=r=>{const on=favs().includes(r.n);return `<button type="button" class="chipbtn fav" id="fav" aria-pressed="${on}" aria-label="즐겨찾기">${on?"★":"☆"}<span class="favl"> 즐겨찾기${on?"됨":""}</span></button>`};
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>'; // 별은 첫 화면과 같은 그림
+const favBtn=r=>{const on=favs().includes(r.n);return `<button type="button" class="chipbtn fav" id="fav" aria-pressed="${on}" aria-label="즐겨찾기">${STAR}<span class="favl"> 즐겨찾기${on?"됨":""}</span></button>`};
 const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time>${GO}</a>`;
 function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
   $("#gs").innerHTML=[["전체",L.r.length,-1],...L.g.map((x,i)=>[x,n[i],i])].map(([x,c,i])=>`<button type="button" class="qd" role="radio" aria-checked="${g===i}" data-g="${i}">${esc(x)}<i>${c}</i></button>`).join(""); fade(); }
@@ -570,15 +575,17 @@ function doc(r,k){
   const d=T[r.i], re0=q.trim()?rx(terms()):null; let re=re0, h="", open=false, last=""; tie=null;
   const card=o=>{if(o&&!open)h+=`<div class="card">`;if(!o&&open)h+="</div>";open=o};
   d.b.forEach((b,i)=>{
-    if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t).replace(/(&lt;.*?&gt;)/g,"<small>$1</small>")}</h3>`;if(b.p.length){card(true);h+=`<div class="bd">${parts(b.p,re,r)}</div>`}last=b.k;return}
+    if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t).replace(/\s*(&lt;.*?&gt;)/g," <small>$1</small>")}</h3>`;if(b.p.length){card(true);h+=`<div class="bd">${parts(b.p,re,r)}</div>`}last=b.k;return}
     if((b.k==="b"||b.k==="x")&&last!==b.k){card(false);h+=`<h3 class="ch">${b.k==="b"?"부칙":"별표·별지"}</h3>`}
     last=b.k; card(true);
     const m=b.k==="x"&&/^([\[［〔<]?\s*(?:별표|별지|서식)[^\]］〕>]*[\]］〕>]?)\s*(.*)$/.exec(b.t), no=b.no||(m?m[1]:""), t=b.no?b.t:m?m[2]:b.t||"머리글";
-    const tt=`${no?`<span class="no${b.no?"":" w"}">${esc(no)}</span>`:""}<span class="tt">${esc(t).replace(/(&lt;.*?&gt;)/g,"<small>$1</small>")}</span>`;
+    const tt=`${no?`<span class="no${b.no?"":" w"}">${esc(no)}</span>`:""}<span class="tt">${esc(t).replace(/\s*(&lt;.*?&gt;)/g," <small>$1</small>")}</span>`;
     h+=!b.p.length||b.del?`<div class="art off" data-i="${i}"><summary>${b.del?`<span class="no">${esc(no)}</span><span class="tt">${inl(flat(b.p)[0]||"삭제",null,r)}</span>`:tt}</summary></div>`:`<details class="art" data-i="${i}"><summary>${tt}${CV}</summary></details>`;
   });
   card(false); out.innerHTML=head(d)+h; prefetch(r);
-  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);pics=[];tie=null};
+  const ktMore=l=>l.map(t=>[t,t.scrollLeft<t.scrollWidth-t.clientWidth-4]).forEach(([t,m])=>{if(m!==t.classList.contains("ktr"))t.classList.toggle("ktr",m)}), kro=window.ResizeObserver?new ResizeObserver(l=>ktMore(l.map(x=>x.target))):null, ktSee=b=>{if(kro)b.querySelectorAll(".kt").forEach(t=>{t.addEventListener("scroll",()=>ktMore([t]),{passive:true});kro.observe(t)})}; // 옆으로 더 있는 표 표시. 크기는 그려진 뒤 한꺼번에 잰다(하나씩 재면 「모두 펼치기」가 느려짐)
+  ktSee(out);
+  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=null};
   out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
