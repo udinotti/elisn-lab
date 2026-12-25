@@ -408,9 +408,15 @@ const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", isCho=t=>
 function index(){ // 띄어쓰기 없이 견줘서 「여비지급」으로도 「여비 지급」을 찾는다
   return IDX||(IDX=L.r.map(r=>({r,n:sq(r.n),b:((T[r.i]||{}).b||[]).map((b,i)=>{const h=(b.no?b.no+" ":"")+(b.t||""),f=flat(b.p).join("\n");return{b,i,h:sq(h),s:sq(h+" "+f),f}})})));
 }
+// 같은 장치의 옛 이름·현장 말로도 찾는다. 이 자리는 빌드가 첫 화면의 같은 말 묶음으로 채운다(같은말.js): [칠 수 있는 말, 찾을 글, 그 말로 찾을 때만 함께 찾을 말]
+const SAME=[[["카지붕","카상부"],"카\\s*지\\s*붕|카\\s*상\\s*부"],[["비상등","비상조명","예비조명"],"비\\s*상\\s*등|비\\s*상\\s*조\\s*명|예\\s*비\\s*조\\s*명"],[["인터폰","비상통화"],"인\\s*터\\s*폰|비\\s*상\\s*통\\s*화"],[["브레이크","제동기"],"브\\s*레\\s*이\\s*크|제\\s*동\\s*기(?!\\s*능)"],[["과속조절기","조속기"],"과\\s*속\\s*조\\s*절\\s*기|조\\s*속\\s*기"],[["균형추","카운터웨이트","카운터"],"균\\s*형\\s*추|카\\s*운\\s*터\\s*웨\\s*이\\s*트",["카운터"]],[["칸막이","스크린","스쿠린"],"칸\\s*막\\s*이",["스크린","스쿠린"]],[["도르래","풀리","시브"],"도\\s*르\\s*래|풀\\s*리(?!\\s*[지면])",["시브"]],[["잠금장치","인터록"],"잠\\s*금\\s*장\\s*치|인\\s*터\\s*록"],[["손잡이","핸드레일"],"손\\s*잡\\s*이|핸\\s*드\\s*레\\s*일"],[["자동구출운전","ard"],"자\\s*동\\s*구\\s*출\\s*운\\s*전|@ard(?![a-z])"],[["추락방지안전장치","비상정지장치"],"추\\s*락\\s*방\\s*지\\s*안\\s*전\\s*장\\s*치|비\\s*상\\s*정\\s*지\\s*장\\s*치"],[["카문","카도어"],"카\\s*문|카\\s*도\\s*어"],[["승강장문","홀도어"],"승\\s*강\\s*장\\s*문|홀\\s*도\\s*어"],[["리미트","리밋"],"리\\s*미\\s*트|리\\s*밋"],[["리미트스위치","리밋스위치"],"리\\s*미\\s*트\\s*스\\s*위\\s*치|리\\s*밋\\s*스\\s*위\\s*치"],[["소방활동통화시스템","소방통화시스템"],"소\\s*방\\s*활\\s*동\\s*통\\s*화\\s*시\\s*스\\s*템|소\\s*방\\s*통\\s*화\\s*시\\s*스\\s*템"],[["문열림출발방지장치","개문출발방지장치"],"문\\s*열\\s*림\\s*출\\s*발\\s*방\\s*지\\s*장\\s*치|개\\s*문\\s*출\\s*발\\s*방\\s*지\\s*장\\s*치"],[["비상구출문","비상구출구","구출구"],"비\\s*상\\s*구\\s*출\\s*문|비\\s*상\\s*구\\s*출\\s*구|구\\s*출\\s*구"],[["에너지분산형완충기","유입완충기","유입식완충기"],"에너지\\s*분산형|유\\s*입\\s*완\\s*충\\s*기|유\\s*입\\s*식\\s*완\\s*충\\s*기"],[["보상체인","균형체인"],"보상\\s*(?:로프\\s*[/·]\\s*)?체인|보상\\s*수단|균\\s*형\\s*체\\s*인"]], 띄움=w=>[...w].join("\\s*"), SAMEB=(()=>{try{new RegExp("(?"+"<!a)b");return "(?"+"<![a-z])"}catch(_){return ""}})(); // 뒤 보기를 못 쓰는 옛 아이폰은 앞쪽만 느슨
+const SAMEJ=new RegExp("(^|\\s)("+SAME.flatMap(g=>g[0]).sort((a,b)=>b.length-a.length).map(w=>["카지붕","카상부","소방통화시스템","개문출발방지장치","비상구출구","구출구","유입완충기","유입식완충기","균형체인"].includes(w)?띄움(w):w).join("|")+")(?:으로|에서|로|에|의|을|를|은|는|이|가|도)?(?=\\s|$)","gi");
+const joinSame=q=>q.replace(SAMEJ,(m,a,b)=>a+b.replace(/\s+/g,"")); // 「비상 구출구」도 한 낱말로, 뒤에 붙은 토씨는 뗀다
+const sameRx=t=>{const k=t.replace(/\s+/g,"").toLowerCase(),g=SAME.find(g=>g[0].includes(k));return g?g[1].replace("@",SAMEB)+(g[2]?.includes(k)?"|"+띄움(k):""):""};
+const hitF=t=>{const r=sameRx(t);if(r){const R=new RegExp(r,"i");return s=>R.test(s)}const c=t.replace(/\s+/g,"").toLowerCase();return s=>s.includes(c)};
 const noDot=q=>q.replace(/(^|\s)(\d+(?:\.\d+)+(?:\(\d+\))*)\.+(?=\s|$)/g,"$1$2"); // 조항 번호 끝에 붙은 점은 떼고 찾는다 (2026-12-25, 첫 화면과 같게)
-const terms=()=>noDot(q).trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
-const rx=ts=>new RegExp("("+ts.map(t=>[...sq(t)].map(c=>isCho(t)?choRx(c):c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
+const terms=()=>joinSame(noDot(q)).trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
+const rx=ts=>new RegExp("("+ts.map(t=>sameRx(t)||[...sq(t)].map(c=>isCho(t)?choRx(c):c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
 const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join(""):esc(s);
 
 /* 주소: #번호 또는 #번호/제3조 */
@@ -488,7 +494,7 @@ function list(){
     return;
   }
   if(!T){ const me=++ask; out.innerHTML=`<p class="empty">본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
-  const ms=ts.map(t=>{const c=sq(t);if(!isCho(t))return{f:s=>s.includes(c)};const R=new RegExp([...c].map(choRx).join(""));return{cho:1,f:s=>R.test(s)}}), re=rx(ts), has=s=>ms.every(m=>m.f(s)), hasB=s=>ms.every(m=>!m.cho&&m.f(s));
+  const ms=ts.map(t=>{const c=sq(t);if(!isCho(t))return{f:hitF(t)};const R=new RegExp([...c].map(choRx).join(""));return{cho:1,f:s=>R.test(s)}}), re=rx(ts), has=s=>ms.every(m=>m.f(s)), hasB=s=>ms.every(m=>!m.cho&&m.f(s));
   const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:has(d.n),h:d.b.filter(b=>hasB(b.s)).map(b=>({...b,w:hasB(b.h)})).sort((a,b)=>b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
     .sort((a,b)=>b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
   const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
@@ -606,10 +612,10 @@ function doc(r,k){
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
   const find=()=>{ // 이 내규 안에서 찾기: 맞는 조문만 남기고, 맞은 줄을 제목 아래 보여 준다
-    clearTimeout(ft); const ts=noDot(f.value).trim().split(/\s+/).filter(Boolean), sqs=ts.map(sq); re=ts.length?rx(ts):re0; let n=0;
+    clearTimeout(ft); const ts=joinSame(noDot(f.value)).trim().split(/\s+/).filter(Boolean), sqs=ts.map(hitF); re=ts.length?rx(ts):re0; let n=0;
     const it=ts.length?index().find(x=>x.r===r).b:[];
     out.querySelectorAll(".art").forEach(e=>{
-      const i=+e.dataset.i, x=it[i], ok=!x||sqs.every(t=>x.s.includes(t)), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
+      const i=+e.dataset.i, x=it[i], ok=!x||sqs.every(f=>f(x.s)), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
       if(!tts.has(e))tts.set(e,tt.innerHTML);
       if(!x||!ok)tt.innerHTML=tts.get(e);
       else if(e.matches("details")){ const s=x.f.split("\n").find(l=>{re.lastIndex=0;return re.test(l)}); tt.innerHTML=hl(tt.dataset.t||(tt.dataset.t=tt.textContent),re)+(s?`<em>${snip(s,re)}</em>`:"") }
