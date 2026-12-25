@@ -405,7 +405,8 @@ const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", isCho=t=>
 function index(){ // 띄어쓰기 없이 견줘서 「여비지급」으로도 「여비 지급」을 찾는다
   return IDX||(IDX=L.r.map(r=>({r,n:sq(r.n),b:((T[r.i]||{}).b||[]).map((b,i)=>{const h=(b.no?b.no+" ":"")+(b.t||""),f=flat(b.p).join("\n");return{b,i,h:sq(h),s:sq(h+" "+f),f}})})));
 }
-const terms=()=>q.trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
+const noDot=q=>q.replace(/(^|\s)(\d+(?:\.\d+)+(?:\(\d+\))*)\.+(?=\s|$)/g,"$1$2"); // 조항 번호 끝에 붙은 점은 떼고 찾는다 (2026-12-25, 첫 화면과 같게)
+const terms=()=>noDot(q).trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
 const rx=ts=>new RegExp("("+ts.map(t=>[...sq(t)].map(c=>isCho(t)?choRx(c):c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
 const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join(""):esc(s);
 
@@ -593,7 +594,7 @@ function doc(r,k){
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
   const find=()=>{ // 이 내규 안에서 찾기: 맞는 조문만 남기고, 맞은 줄을 제목 아래 보여 준다
-    clearTimeout(ft); const ts=f.value.trim().split(/\s+/).filter(Boolean), sqs=ts.map(sq); re=ts.length?rx(ts):re0; let n=0;
+    clearTimeout(ft); const ts=noDot(f.value).trim().split(/\s+/).filter(Boolean), sqs=ts.map(sq); re=ts.length?rx(ts):re0; let n=0;
     const it=ts.length?index().find(x=>x.r===r).b:[];
     out.querySelectorAll(".art").forEach(e=>{
       const i=+e.dataset.i, x=it[i], ok=!x||sqs.every(t=>x.s.includes(t)), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
