@@ -382,6 +382,8 @@ addEventListener("touchmove",e=>{if(tmTouch===null||$("#tmenu").hidden||Math.abs
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden){menuOpen(false);tmBtn.focus()}});
 }
 showTheme();
+// 뒤로가기로 되살아난 화면은 새로 불러오지 않으니, 그사이 다른 화면에서 바꾼 화면 모드·글자 크기를 다시 읽는다 (2026-12-25)
+addEventListener("pageshow",e=>{ if(!e.persisted) return; let t,z; try{t=localStorage.getItem("elisn-lab-theme");z=+localStorage.getItem("elisn-lab-fz")}catch(_){return} theme=t==="light"||t==="dark"?t:"auto"; fz=z>=0.8&&z<=1.6?z:1; showFz(); showTheme(); });
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const out=$("#out"), qi=$("#q");
