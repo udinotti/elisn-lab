@@ -377,7 +377,8 @@ $("#home").addEventListener("click",e=>{
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:느리게()}));
 history.scrollRestoration="manual";
-{const s=history.state||{}; if(s.q)qi.value=s.q; 거르기(); (s.o||[]).forEach(i=>{if(줄[i])줄[i].open=true}); if(s.y)scrollTo(0,s.y);}
+// ?q=장치: 첫 화면에서 「○○ 설치시기」로 찾다가 넘어온 것. 한 줄만 남으면 펼쳐 둔다. 돌아왔을 때는(지운 것도) 기억해 둔 말이 먼저
+{const s=history.state||{}, u="q" in s?"":(new URLSearchParams(location.search).get("q")||"").slice(0,40); if(u||s.q)qi.value=u||s.q; 거르기(); if(u){const v=줄.filter(d=>!d.hidden); if(v.length===1)v[0].open=true} (s.o||[]).forEach(i=>{if(줄[i])줄[i].open=true}); if(s.y)scrollTo(0,s.y);}
 </script>
 
 </html>
