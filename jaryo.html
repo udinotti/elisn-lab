@@ -213,7 +213,7 @@ html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: �
 .chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .chipbtn.fav svg{width:16px;height:16px;vertical-align:-3px}.chipbtn.fav[aria-pressed=true] svg{fill:currentColor}
 .chipbtn.fav[aria-pressed=true]{background:var(--star-soft);color:var(--star);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--star)}
-@media (max-width:480px){#fav{min-width:44px;justify-content:center;font-size:17px}#fav .favl{display:none}} /* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
+@media (max-width:480px){#fav{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:43px;padding:0}#fav .favl{display:none}} /* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
 a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
 mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;font-weight:600}
 .qd i{font-style:normal;font-weight:500;opacity:.9;margin-left:4px}
@@ -451,6 +451,15 @@ function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
 const fade=()=>{const s=$("#gs");s.classList.toggle("fl",s.scrollLeft>4);s.classList.toggle("fr",s.scrollLeft+s.clientWidth<s.scrollWidth-4)};
 $("#gs").addEventListener("scroll",fade,{passive:true}); addEventListener("resize",fade);
 $("#gs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;g=+b.dataset.g;nshow=20;document.querySelectorAll("#gs .qd").forEach(x=>x.setAttribute("aria-checked",x===b));b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});list()});
+// 폰: 목록을 옆으로 밀면 옆 분류로(왼쪽으로 밀면 다음, 끝에서는 반대 끝으로). 첫 화면의 승강기 종류 밀기와 같은 규칙: 위아래 스크롤·글자 칸·옆으로 미는 줄·화면 가장자리(뒤로 가기 몸짓)는 빼고, 바꾸면 맨 위부터 (2026-12-25 찬호님)
+{ let x0=null,y0=0,t0=0;
+  addEventListener("touchstart",e=>{ x0=null; const p=e.touches[0], el=e.target; if(e.touches.length!==1||cur||p.clientX<24||p.clientX>innerWidth-24||!(el instanceof Element)||el.closest("input,.tm")) return;
+    for(let n=el;n&&n!==document.body;n=n.parentElement) if(n.scrollWidth>n.clientWidth+2&&/auto|scroll/.test(getComputedStyle(n).overflowX)) return;
+    x0=p.clientX; y0=p.clientY; t0=Date.now(); },{passive:true});
+  addEventListener("touchend",e=>{ if(x0===null) return; const p=e.changedTouches[0], dx=p.clientX-x0, dy=p.clientY-y0; x0=null;
+    if(cur||Date.now()-t0>800||Math.abs(dx)<45||Math.abs(dx)<1.5*Math.abs(dy)||String(getSelection()||"")) return;
+    const s=$("#gs"), bs=[...s.children], i=bs.findIndex(b=>+b.dataset.g===g), b=bs[(i+(dx<0?1:-1)+bs.length)%bs.length]; b.click(); scrollTo(0,0);
+    const r=b.getBoundingClientRect(), q=s.getBoundingClientRect(); s.scrollBy({left:r.left+r.width/2-q.left-q.width/2,behavior:"smooth"}); },{passive:true}); }
 /* 내규에 거의 안 쓰인 일상 말 → 내규에서 쓰는 말. 찾은 곳이 NEAR 이하일 때만 권한다(핸드폰은 서식 칸 이름으로만 한 번 나와서 0곳으로 자르면 안 됨). 개정으로 짝이 안 맞게 되면 내규화면검사.js 가 잡는다 */
 const NEAR=3, ALT=[["핸드폰 스마트폰","통신보조비 휴대전화"],["핸드폰비 휴대폰비 폰비 전화비 통신비 통신요금","통신보조비"],["월급 봉급","보수 급여"],["보너스","상여금 성과급"],
   ["야근 잔업 시간외근무","초과근무 연장근무"],["특근","휴일근무"],["월차 반차","연차휴가"],["연가보상 연차수당","연차휴가보상비"],["보상휴가","대체휴무"],["예비군 민방위","공가"],["시차출퇴근 탄력근무","유연근무"],
