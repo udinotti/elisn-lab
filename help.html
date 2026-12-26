@@ -88,7 +88,7 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 .tmenu button:active{transform:none}
 .tmenu svg{width:18px;height:18px;flex:none;color:var(--muted)}
 /* 밝게·어둡게 줄: 그림이 글자보다 1px 높아 보여서(실측) 1px 내림. 자동 줄은 두 줄 글 가운데에 맞춰 둔다 */
-.tmenu [data-theme=light]>svg:first-child,.tmenu [data-theme=dark]>svg:first-child{position:relative;top:1px}
+.tmenu [data-theme=light]>svg:first-child,.tmenu [data-theme=dark]>svg:first-child{position:relative;top:.5px} .tmenu [data-theme=auto]>span{position:relative;top:-1.5px} /* 두 줄 글이 그림보다 아래로 처지던 것 (2026-12-27) */
 .tmenu small{display:block;white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted);line-height:1.3}
 .tmenu .ck{margin-left:auto;color:var(--accent);opacity:0}
 /* 글자 크기: 조항 글(결과 칸)만 키운다 */
@@ -106,7 +106,7 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 /* 가운데 맞춤만 하면 그림이 '화면·글자' 글자보다 1px 높아 보여서(실측) 1px 내림
    누를 때 찌그러져 보이던 것(2026-10-02): 그림을 top 대신 transform으로 내리고, 버튼을 한 장으로 줄어들게(will-change) */
 .theme{will-change:transform}
-.theme svg{width:18px;height:18px;transform:translateY(1px)}
+.theme svg{width:18px;height:18px}
 .theme .aa{display:none;font-size:16px;font-weight:800;line-height:1} /* 글씨(화면·글자)가 안 보이는 폰에서만 "가"를 보인다 */
 @media (hover:hover) and (pointer:fine){.theme:hover{color:var(--accent)}}
 .brand h1{word-break:keep-all;font-size:26px;line-height:1.3;margin:0;font-weight:800;letter-spacing:-.035em}
@@ -197,8 +197,8 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offse
 .qd[aria-pressed=true],.qd[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 /* ── 사용법 페이지 ── 글은 사용안내/사용법글.js 에 있고 사용법만들기.js 가 끼우고, 위쪽(색·글꼴·머리)은 사이트만들기.js 가 index.html 첫머리에서 가져온다 */
 html{scrollbar-gutter:stable}
-.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:6px 10px 6px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
-.back svg{width:18px;height:18px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-left:-6px;padding:5.5px 10px 6.5px 6px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.back svg{width:18px;height:18px;margin-top:1px}
 @media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.art>summary:hover,.wc:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}.try:hover{filter:brightness(.97)}.jo:hover{text-decoration-color:currentColor}}
 .top1{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .top1 .theme{margin-top:0}
@@ -226,7 +226,7 @@ html{scrollbar-gutter:stable}
 .lg span b{display:inline;font-size:inherit}
 /* 눌러 보기 */
 .try{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:6px 0;padding:9px 12px 9px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent)!important;font-size:14.5px;font-weight:700;line-height:1.35;text-decoration:none}
-.try .cv{width:16px;height:16px;color:inherit}.try.sm{margin:0;min-height:40px;padding:6px 9px 6px 13px}
+.try .cv{width:16px;height:16px;margin-top:1px;color:inherit}.try.sm{margin:0;min-height:40px;padding:6px 9px 6px 13px}
 .quick1 .try{display:flex;margin:10px 0 0;background:var(--accent);color:var(--on-accent)!important}
 .bd>.try{display:flex;max-width:375px;margin:12px auto}
 /* 장 */
@@ -239,7 +239,7 @@ summary::-webkit-details-marker{display:none}
 .art[open]>summary{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)} /* 긴 장도 제목이 위에 붙어 있어 어디서든 접을 수 있게 */
 .tt{flex:1;min-width:0}.tt b,.tt small{display:block}.tt b{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.tt small{margin-top:1px;font-size:13px;color:var(--muted)}
 .art[open]>summary small{display:none}
-summary>.cv{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s ease}
+summary>.cv{flex:none;width:18px;height:18px;margin-top:2px;color:var(--muted);transition:transform .15s ease}
 details[open]>summary>.cv{transform:rotate(180deg)}
 .bd{padding:14px 18px 20px;font-size:15px;line-height:1.7;color:var(--sub);overflow-wrap:anywhere}
 .bd>*{max-width:640px;margin-inline:auto}
@@ -264,7 +264,7 @@ figure{margin:0}figcaption{margin-top:7px;font-size:13px;line-height:1.5;color:v
 .fail{background:color-mix(in srgb,var(--del) 14%,var(--surface));color:color-mix(in srgb,var(--del),var(--ink) 35%)}
 /* 더 알아보기: 가끔 필요한 것은 접어 둔다 */
 .more{margin-block:10px;border-radius:12px;background:var(--fill);overflow:clip}
-.more>summary{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:46px;padding:10px 12px 10px 14px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink)}
+.more>summary{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:46px;padding:9px 12px 11px 14px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink)}
 .more>div{padding:0 14px 12px}.more>div>:first-child{margin-top:2px}.more>div>:last-child{margin-bottom:0}
 .totop:not([hidden]){display:grid!important}
 @media (max-width:700px){
@@ -277,7 +277,7 @@ figure{margin:0}figcaption{margin-top:7px;font-size:13px;line-height:1.5;color:v
   header{background:transparent;padding-block:6px 6px}
   .top1{margin-bottom:4px}
   .brand{gap:8px}.brand h1{font-size:20px}.brand .mark{width:42px;height:42px}.brand small{font-size:12px;margin-top:1px}
-  .theme{padding:8px 10px 8px 8px;font-size:0;gap:3px;min-height:40px}.theme .aa{display:inline}.theme svg{width:20px;height:20px}
+  .theme{padding:7px 10px 9px 8px;font-size:0;gap:3px;min-height:40px}.theme .aa{display:inline}.theme svg{width:20px;height:20px;transform:translateY(1px)}
   .art>summary{padding-inline:14px 10px}.bd{padding-inline:14px}.try{display:flex}.try.sm{display:inline-flex}.bd p>.try{margin-block:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
