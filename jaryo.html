@@ -413,8 +413,7 @@ function flat(p,o=[]){
   return o;
 }
 const sq=s=>s.replace(/\s+/g,"").toLowerCase();
-// 초성 찾기: 두 글자 이상 낱말에 ㄱ~ㅎ 이 있으면 이름(제목)에서만 그 자음으로 시작하는 글자와 맞춘다 (ㅂㅅㄱㅈ → 보수규정). 본문은 엉뚱한 곳이 너무 많이 걸려 넣지 않는다
-const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", isCho=t=>/[ㄱ-ㅎ]/.test(t)&&[...sq(t)].length>1, choRx=c=>{const i=CHO.indexOf(c);return i<0?c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"):"["+String.fromCharCode(0xAC00+i*588)+"-"+String.fromCharCode(0xAC00+i*588+587)+"]"};
+// 초성 찾기: 두 글자 이상 낱말에 ㄱ~ㅎ 이 있으면 이름(제목)에서만 그 자음으로 시작하는 글자와 맞춘다 (ㅂㅅㄱㅈ → 보수규정). 본문은 엉뚱한 곳이 너무 많이 걸려, 초성이 같은 말 묶음과 맞을 때만 그 묶음 말로 찾는다 (ㄱㅅㅈㅈㄱ → 과속조절기, 2026-12-27). 아래 sameFind
 function index(){ // 띄어쓰기 없이 견줘서 「여비지급」으로도 「여비 지급」을 찾는다
   return IDX||(IDX=L.r.map(r=>({r,n:sq(r.n),b:((T[r.i]||{}).b||[]).map((b,i)=>{const h=(b.no?b.no+" ":"")+(b.t||""),f=flat(b.p).join("\n");return{b,i,h:sq(h),s:sq(h+" "+f),f}})})));
 }
@@ -423,10 +422,31 @@ const SAME=[[["카지붕","카상부"],"카\\s*지\\s*붕|카\\s*상\\s*부"],[[
 const SAMEJ=new RegExp("(^|\\s)("+SAME.flatMap(g=>g[0]).sort((a,b)=>b.length-a.length).map(w=>["카지붕","카상부","소방통화시스템","개문출발방지장치","비상구출구","구출구","유입완충기","유입식완충기","균형체인"].includes(w)?띄움(w):w).join("|")+")(?:으로|에서|로|에|의|을|를|은|는|이|가|도)?(?=\\s|$)","gi");
 const joinSame=q=>q.replace(SAMEJ,(m,a,b)=>a+b.replace(/\s+/g,"")); // 「비상 구출구」도 한 낱말로, 뒤에 붙은 토씨는 뗀다
 const sameRx=t=>{const k=t.replace(/\s+/g,"").toLowerCase(),g=SAME.find(g=>g[0].includes(k));return g?g[1].replace("@",SAMEB)+(g[2]?.includes(k)?"|"+띄움(k):""):""};
-const hitF=t=>{const r=sameRx(t);if(r){const R=new RegExp(r,"i");return s=>R.test(s)}const c=t.replace(/\s+/g,"").toLowerCase();return s=>s.includes(c)};
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+// 초성 검색: 두 글자 이상 낱말에서 ㄱ~ㅎ 자음은 그 자음으로 시작하는 아무 글자와 맞는다 (과ㅅㅈㅈㄱ → 과속조절기). 한 글자(ㅅ)만 치면 그대로 둔다
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", choRx=c=>{const i=CHO.indexOf(c); return i<0?rxEsc(c):"["+String.fromCharCode(0xAC00+i*588)+"-"+String.fromCharCode(0xAC00+i*588+587)+"]"};
+// 덜 친 말(비상운전장, ㅂㅅㅇㅈ, 인장추 스위)이 같은 말 묶음 낱말의 앞부분이면 그 묶음으로도 찾는다: 보통 말처럼 칠수록 줄기만 하고, 끝 글자에서 갑자기 늘지 않게 (2026-12-27 찬호님 "다른 검색어들이랑 검색되는방식에 차이없게")
+// W: 친 낱말들, V: [묶음 낱말(띄어쓰기 없이), …] 줄들, join: 띄어 쓴 말을 한 낱말로 붙이는 함수. 돌려주는 값: 낱말마다 더 찾을 V 줄들
+// 몇 자부터: 맨 뒤 낱말(치는 중)은 2자(그 말 하나뿐이면 글자는 1자부터), 앞 낱말은 다 친 말일 때가 많아 3자(「작업 조명」의 작업이 작업등으로 넓어지지 않게). 「가이드 레일」처럼 뒷말과 이어 묶음 낱말이 되는 앞말은 넓히지 않는다
+const halfSyn=(W,V,join)=>{
+  const out=W.map(()=>new Set()), N=W.length, num=w=>/^[\d.(),]+$/.test(w), cho=w=>/^[ㄱ-ㅎ]+$/.test(w);
+  const at=p=>{ if(cho(p)&&p.length<2) return []; const r=new RegExp("^"+[...p].map(choRx).join(""),"i"), c=/[ㄱ-ㅎ]/.test(p); return V.filter(v=>r.test(v[0])&&(c||v[0].length>p.length)); };
+  const same=p=>V.some(v=>v[0]===p.toLowerCase());
+  const run=W.map(()=>false); let half=false; // run: 뒷말과 이으면 묶음 낱말(의 앞부분)이 되는 앞말, half: 맨 뒤 낱말이 그렇게 이어지는 중
+  W.forEach((w,i)=>{ let p=w; const cut=[];
+    for(let j=i+1;j<N&&!num(W[j]);j++){ cut.push(p.length); p+=W[j]; const hit=at(p); if(!hit.length){ run[i]=run[i]||same(p); break; } run[i]=true; half=half||j===N-1;
+      for(const v of hit){ let s=v[0]; for(const c of [...cut].reverse()) s=s.slice(0,c)+" "+s.slice(c); if(!/\s/.test(join(s).trim())) for(let k=i;k<=j;k++) out[k].add(v); } } }); // 이은 말을 낱말마다 달면 (앞 그리고 뒤) 또는 (이은 말의 묶음)이 된다
+  W.forEach((w,i)=>{ const end=i===N-1; if(!num(w)&&!same(w)&&w.length>=(end?N===1||half?1:2:3)&&(end||!run[i])) at(w).forEach(v=>out[i].add(v)); });
+  return out.map(s=>[...s]); };
+const SAMEW=SAME.flatMap(g=>g[0].map(w=>[w,g])), isCho=t=>/[ㄱ-ㅎ]/.test(t)&&t.length>1;
+// 낱말들로 찾기(글은 띄어쓰기를 뺀 것): t·b 이름·본문에서 찾기, t0·b0 묶음으로 넓히지 않고 친 그대로만. 본문에서 초성은 묶음 말로만 찾는다. re0·re·reB 노란 표시(친 그대로 / 이름 / 본문)
+const sameFind=ts=>{ const k=ts.map(t=>t.replace(/\s+/g,"").toLowerCase()), or=(a,b)=>a&&b?a+"|"+b:a||b, gi=a=>new RegExp("("+a.join("|")+")","gi");
+  const M=halfSyn(k,SAMEW,joinSame).map(l=>[...new Set(l.flatMap(([w,g])=>[g[1].replace("@",SAMEB),...(g[2]?.includes(w)?[띄움(w)]:[])]))].join("|"));
+  const L=k.map(w=>sameRx(w)||[...w].map(isCho(w)?choRx:rxEsc).join("\s*")), B=L.map((l,i)=>isCho(k[i])?"":l), L1=L.map((l,i)=>or(l,M[i])), B1=B.map((l,i)=>or(l,M[i]));
+  const mk=a=>{const R=a.map(s=>s&&new RegExp(s,"i"));return s=>R.every(r=>r&&r.test(s))};
+  return {t:mk(L1),b:mk(B1),t0:mk(L),b0:mk(B),re0:gi(L),re:gi(L1),reB:gi(B1.map((s,i)=>s||L[i]))}; };
 const noDot=q=>q.replace(/(^|\s)(\d+(?:\.\d+)+(?:\(\d+\))*)\.+(?=\s|$)/g,"$1$2"); // 조항 번호 끝에 붙은 점은 떼고 찾는다 (2026-12-25, 첫 화면과 같게)
 const terms=()=>joinSame(noDot(q)).trim().split(/\s+/).filter(Boolean).map(t=>t.toLowerCase());
-const rx=ts=>new RegExp("("+ts.map(t=>sameRx(t)||[...sq(t)].map(c=>isCho(t)?choRx(c):c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
 const hl=(s,re)=>re?s.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join(""):esc(s);
 
 /* 주소: #번호 또는 #번호/제3조 */
@@ -504,13 +524,13 @@ function list(){
     return;
   }
   if(!T){ const me=++ask; out.innerHTML=`<p class="empty">본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
-  const ms=ts.map(t=>{const c=sq(t);if(!isCho(t))return{f:hitF(t)};const R=new RegExp([...c].map(choRx).join(""));return{cho:1,f:s=>R.test(s)}}), re=rx(ts), has=s=>ms.every(m=>m.f(s)), hasB=s=>ms.every(m=>!m.cho&&m.f(s));
-  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:has(d.n),h:d.b.filter(b=>hasB(b.s)).map(b=>({...b,w:hasB(b.h)})).sort((a,b)=>b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
-    .sort((a,b)=>b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
+  const F=sameFind(ts), own=(d,k)=>d.h.filter(b=>!b.x&&(!k||b.w)).length; // x: 덜 친 말·초성의 묶음으로만 찾은 곳 → 친 그대로 찾은 곳 뒤에 붙인다
+  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:F.t(d.n),n0:F.t0(d.n),h:d.b.filter(b=>F.b(b.s)).map(b=>{const x=!F.b0(b.s);return{...b,x,w:(x?F.b:F.b0)(b.h)}}).sort((a,b)=>a.x-b.x||b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
+    .sort((a,b)=>b.n0-a.n0||own(b,1)-own(a,1)||own(b)-own(a)||b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
   const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
-  out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개${tot?`에서 <b>${tot}</b>곳을`:"를"} 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,re)}${d.h.map((b,i)=>i<3?hit(d.r,b,re):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">자료 ${found.length-nshow}개 더 보기</button>`:"")
+  out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개${tot?`에서 <b>${tot}</b>곳을`:"를"} 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,d.n&&!d.n0?F.re:F.re0)}${d.h.map((b,i)=>i<3?hit(d.r,b,b.x?F.reB:F.re0):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">자료 ${found.length-nshow}개 더 보기</button>`:"")
     :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 자료가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
-  list.f=found; list.re=re;
+  list.f=found; list.F=F;
 }
 function hit(r,b,re){
   const d=T[r.i], ls=b.f.split("\n"); re.lastIndex=0;
@@ -519,7 +539,7 @@ function hit(r,b,re){
 }
 const label=b=>b.no?b.no+(b.t?`(${b.t})`:""):b.t||"머리글";
 out.addEventListener("click",e=>{
-  const m=e.target.closest("[data-more]"); if(m){const d=list.f.find(x=>x.r.i===m.dataset.more);m.outerHTML=d.h.slice(3).map(b=>hit(d.r,b,list.re)).join("");return}
+  const m=e.target.closest("[data-more]"); if(m){const d=list.f.find(x=>x.r.i===m.dataset.more);m.outerHTML=d.h.slice(3).map(b=>hit(d.r,b,b.x?list.F.reB:list.F.re0)).join("");return}
   const a=e.target.closest("[data-alt]"); if(a){qi.value=q=a.dataset.alt;nshow=20;list();scrollTo(0,0);qi.focus({preventScroll:true});if(matchMedia("(pointer:coarse)").matches)qi.blur();return}
   if(e.target.closest("#fav")){const a=favs(),i=a.indexOf(cur.n);i<0?a.push(cur.n):a.splice(i,1);try{localStorage.setItem(FAV,JSON.stringify(a))}catch(_){} $("#fav").outerHTML=favBtn(cur);$("#fav").focus({preventScroll:true});return}
   if(e.target.closest("#more")){nshow+=20;const y=scrollY;list();scrollTo(0,y)}
@@ -605,7 +625,7 @@ function doc(r,k){
   if(r.x){out.innerHTML=head()+`<div class="card">${r.x.map(([n,u])=>`<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><time></time>${GO}</a>`).join("")}</div>`;return} // 파일 대신 바깥 누리집으로 잇는 자료(운영의 부품 절차서)
   if(r.f){out.innerHTML=head()+`<div class="card">${r.f.map(([n,f])=>`<a class="row" href="${esc(f)}" download><b>${esc(n)}</b><time>hwp</time>${GO}</a>`).join("")}</div>`;return}
   if(!T){out.innerHTML=head()+`<p class="empty">본문을 받는 중이에요…</p>`;text().then(()=>{if(cur===r)doc(r,k)},()=>{if(cur===r)out.querySelector(".empty").textContent="본문을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요."});return}
-  const d=T[r.i], re0=q.trim()?rx(terms()):null; let re=re0, h="", open=false, last=""; tie=null;
+  const d=T[r.i], re0=q.trim()?sameFind(terms()).reB:null; let re=re0, h="", open=false, last=""; tie=null;
   const card=o=>{if(o&&!open)h+=`<div class="card">`;if(!o&&open)h+="</div>";open=o};
   d.b.forEach((b,i)=>{
     if(b.k==="c"||b.k==="s"){card(false);h+=`<h3 class="ch${b.k==="s"?" s":""}">${esc(b.t).replace(/\s*(&lt;.*?&gt;)/g," <small>$1</small>")}</h3>`;if(b.p.length){card(true);h+=`<div class="bd">${parts(b.p,re,r)}</div>`}last=b.k;return}
@@ -623,10 +643,10 @@ function doc(r,k){
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
   const find=()=>{ // 이 내규 안에서 찾기: 맞는 조문만 남기고, 맞은 줄을 제목 아래 보여 준다
-    clearTimeout(ft); const ts=joinSame(noDot(f.value)).trim().split(/\s+/).filter(Boolean), sqs=ts.map(hitF); re=ts.length?rx(ts):re0; let n=0;
+    clearTimeout(ft); const ts=joinSame(noDot(f.value)).trim().split(/\s+/).filter(Boolean), F=sameFind(ts); re=ts.length?F.reB:re0; let n=0;
     const it=ts.length?index().find(x=>x.r===r).b:[];
     out.querySelectorAll(".art").forEach(e=>{
-      const i=+e.dataset.i, x=it[i], ok=!x||sqs.every(f=>f(x.s)), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
+      const i=+e.dataset.i, x=it[i], ok=!x||F.b(x.s), tt=e.querySelector(".tt"); e.hidden=!ok; if(x&&ok)n++;
       if(!tts.has(e))tts.set(e,tt.innerHTML);
       if(!x||!ok)tt.innerHTML=tts.get(e);
       else if(e.matches("details")){ const s=x.f.split("\n").find(l=>{re.lastIndex=0;return re.test(l)}); tt.innerHTML=hl(tt.dataset.t||(tt.dataset.t=tt.textContent),re)+(s?`<em>${snip(s,re)}</em>`:"") }
