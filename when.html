@@ -84,7 +84,7 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 .tmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;min-width:216px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .tmenu button{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
 /* 마우스를 올렸을 때 색 바뀜은 마우스가 있는 기기에서만 (S펜 지원 갤럭시처럼 hover만 되는 터치 기기도 빼려고 pointer:fine까지): 폰에서는 누른 뒤 호버 상태가 남아 선택을 풀어도 파랗게 남던 것 */
-@media (hover:hover) and (pointer:fine){.tmenu button:hover{background:var(--fill)}}
+@media (hover:hover) and (pointer:fine){.tmenu button:hover{background:var(--fill)}.tmenu .fz button:not(:disabled):hover{background:color-mix(in srgb,var(--fill),var(--ink) 6%)}}
 .tmenu button:active{transform:none}
 .tmenu svg{width:18px;height:18px;flex:none;color:var(--muted)}
 /* 밝게·어둡게 줄: 그림이 글자보다 1px 높아 보여서(실측) 1px 내림. 자동 줄은 두 줄 글 가운데에 맞춰 둔다 */
@@ -248,7 +248,7 @@ blockquote small{display:block;margin-bottom:2px;font-size:12.5px;font-weight:70
 <div class="wrap">
 <header>
   <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><rect x="14" y="12" width="36" height="42" rx="7" fill="#3182f6"/><path d="M32 12h11a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H32z" fill="#1b64da" opacity=".35"/><path d="M22 23h20M22 31h20M22 39h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12h6v14l-3-3-3 3z" fill="#ffe08a"/></svg><div class="bt"><h1>언제부터 의무</h1><small>장치마다 적용이 시작된 날</small></div></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><g transform="translate(32 32) scale(1.7) translate(-12 -11.5)" fill="none" stroke="#1b64da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v4M16 2.5v4M3.5 10h17M5.5 4.5h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM9 15l2.2 2.2L15.5 13"/></g></svg><div class="bt"><h1>언제부터 의무</h1><small>장치마다 적용이 시작된 날</small></div></div>
   <div class="q"><button class="qgo" id="qgo" type="button" aria-label="찾기" title="찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="장치 찾기" placeholder="장치 이름으로 찾기 (예: 비상등)"><button class="qclear" id="qclear" type="button" hidden>지우기</button></div>
 </header>
 <main id="out">
