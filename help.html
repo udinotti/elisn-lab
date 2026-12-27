@@ -504,14 +504,18 @@ function showTheme(){
   document.querySelectorAll("#tmenu [data-theme]").forEach(b=>{const on=b.dataset.theme===k;b.setAttribute("aria-checked",on);if(!tmBtn)b.tabIndex=on?0:-1});
 }
 const menuOpen=open=>{$("#tmenu").hidden=!open;tmBtn.setAttribute("aria-expanded",open);if(open)$("#tmenu [aria-checked=true]").focus()};
+// 화면 모드·글자 크기를 바꾼 화면에서 뒤로 가면, 브라우저가 그 화면을 떠날 때 찍어 둔 옛 밝기를 먼저 보여 한 번 번쩍였다(2026-12-27).
+// 바꾼 뒤에만 @view-transition 을 켜서, 새 밝기로 다 그릴 때까지 지금 화면을 붙잡게 한다. 늘 켜 두면 안 바꾼 뒤로가기까지 느려진다. 겹쳐 바뀌는 움직임은 건너뛴다
+const vtHold=document.createElement("style"); vtHold.textContent="@view-transition{navigation:auto}"; let held=false;
+const hold=()=>{ held=true; document.head.append(vtHold); }, vtSkip=t=>{ if(t){ t.ready.catch(()=>{}); t.skipTransition(); } };
 $("#tmenu").addEventListener("click",e=>{
   const z=e.target.closest("[data-fz]");
   if(z){ let i=FZ.findIndex(v=>v>=fz-0.01); if(i<0) i=1; fz=FZ[Math.max(0,Math.min(FZ.length-1,i+ +z.dataset.fz))];
-    try{fz===1?localStorage.removeItem("elisn-lab-fz"):localStorage.setItem("elisn-lab-fz",fz)}catch(_){} showFz(); return; }
+    try{fz===1?localStorage.removeItem("elisn-lab-fz"):localStorage.setItem("elisn-lab-fz",fz)}catch(_){} hold(); showFz(); return; }
   const b=e.target.closest("[data-theme]"); if(!b) return;
   theme=b.dataset.theme;
   try{theme==="auto"?localStorage.removeItem("elisn-lab-theme"):localStorage.setItem("elisn-lab-theme",theme)}catch(_){}
-  showTheme(); if(tmBtn){menuOpen(false); tmBtn.focus()}
+  hold(); showTheme(); if(tmBtn){menuOpen(false); tmBtn.focus()}
 });
 if(tmBtn){ // 펼침 메뉴 여닫기
 document.addEventListener("click",e=>{if(!$("#tmenu").hidden&&!e.target.closest(".tm"))menuOpen(false)});
@@ -526,7 +530,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#tmenu").hidden
 }
 showTheme();
 // 뒤로가기로 되살아난 화면은 새로 불러오지 않으니, 그사이 다른 화면에서 바꾼 화면 모드·글자 크기를 다시 읽는다 (2026-12-25)
-addEventListener("pageshow",e=>{ if(!e.persisted) return; let t,z; try{t=localStorage.getItem("elisn-lab-theme");z=+localStorage.getItem("elisn-lab-fz")}catch(_){return} theme=t==="light"||t==="dark"?t:"auto"; fz=z>=0.8&&z<=1.6?z:1; showFz(); showTheme(); });
+addEventListener("pageshow",e=>{ if(!e.persisted) return; let t,z; try{t=localStorage.getItem("elisn-lab-theme");z=+localStorage.getItem("elisn-lab-fz")}catch(_){return}
+  t=t==="light"||t==="dark"?t:"auto"; z=z>=0.8&&z<=1.6?z:1; if(t===theme&&z===fz) return;
+  const s=document.createElement("style"); s.textContent="*,::before,::after{transition:none!important}"; document.head.append(s); // 단추만 옛 색에서 천천히 바뀌지 않게, 다 그릴 때까지만
+  theme=t; fz=z; hold(); showFz(); showTheme(); requestAnimationFrame(()=>requestAnimationFrame(()=>s.remove())); });
+addEventListener("pagehide",()=>document.head.append(vtHold)); // 되살아날 때 이 화면도 켜져 있어야 앞 화면을 붙잡는다
+addEventListener("pagereveal",e=>{ vtSkip(e.viewTransition); if(!held) vtHold.remove(); });
+addEventListener("pageswap",e=>{ e.activation?.navigationType==="traverse"?e.viewTransition?.ready.catch(()=>{}):vtSkip(e.viewTransition); }); // 새로 여는 화면은 처음부터 새 밝기라 붙잡지 않는다
 
 const 느리게=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
 /* 주소 #s6 = 6번째 글. 글 속 링크를 누르면 그 글이 펼쳐지고, 뒤로 가면 읽던 자리로 온다. 예시(다른 화면)를 열었다 돌아와도 펼친 글과 자리가 그대로 */
