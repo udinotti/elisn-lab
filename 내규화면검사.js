@@ -1,0 +1,269 @@
+// 공단 내규 화면 검사 (lab): 긴 화면·짧은 화면을 오가도 좌우로 튀지 않는지, 상자 안 글자가 가운데인지, 돌아가기 단추가 하나인지, Esc 가 한 단계씩 나가는지, 본문 속 조 잇기·내규 안 찾기·즐겨찾기, 147개 모두 열기, 글자 흐림, 다섯 폭 넘침, 빠르기, 새로 고침 깜빡임, 인쇄, 인터넷 없을 때 (헤드리스 ego-lite, 뒤로가기검사.js 와 같은 방식)
+// 사용: node 내규화면검사.js [lab폴더] [사진폴더]
+const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), net = require("net"), { spawn } = require("child_process"), { profileKill, staleKill, 실행파일: ego } = require("./엣지정리.js");
+const 폴더 = path.resolve(process.argv[2] || "C:/dev/elisn-lab"), 사진폴더 = process.argv[3];
+const 운영 = !fs.readFileSync(path.join(폴더, "index.html"), "utf8").includes("elisn-lab-theme"); // 운영엔 공시된 내규와 법령만 있어(공개자료.js) 자료 수와 보기 말이 다르다
+if (!ego) { console.log("내규화면검사 건너뜀: ego-lite 없음"); process.exit(0); }
+const 빈포트 = () => new Promise(r => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
+const 잠 = ms => new Promise(r => setTimeout(r, ms));
+const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".webmanifest": "application/manifest+json" };
+
+(async () => {
+  staleKill();
+  const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), "내규화면검사-")); let 서버, 받은그림 = [], 통과 = 0, 마지막 = "시작"; const 실패 = [];
+  const 닫기 = () => profileKill(임시);
+  setTimeout(() => { console.log(`내규화면검사 실패: 240초 넘게 걸림(어디서: ${마지막})`); 닫기(); process.exit(1); }, 240000).unref();
+  const 확인 = (이름, 참, 값) => { 마지막 = 이름; if (참) 통과++; else 실패.push(`${이름}${값 === undefined ? "" : " (실제: " + JSON.stringify(값) + ")"}`); };
+  try {
+    서버 = http.createServer((req, res) => {
+      받은그림.push(req.url);
+      let p = path.join(폴더, decodeURIComponent(req.url.split("?")[0])); if (p.endsWith(path.sep)) p += "index.html";
+      if (!p.startsWith(폴더) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { "content-type": 종류[path.extname(p)] || "application/octet-stream", "cache-control": "no-store" }); fs.createReadStream(p).pipe(res);
+    });
+    await new Promise(r => 서버.listen(0, "127.0.0.1", r));
+    const 주소 = `http://127.0.0.1:${서버.address().port}/naegyu.html`, 디버그포트 = await 빈포트();
+    spawn(ego, ["--headless=new", "--ego-server-name=elisn-test", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-sync", `--remote-debugging-port=${디버그포트}`, `--user-data-dir=${임시}`, "about:blank"], { stdio: "ignore" });
+    let 쪽;
+    for (let i = 0; i < 100 && !쪽; i++) { try { 쪽 = (await (await fetch(`http://127.0.0.1:${디버그포트}/json`)).json()).find(x => x.type === "page"); } catch { } if (!쪽) await 잠(200); }
+    if (!쪽) throw new Error("ego-lite 에 연결하지 못함");
+    const ws = new WebSocket(쪽.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+    let id = 0; const 대기 = new Map(), 오류 = [];
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.method === "Runtime.exceptionThrown") 오류.push(m.params.exceptionDetails.exception?.description?.split("\n")[0] || m.params.exceptionDetails.text); if (m.id && 대기.has(m.id)) { 대기.get(m.id)(m); 대기.delete(m.id); } };
+    const 보내기 = (method, params = {}) => new Promise((r, j) => { const 내id = ++id, 끝 = setTimeout(() => { 대기.delete(내id); j(new Error(method + ": 응답 없음 15초")); }, 15000); 대기.set(내id, m => { clearTimeout(끝); m.error ? j(new Error(method + ": " + m.error.message)) : r(m.result); }); ws.send(JSON.stringify({ id: 내id, method, params })); });
+    const 평가 = async x => { const r = await 보내기("Runtime.evaluate", { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || "평가 오류"); return r.result.value; };
+    const 기다림 = async x => { for (let i = 0; i < 80; i++) { if (await 평가(x).catch(() => 0)) return true; await 잠(100); } return false; };
+    const 누름 = s => 평가(`document.querySelector(${JSON.stringify(s)}).click()`);
+    const esc = async () => { for (const type of ["keyDown", "keyUp"]) await 보내기("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await 잠(350); };
+    const 화면 = async (width, height, mobile, deviceScaleFactor = 2) => { await 보내기("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile }); await 보내기("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 }); }; // 폰은 손가락 화면(hover 없음)으로
+    const 찍기 = async 이름 => { if (!사진폴더) return; fs.mkdirSync(사진폴더, { recursive: true }); fs.writeFileSync(path.join(사진폴더, 이름 + ".png"), Buffer.from((await 보내기("Page.captureScreenshot", { format: "png" })).data, "base64")); };
+    const 열기 = async (뒤 = "") => { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 주소 + 뒤 }); return 기다림(`!!document.querySelector(".row,.art")`); };
+    const 상태 = () => 평가(`({h:decodeURIComponent(location.hash),open:document.querySelectorAll("details.art[open]").length,q:document.querySelector("#q").value,g:document.querySelector("#gs [aria-checked=true]")?.dataset.g,list:!document.querySelector("#hd").hidden,path:location.pathname})`);
+    const 왼쪽 = () => 평가(`document.querySelector(".wrap").getBoundingClientRect().left`);
+    const 돌아가기 = () => 평가(`[...document.querySelectorAll(".back")].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())`);
+    // 줄 안 글자(제목)가 실제로 칠해진 높이의 가운데와 줄 가운데의 차이(px). + 는 아래로 처짐
+    const 글자치우침 = async (줄, 글) => {
+      const n = await 평가(`document.querySelectorAll(${JSON.stringify(줄)}).length`), 값 = [];
+      for (let i = 0; i < Math.min(n, 6); i++) {
+        const b = await 평가(`(()=>{const e=document.querySelectorAll(${JSON.stringify(줄)})[${i}],t=e.querySelector(${JSON.stringify(글)});e.scrollIntoView({block:"center",behavior:"instant"});const b=e.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(t);const c=r.getClientRects()[0];return r.getClientRects().length>1&&t.children.length===0?null:{x:c.left+scrollX,y:b.top+scrollY,w:c.width,h:b.height}})()`);
+        if (!b) continue;
+        const 사진 = (await 보내기("Page.captureScreenshot", { format: "png", clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 } })).data;
+        값.push(await 평가(`(async()=>{const m=await createImageBitmap(await(await fetch("data:image/png;base64,${사진}")).blob()),c=new OffscreenCanvas(m.width,m.height).getContext("2d");c.drawImage(m,0,0);const d=c.getImageData(0,0,m.width,m.height).data,W=m.width,H=m.height,s=H/${b.h},k=(W*(H>>3)+1)*4;let a=H,z=0;for(let y=Math.ceil(2*s);y<H-2*s;y++)for(let x=0;x<W;x++){const p=(y*W+x)*4;if(Math.abs(d[p]-d[k])+Math.abs(d[p+1]-d[k+1])+Math.abs(d[p+2]-d[k+2])>150){a=Math.min(a,y);z=Math.max(z,y)}}return (a+z+1-H)/2/s})()`));
+      }
+      값.sort((a, b) => a - b); return +값[값.length >> 1].toFixed(2);
+    };
+    await 보내기("Page.enable"); await 보내기("Runtime.enable"); await 보내기("Emulation.setScrollbarsHidden", { hidden: false }); await 보내기("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+
+    for (const [기기, w, h, 폰] of [["PC", 1280, 1500, false], ["폰", 390, 844, true]]) {
+      await 화면(w, h, 폰); 확인(`${기기}: 목록이 열림`, await 열기());
+      if (!폰) { const 막대 = await 평가("innerWidth-document.documentElement.clientWidth"); 확인("PC: 스크롤 막대가 자리를 차지함(튐 시험이 되는 조건)", 막대 > 0, 막대); }
+      const x0 = await 왼쪽(); await 찍기(`${기기}_목록`);
+      await 누름('#gs [data-g="0"]'); await 잠(200); const x1 = await 왼쪽(); await 찍기(`${기기}_분류`);
+      for (const [이름, 글] of [["이름", "b"], ["날짜", "time"], ["화살표", ".go"]]) { const v = await 글자치우침(".row", 글); if (process.env.재기) console.log(기기, "목록", 이름, v); 확인(`${기기}: 내규 목록 줄 ${이름} 가운데`, Math.abs(v) <= 1, v); }
+      확인(`${기기}: 목록의 돌아가기는 ELISN으로 하나`, JSON.stringify(await 돌아가기()) === '["ELISN으로 돌아가기"]', await 돌아가기());
+      await 누름(".row"); await 기다림(`!!document.querySelector(".art")`); await 잠(200); const x2 = await 왼쪽(); await 찍기(`${기기}_내규`);
+      확인(`${기기}: 긴 화면과 짧은 화면의 왼쪽 자리가 같음`, x0 === x1 && x1 === x2, [x0, x1, x2]);
+      확인(`${기기}: 내규 안 돌아가기는 내규 목록 하나`, JSON.stringify(await 돌아가기()) === '["내규 목록"]', await 돌아가기());
+      for (const [이름, 글] of [["조 번호", ".no"], ["조 제목", ".tt"]]) { const v = await 글자치우침("details.art>summary:has(.no)", 글); if (process.env.재기) console.log(기기, 이름, v); 확인(`${기기}: ${이름} 글자 가운데`, Math.abs(v) <= 1, v); }
+      await 평가("scrollTo(0,0)");
+      await 누름("details.art>summary"); await 잠(150); 확인(`${기기}: 조를 누르면 펼쳐짐`, (await 상태()).open === 1);
+      for (const [색, 값] of [["어둡게", "dark"], ["밝게", "light"]]) {
+        await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: 값 }, { name: "prefers-reduced-motion", value: "reduce" }] }); await 잠(250);
+        const v = await 글자치우침("details.art[open]>.bd", ":scope>:first-child"); if (process.env.재기) console.log(기기, 색, "펼친 내용", v); 확인(`${기기} ${색}: 펼친 내용 위아래 가운데`, Math.abs(v) <= 1, v);
+        const 바탕 = await 평가(`[".bd","summary"].map(s=>getComputedStyle(document.querySelector("details.art[open]>"+s)).backgroundColor)`); 확인(`${기기} ${색}: 펼친 내용과 누르는 줄의 바탕이 다름`, 바탕[0] !== 바탕[1], 바탕);
+        await 평가("scrollTo(0,0)"); await 찍기(`${기기}_펼침_${색}`);
+      }
+      await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+      await esc(); let s = await 상태(); 확인(`${기기}: Esc 1 → 펼친 조가 접힘`, s.open === 0 && !s.list, s);
+      await esc(); s = await 상태(); 확인(`${기기}: Esc 2 → 고른 분류 목록`, s.list && s.g === "0", s);
+      await esc(); s = await 상태(); 확인(`${기기}: Esc 3 → 전체 목록`, s.list && s.g === "-1", s);
+      await esc(); s = await 상태(); 확인(`${기기}: 첫 화면에서 Esc 는 그대로`, s.list && s.path.endsWith("/naegyu.html"), s);
+    }
+    // 분류 단추: PC 에서는 창이 좁아도 모두 화면 안에 보여서 마우스로 눌린다(좌표로 확인). 폰은 한 줄이고 옆으로 밀면 끝까지 나온다
+    for (const w of [560, 860, 1280]) {
+      await 화면(w, 900, false); await 열기();
+      const 못누름 = await 평가(`[...document.querySelectorAll("#gs .qd")].filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>innerWidth||!b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}).map(b=>b.textContent)`);
+      확인(`PC ${w}폭: 분류 단추가 모두 눌림`, !못누름.length && await 평가(`document.querySelectorAll("#gs .qd").length===L.g.length+1`), 못누름);
+    }
+    await 화면(360, 780, true); await 열기();
+    확인("폰: 분류 단추는 한 줄이고 밀면 끝까지 보임", await 평가(`(()=>{const s=document.querySelector("#gs"),b=[...s.children],한줄=new Set(b.map(x=>x.offsetTop)).size===1;s.scrollLeft=9999;const r=b[b.length-1].getBoundingClientRect();return 한줄&&r.right<=innerWidth&&r.left>0})()`));
+    // 찾기: 결과에서 조로 바로 들어갔으면 Esc 한 번에 결과로, 또 누르면 찾은 말이 지워짐
+    await 화면(1280, 900, false); await 열기();
+    await 평가(`(()=>{const q=document.querySelector("#q");q.focus();q.value="출장";q.dispatchEvent(new Event("input",{bubbles:true}))})()`); 확인("찾은 결과가 나옴", await 기다림(`!!document.querySelector(".hit")`));
+    await 누름(".hit"); await 기다림(`!!document.querySelector("details.art[open]")`); await 잠(200);
+    확인("찾은 결과로 연 내규에도 출처 안내가 보임", await 평가(`document.querySelector("#src").getClientRects().length>0`));
+    확인("찾은 조 안 돌아가기는 찾은 결과 하나", JSON.stringify(await 돌아가기()) === '["찾은 결과"]', await 돌아가기());
+    await esc(); let s = await 상태(); 확인("Esc → 찾은 결과로", s.list && s.q === "출장", s);
+    await esc(); s = await 상태(); 확인("Esc → 찾은 말이 지워짐", s.list && s.q === "" && !(await 평가(`!!document.querySelector(".hit")`)), s);
+    // 빨리 두 번 눌러도 내규 화면 밖으로 나가지 않음
+    await 누름(".row"); await 기다림(`!!document.querySelector(".art")`); await 평가(`document.querySelector("#tolist")?.click();document.querySelector("#tolist")?.click()`); await 잠(500);
+    s = await 상태(); 확인("돌아가기를 빨리 두 번 눌러도 내규 목록", s.list && s.path.endsWith("/naegyu.html"), s);
+    // 화면·글자 메뉴가 열려 있으면 Esc 는 그 메뉴만 닫음
+    await 누름(".row"); await 기다림(`!!document.querySelector(".art")`); await 누름("#theme"); await esc();
+    확인("Esc 는 열린 화면·글자 메뉴만 닫음", await 평가(`document.querySelector("#tmenu").hidden&&document.querySelector("#hd").hidden`));
+    // 주소로 바로 열어도 같은 순서
+    const 바로 = await 평가("location.hash"); await 열기(바로); await 기다림(`!!document.querySelector(".art")`); await esc(); s = await 상태(); 확인("주소로 바로 연 내규에서 Esc → 목록", s.list && !s.h, s);
+    // 비슷한 말: 짝 목록의 일상 말은 실제로 거의 안 나오고 권하는 말은 모두 나와야 한다(내규를 새로 받으면 여기서 걸림)
+    await 화면(390, 844, true); await 열기(); const 치기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#q");q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(300); await 기다림(`!!T&&!!document.querySelector("#out .say,#out .empty")`); };
+    const 권함 = () => 평가(`[...document.querySelectorAll("[data-alt]")].map(b=>b.dataset.alt)`);
+    await 치기("핸드폰"); 확인("핸드폰 → 통신보조비·휴대전화를 권함", JSON.stringify(await 권함()) === '["통신보조비","휴대전화"]', await 권함()); await 찍기("비슷한말");
+    const 안맞음 = await 평가(`ALT.flatMap(([k,w])=>[...k.filter(x=>cnt(x)>NEAR),...w.filter(x=>!cnt(x))])`); 확인("비슷한 말 짝이 내규와 맞음", !안맞음.length, 안맞음);
+    await 누름("[data-alt]"); await 잠(200); 확인("권한 말을 누르면 그 말로 찾음", await 평가(`document.querySelector("#q").value==="통신보조비"&&!!document.querySelector(".hit")&&!document.querySelector("[data-alt]")`));
+    await 치기("노조 위원장"); 확인("여러 낱말이면 그 낱말만 바꿔 권함", (await 권함()).join() === "노동조합 위원장", await 권함());
+    await 치기("출장"); 확인("많이 나오는 말에는 권하지 않음", !(await 권함()).length, await 권함());
+    await 치기("가나다라마"); 확인("짝이 없는 말은 안내만", !(await 권함()).length && await 평가(`/다른 말로 찾아/.test(document.querySelector(".empty").textContent)`));
+    // 별표·별지 그림: 폰 폭에서 모두 보이고, 화면이 옆으로 넘치지 않고, 누르면 원래 크기 ↔ 맞춤
+    await 화면(360, 780, true); const 짝수 = JSON.parse(fs.readFileSync(path.join(폴더, "data/naegyu.json"), "utf8")), 짝 = 짝수.pic;
+    for (const [i, 조각들] of Object.entries(짝)) {
+      await 열기("#" + i); await 기다림(`!!document.querySelector(".art")`); await 누름("#all"); const 수 = Object.values(조각들).flat().length;
+      await 평가(`document.querySelectorAll(".im img").forEach(e=>e.loading="eager")`); await 기다림(`[...document.querySelectorAll(".im img")].every(e=>e.complete)`); await 잠(100);
+      const v = await 평가(`(()=>{const m=[...document.querySelectorAll(".im:not(.fm>.im) img")];return{n:m.filter(e=>e.naturalWidth===+e.getAttribute("width")&&e.naturalHeight===+e.getAttribute("height")).length,넘침:document.documentElement.scrollWidth-innerWidth,칸밖:m.filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth||r.width<100}).length}})()`);
+      확인(`내규 ${i}: 그림 ${수}장이 폰 폭 안에 보임`, v.n === 수 && v.넘침 <= 0 && !v.칸밖, v);
+    }
+    // 서식 원문 그림(2026-12-18): 펼치기 전에도 그 내규의 서식 그림을 뒤에서 받아 두고, 펼치면 그림이 먼저·옮긴 글은 접힌 「글로 보기」 안
+    { const 서식 = 짝수.form["1582"], 수 = Object.values(서식).flat().length; await 열기("#1582"); await 기다림(`!!document.querySelector(".art")`);
+      const 받음 = async () => new Set(받은그림.filter(u => u.includes("images/naegyu/1582-f"))).size; for (let k = 0; k < 40 && await 받음() < 수; k++) await 잠(500);
+      확인("서식 그림: 펼치기 전에 뒤에서 받아 둠", await 받음() >= 수, await 받음()); 
+      await 누름("#all"); await 평가(`document.querySelectorAll(".fm img").forEach(e=>e.loading="eager")`); await 기다림(`[...document.querySelectorAll(".fm img")].every(e=>e.complete)`);
+      const v = await 평가(`(()=>{const m=[...document.querySelectorAll(".fm img")],d=[...document.querySelectorAll("details.ftx")];return{n:m.filter(e=>e.naturalWidth===+e.getAttribute("width")).length,넘침:document.documentElement.scrollWidth-innerWidth,접힘:d.filter(x=>!x.open&&x.textContent.length>20).length,d:d.length}})()`);
+      확인(`서식 그림 ${수}장이 보이고 옮긴 글은 접혀 있음`, v.n === 수 && v.넘침 <= 0 && v.d === Object.keys(서식).length && v.접힘 === v.d, v); await 찍기("서식-폰"); }
+    const 크기 = () => 평가(`document.querySelector(".im img").clientWidth`); await 열기("#1555"); await 기다림(`!!document.querySelector(".art")`); await 누름("#all"); await 기다림(`document.querySelector(".im img")?.complete`);
+    const 맞춤 = await 크기(); await 평가(`document.querySelector(".im img").click()`); await 잠(100); const 뒤 = await 크기(), 넘 = await 평가("document.documentElement.scrollWidth-innerWidth"); 확인("그림은 폭에 맞춰 보이고 눌러도 그대로(크게 보기 없앰 2026-12-20, 손가락으로 확대)", 맞춤 < 360 && 뒤 === 맞춤 && 넘 <= 0, [맞춤, 뒤, 넘]); 확인("그림에 누르는 단추 없음", !(await 평가(`!!document.querySelector(".im button")`)));
+    await 평가(`{const m=document.querySelector(".im img");m.loading="eager";m.src="images/naegyu/no.webp"}`); 확인("그림을 못 받으면 원문 안내", await 기다림(`!!document.querySelector(".bx .pic")`));
+    // 147개를 폰 폭에서 모두 열어 모두 펼친다: 빈 본문·옆 넘침·스크립트 오류가 없고, 이은 조는 모두 실제로 있는 조이고, 법·시행령의 조에는 걸리지 않음
+    await 화면(360, 780, true); await 열기(); await 평가("text().then(()=>1)");
+    const 훑음 = await 평가(`(async()=>{const o={n:0,나쁨:[],가기:[],법:[],self:0,other:0,name:0,느림:0};for(const r of L.r){const t0=performance.now();cur=r;doc(r,"");const a=document.querySelector("#all");a?.click();o.느림=Math.max(o.느림,performance.now()-t0);o.n++;
+      const bd=[...out.querySelectorAll(".bd")],빈=bd.filter(b=>!b.textContent.trim()&&!b.querySelector("img")).length;if(!r.x&&!bd.length||빈||/undefined|\\[object/.test(out.textContent)||document.documentElement.scrollWidth>innerWidth)o.나쁨.push(r.n);
+      for(const j of out.querySelectorAll(".jo:not([href^='jaryo'])")){const [i,k]=j.getAttribute("href").slice(1).split("/"),no=k&&decodeURIComponent(k);if(!byId[i]||no&&!T[i].b.some(b=>b.k==="a"&&b.no===no&&b.p.length&&!b.del))o.가기.push(r.n+" "+j.textContent);
+        o[!no?"name":i===r.i?"self":"other"]++;if(no){const g=document.createRange();g.setStart(j.closest(".ln,td,th,.bd"),0);g.setEndBefore(j);if(!j.previousElementSibling?.matches(".jo")&&/(법|법률|시행령|대통령령|부령)[」｣]?\\s*$/.test(g.toString()))o.법.push(r.n+" "+g.toString().slice(-20)+j.textContent)}}
+      }cur=null;route();return o})()`);
+    if (process.env.재기) console.log("훑음", 훑음);
+    확인("내규를 모두 펼쳐도 빈 본문·넘침 없음", 훑음.n === 짝수.r.length && !훑음.나쁨.length, 훑음.나쁨);
+    확인("이은 조는 모두 실제로 있는 조", !훑음.가기.length, 훑음.가기.slice(0, 5)); 확인("법·시행령의 조에는 잇지 않음", !훑음.법.length, 훑음.법.slice(0, 5));
+    확인("이은 곳 수가 크게 줄지 않음", 훑음.self > (운영 ? 600 : 700) && 훑음.other > (운영 ? 200 : 250) && 훑음.name > (운영 ? 390 : 450), [훑음.self, 훑음.other, 훑음.name]);
+    // 본문 속 조 누르기: 같은 내규는 펼친 것을 둔 채 자리만, 다른 내규는 건너가고 뒤로·목록·Esc 가 맞게
+    const 이은 = async (같은, 빼기 = "") => 평가(`(()=>{for(const r of L.r){if(r.i==="${빼기}")continue;for(const[i,b]of(T[r.i].b).entries()){if(b.k!=="a")continue;for(const x of b.p){if(typeof x!=="string")continue;const t=ties(x,r.i,b.no,true).find(t=>t[3]&&(t[2]===r.i)===${같은}&&Math.abs(T[r.i].b.findIndex(y=>y.no===t[3])-i)>3);if(t)return{i:r.i,no:b.no,to:t[2],n:t[3],h:href(t[2],t[3])}}}}})()`);
+    const 안 = n => 평가(`(()=>{const e=[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(n)});const r=e?.getBoundingClientRect();return !!e&&e.open&&r.bottom>0&&r.top<innerHeight})()`);
+    const 누르기 = h => 평가(`[...out.querySelectorAll("details[open] .jo")].find(e=>e.getAttribute("href")===${JSON.stringify(h)}).click()`);
+    let j = await 이은(true); await 열기(); await 누름(`.row[href="#${j.i}"]`); await 기다림(`!!document.querySelector(".art")`);
+    await 평가(`[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(j.no)}).firstElementChild.click()`); await 잠(150); await 누르기(j.h); await 잠(250);
+    s = await 상태(); await 찍기("조잇기"); 확인("같은 내규의 조를 누르면 그 조가 펼쳐지고 앞 조도 그대로", await 안(j.n) && s.open === 2 && s.h === decodeURIComponent(j.h), [j, s]);
+    await 평가("history.back()"); await 잠(300); 확인("뒤로 가면 보던 조로", await 안(j.no) && (await 상태()).open === 2, await 상태());
+    await 평가("history.forward()"); await 잠(300); await 누름("#tolist"); await 잠(400); s = await 상태(); 확인("조를 건너간 뒤에도 돌아가기 한 번에 목록", s.list && !s.h, s);
+    j = await 이은(false);
+    const 건너 = async () => { await 열기(); await 누름(`.row[href="#${j.i}"]`); await 기다림(`!!document.querySelector(".art")`); await 평가(`[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(j.no)}).firstElementChild.click()`); await 잠(150); await 누르기(j.h); await 잠(300); };
+    await 건너(); 확인("다른 내규의 조를 누르면 그 내규 그 조로", await 안(j.n) && await 평가(`cur.i===${JSON.stringify(j.to)}`), [j, await 상태()]);
+    await 평가("history.back()"); await 잠(300); 확인("뒤로 가면 앞 내규의 보던 조로", await 안(j.no) && await 평가(`cur.i===${JSON.stringify(j.i)}`), await 상태());
+    await 건너(); await 누름("#tolist"); await 잠(400); s = await 상태(); 확인("다른 내규로 건너간 뒤 돌아가기 → 목록", s.list && !s.h && await 평가("depth()===0"), s);
+    await 건너(); await esc(); s = await 상태(); 확인("다른 내규로 건너간 뒤 Esc → 목록", s.list && !s.h, s);
+    await 열기(j.h); await 기다림(`!!document.querySelector("details[open]")`); await 누름("#tolist"); await 잠(300); s = await 상태(); 확인("조 주소로 바로 열고 돌아가기 → 목록", s.list && !s.h, s);
+    // 이 내규 안에서 찾기: 자료로 센 수와 같고, 펼치면 표시가 있고, Esc 는 조문 → 찾기 → 목록
+    const 긴 = await 평가(`text().then(()=>{const a=L.r.filter(r=>r.c>=30);return{i:a.find(r=>r.n==="여비규정")?.i||a[0].i,n:a.length,짧:L.r.find(r=>r.c&&r.c<30&&!r.x).i}})`);
+    const 안찾기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#f");q.focus();q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(350); };
+    await 열기(); await 누름(`.row[href="#${긴.i}"]`); await 기다림(`!!document.querySelector("#f")`); await 안찾기("지급");
+    const 셈 = await 평가(`({보임:[...out.querySelectorAll(".art")].filter(e=>e.getClientRects().length).length,맞음:T[cur.i].b.filter(b=>b.k!=="c"&&b.k!=="s"&&sq((b.no||"")+" "+(b.t||"")+" "+flat(b.p).join("\\n")).includes("지급")).length,글:document.querySelector("#fn").textContent,빈칸:[...out.querySelectorAll(".card:not(.doc),.ch")].filter(e=>e.getClientRects().length&&e.matches(".card")&&!e.querySelector(".art:not([hidden])")).length})`);
+    확인("내규 안 찾기: 맞는 조문만 남음", 셈.보임 === 셈.맞음 && 셈.맞음 > 0 && 셈.글.startsWith(셈.맞음 + "곳") && !셈.빈칸, 셈); await 찍기("내규안찾기");
+    await 평가(`out.querySelector("details.art:not([hidden])>summary").click()`); await 잠(150); 확인("내규 안 찾기: 펼친 본문에 찾은 말 표시", await 평가(`!!out.querySelector("details[open] mark")`));
+    await esc(); s = await 상태(); 확인("내규 안 찾기: Esc 1 → 조문 접힘", !s.open && await 평가(`document.querySelector("#f").value==="지급"`), s);
+    await esc(); s = await 상태(); 확인("내규 안 찾기: Esc 2 → 찾은 말 지워지고 모두 보임", !s.list && await 평가(`!document.querySelector("#f").value&&!out.querySelector(".art[hidden],.card[hidden],.ch[hidden],.tt em,.tt mark")`), s);
+    await 안찾기("가나다라마"); 확인("내규 안 찾기: 없으면 안내", await 평가(`/없어요/.test(document.querySelector("#fn").textContent)&&![...out.querySelectorAll(".art,.ch")].some(e=>e.getClientRects().length)`)); await esc();
+    await esc(); s = await 상태(); 확인("내규 안 찾기: Esc 끝 → 목록", s.list, s);
+    await 열기("#" + 긴.짧); await 기다림(`!!document.querySelector(".art")`); 확인("짧은 내규에는 안 찾기 칸이 없음", await 평가(`!document.querySelector("#f")`));
+    // 즐겨찾기: 별을 켜면 목록 맨 위에 모이고, 다시 열어도 남고, 끄면 사라짐
+    const 별 = () => 평가(`[...document.querySelectorAll(".favs .row")].map(e=>e.getAttribute("href"))`);
+    const 단추줄 = () => 평가(`(()=>{const a=[...document.querySelectorAll(".db>*")].map(e=>e.getBoundingClientRect());return{줄:new Set(a.map(r=>Math.round(r.top))).size,낮은:Math.min(...a.map(r=>r.height)),높이차:Math.round(Math.max(...a.map(r=>r.height))-Math.min(...a.map(r=>r.height)))}})()`), 줄앞 = await 단추줄();
+    await 누름("#fav"); const 줄뒤 = await 단추줄(); 확인("폰 단추 셋이 한 줄, 별을 켜도 그대로", 줄앞.줄 === 1 && 줄뒤.줄 === 1 && !줄뒤.높이차, [줄앞, 줄뒤]); 확인("별을 누르면 켜짐", await 평가(`document.querySelector("#fav").getAttribute("aria-pressed")==="true"`)); await 찍기("즐겨찾기_내규");
+    await 열기(); 확인("다시 열어도 즐겨찾기가 맨 위", (await 별()).join() === "#" + 긴.짧 && await 평가(`out.querySelector(".grp").matches(".favs")`), await 별()); await 찍기("즐겨찾기_목록");
+    await 누름('#gs [data-g="1"]'); await 잠(150); 확인("분류를 고르면 즐겨찾기 묶음은 안 보임", !(await 별()).length);
+    // 글자 흐림(대비)과 다섯 폭 넘침: 밝게·어둡게 × 목록·찾은 결과·내규(안 찾기·펼침)
+    const 대비줄 = fs.readFileSync(path.join(__dirname, "인쇄검사.js"), "utf8").match(/const 대비검사 = String\.raw`(.+)`;/)[1], 원선택 = "button,summary,.chip,.chipbtn,.pill,[role=button],a.btn";
+    if (!대비줄.includes(원선택)) throw new Error("인쇄검사.js 의 대비검사 모양이 바뀜"); const 대비식 = 대비줄.replace(원선택, 원선택 + ",a,b,time,.ln,.say,.dm,.src,.no,.tt,.tt em,.ch,.cap,.am,.hit em,.jo,mark,.tag,h1,h2,h2 i,.brand small,.qd i,td,th,.pic");
+    const 폭들 = [360, 430, 560, 860, 1280], 흐림 = new Set(), 넘침 = [];
+    for (const 색 of ["dark", "light"]) {
+      await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: 색 }, { name: "prefers-reduced-motion", value: "reduce" }] }); await 화면(390, 844, true);
+      for (const 곳 of ["목록", "찾은 결과", "내규"]) {
+        await 열기(곳 === "내규" ? "#" + 긴.i : ""); if (곳 === "찾은 결과") { await 치기("출장"); } if (곳 === "내규") { await 기다림(`!!document.querySelector("#f")`); await 누름("#fav"); await 안찾기("제2조"); await 누름("#all"); await 잠(200); }
+        for (const x of await 평가(대비식)) 흐림.add(`${색} ${곳}: ${x}`);
+        if (색 === "dark") for (const w of 폭들) { await 화면(w, 900, w < 700); await 잠(80); const v = await 평가("document.documentElement.scrollWidth-document.documentElement.clientWidth"); if (v > 0) 넘침.push(`${곳} ${w}폭 ${v}px`); }
+        await 화면(390, 844, true);
+      }
+    }
+    확인("글자가 바탕과 잘 구분됨(대비)", !흐림.size, [...흐림].slice(0, 8)); 확인("다섯 폭에서 옆으로 넘치지 않음", !넘침.length, 넘침);
+    // 빠르기: 4배 느린 기기로 쳐서 찾기·가장 긴 내규 모두 펼치기·내규 안 찾기
+    await 열기(); await 평가("text().then(()=>1)"); await 보내기("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const 빠르기 = await 평가(`(async()=>{const 잼=f=>{const t=performance.now();f();document.body.offsetHeight;return Math.round(performance.now()-t)},o={};for(const w of ["출장","지급 여비","가"])o["찾기 "+w]=잼(()=>{q=w;list()});q="";list();const r=[...L.r].sort((a,b)=>JSON.stringify(T[b.i]).length-JSON.stringify(T[a.i]).length)[0];o["열기"]=잼(()=>go("#"+r.i));o["모두 펼치기"]=잼(()=>document.querySelector("#all").click());go("#${긴.i}");document.querySelector("#all").click();const f=document.querySelector("#f");f.value="지급";o["안 찾기"]=잼(()=>f.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})));return o})()`);
+    await 보내기("Emulation.setCPUThrottlingRate", { rate: 1 }); if (process.env.재기) console.log("빠르기(4배 느리게)", 빠르기); 확인("느린 기기에서도 0.8초 안(모두 펼치기는 1.5초)", Object.entries(빠르기).every(([k, v]) => v <= (k === "모두 펼치기" ? 1500 : 800)), 빠르기);
+    // 새로 고침 깜빡임: 고른 화면(밝게)이 기기(어둡게)와 달라도 처음부터 끝까지 같은 바탕, 첫 그림 뒤 자리 밀림 없음
+    await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+    const 심기 = await 보내기("Page.addScriptToEvaluateOnNewDocument", { source: `window.__바탕=new Set();window.__밀림=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__밀림+=e.value}).observe({type:"layout-shift",buffered:true});(function f(){if(document.body&&performance.getEntriesByType("paint").length)__바탕.add(getComputedStyle(document.body).backgroundColor);requestAnimationFrame(f)})()` });
+    const 테마 = await 평가(`(()=>{const k=Object.keys(localStorage);return k})()`); if (process.env.재기) console.log("저장", 테마);
+    for (const 뒤 of ["", "#" + 긴.i]) { await 평가(`localStorage.setItem("${운영 ? "elisn" : "elisn-lab"}-theme","light")`); await 열기(뒤); await 잠(600); const v = await 평가("({바탕:[...__바탕],밀림:+__밀림.toFixed(3)})"); if (process.env.재기) console.log("깜빡임", v); 확인(`새로 고침 때 깜빡임 없음 ${뒤 ? "내규" : "목록"}`, v.바탕.length === 1 && v.바탕[0] === "rgb(242, 244, 246)" && v.밀림 < 0.05, v); }
+    await 평가(`localStorage.removeItem("${운영 ? "elisn" : "elisn-lab"}-theme")`); await 보내기("Page.removeScriptToEvaluateOnNewDocument", { identifier: 심기.identifier });
+    // 입력칸 구분(2026-12-22): 검색칸·날짜 칸·날짜 단추가 바로 뒤 바탕과 바탕색이나 테두리로 구분되는지, 밝게·어둡게 둘 다
+    const 구분 = s => 평가(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(s)})].find(x=>x.getClientRects().length);if(!e)return null;const c=document.createElement("canvas").getContext("2d",{willReadFrequently:true}),칠=l=>{c.fillStyle="#fff";c.fillRect(0,0,1,1);for(const x of l){c.fillStyle=x;c.fillRect(0,0,1,1)}const d=c.getImageData(0,0,1,1).data,f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(d[0])+.7152*f(d[1])+.0722*f(d[2])},비=(a,b)=>+((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2);const 뒤=[];for(let n=e.parentElement;n;n=n.parentElement)뒤.unshift(getComputedStyle(n).backgroundColor);const g=getComputedStyle(e),안=[...뒤,g.backgroundColor];return{바탕:비(칠(뒤),칠(안)),테두리:parseFloat(g.borderTopWidth)?비(칠(뒤),칠([...안,g.borderTopColor])):1}})()`);
+    await 화면(390, 844, true); const 첫화면 = 주소.replace("naegyu.html", ""), 자료화면 = 주소.replace("naegyu.html", "jaryo.html"), 구분값 = {}, 별값 = {};
+    const 별재기 = async (곳, s) => { 별값[곳] = await 평가(`(()=>{const e=document.querySelector("${s}"),v=e?.querySelector("svg");if(!v?.getClientRects().length)return null;const b=e.getBoundingClientRect(),r=v.getBoundingClientRect();return[r.x+r.width/2-b.x-b.width/2,r.y+r.height/2-b.y-b.height/2].map(n=>+n.toFixed(2))})()`); };
+    await 보내기("Page.navigate", { url: 자료화면 }); await 기다림(`!!document.querySelector("a.row")`); await 평가(`document.querySelector("a.row").click()`); await 기다림(`!!document.querySelector("#fav")`); await 잠(200); await 별재기("자료 글", "#fav");
+    for (const [곳, u, 칸들] of [["내규 문서", 주소 + "#" + 긴.i, ["#f"]], ["법령·자료 목록", 자료화면, ["#q"]], ["첫 화면", 첫화면, ["#q", ".date", ".md.none"]]]) {
+      await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); await 기다림(`!!document.querySelector("${칸들[0]}")`); await 잠(300); if (곳 === "내규 문서") await 별재기("내규 글", "#fav"); if (곳 === "첫 화면") await 별재기("첫 화면", "#favonly");
+      if (칸들.includes(".md.none")) await 평가(`(()=>{const e=document.createElement("button");e.className="md none";e.textContent="기준적용일 넣기";document.body.append(e)})()`); // 붙는 줄 단추는 내려가야 나오므로 같은 모양만 바탕에 놓고 잰다
+      for (const 모드 of ["light", "dark"]) { await 평가(`document.documentElement.dataset.theme="${모드}"`); await 잠(250); for (const 칸 of 칸들) 구분값[`${곳} ${칸} ${모드}`] = await 구분(칸); }
+    }
+    // 누르는 것과 읽는 것(2026-12-25): 「언제부터 의무」의 단추는 바탕과 1.3배 넘게 다른 상자, 읽는 글·딱지·날짜엔 테두리 상자도 파랑도 없음
+    await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", "when.html") }); await 기다림(`!!document.querySelector(".art .try")`); await 평가(`document.querySelector(".art:has(.try)").open=true;document.querySelector(".art:has(.old)").open=true`);
+    for (const 모드 of ["light", "dark"]) {
+      await 평가(`document.documentElement.dataset.theme="${모드}"`); await 잠(250); const 단추 = {}; for (const 칸 of [".op", ".art .try"]) 단추[칸] = await 구분(칸);
+      확인(`언제부터 의무 ${모드}: 단추가 상자로 보임`, Object.values(단추).every(v => v && Math.max(v.바탕, v.테두리) >= 1.3), 단추);
+      const 글 = await 평가(`(()=>{const G=s=>getComputedStyle(document.querySelector(s)),a=G(".back").color,무=c=>c==="rgba(0, 0, 0, 0)";const b=G(".art[open] blockquote"),o=G(".art .old"),d=G(".art .d time");return{고시글바탕:무(b.backgroundColor),고시글테두리:parseFloat(b.borderTopWidth)+parseFloat(b.borderRightWidth),딱지테두리:parseFloat(o.borderTopWidth),날짜파랑:d.color===a}})()`);
+      확인(`언제부터 의무 ${모드}: 읽는 글이 단추처럼 안 보임`, 글.고시글바탕 && !글.고시글테두리 && !글.딱지테두리 && !글.날짜파랑, 글);
+    }
+    // 옛 이름·새 이름 잇기(2026-12-26): 언제부터 의무·법령·자료·공단 내규도 첫 화면처럼 어느 이름으로 찾아도 같다. 뜻이 다른 말(내규의 비상정지장치, 줄 간격, 제동 기능, Hardness)은 잇지 않고, 「승강장 문」은 두 낱말로도 그대로 찾는다
+    const 곳수 = 말 => 평가(`(()=>{const w=${JSON.stringify(말)};qi.value=w;if(typeof 거르기==="function"){거르기();return 줄.filter(d=>!d.hidden).length}q=w;nshow=99;list();return out.querySelector(".empty")?0:list.f.reduce((n,d)=>n+d.h.length,0)})()`);
+    for (const [쪽, 짝들, 다름] of [["when.html", [["비상구출문", "비상구출구"], ["과속조절기", "조속기"], ["홀도어", "승강장문"], ["풀리", "도르래"]], []], ["jaryo.html", [["비상구출문", "비상 구출구"], ["과속조절기", "조속기"], ["추락방지안전장치", "비상정지장치"], ["인터폰", "비상통화"], ["카도어", "카문"]], []], ["naegyu.html", [["비상구출문", "구출구를"], ["과속조절기", "조속기"], ["문열림출발방지장치", "개문출발 방지장치"]], [["추락방지안전장치", "비상정지장치"]]]]) {
+      await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", 쪽) }); await 기다림(`document.readyState!=="loading"&&!!document.querySelector(".art,a.row")`); /* when.html 은 글이 html 에 박혀 있어, 느린 컴퓨터에서는 글이 보여도 아래 스크립트가 아직 안 돌아 「qi is not defined」로 헛실패했다(2026-12-28 깃허브) */ if (쪽 !== "when.html") await 평가("text().then(()=>1)");
+      for (const [ㄱ, ㄴ] of 짝들) { const a = await 곳수(ㄱ), b = await 곳수(ㄴ); 확인(`${쪽}: '${ㄱ}' = '${ㄴ}'`, (a > 0 || 운영 && 쪽 !== "when.html" && ㄱ === "비상구출문") && a === b, [a, b]); }
+      for (const [ㄱ, ㄴ] of 다름) { const a = await 곳수(ㄱ), b = await 곳수(ㄴ); 확인(`${쪽}: '${ㄱ}'와 '${ㄴ}'는 다른 말`, a !== b && a > 0 && b > 0, [a, b]); }
+      if (쪽 === "naegyu.html") { const [a, b] = [await 곳수("승강장 문"), await 곳수("승강장문")]; 확인("내규: 띄어 쓴 「승강장 문」은 전처럼 두 낱말", a > b, [a, b]); 확인("내규: ARD 가 Hardness 에 안 맞음", await 곳수("ARD") === 0); }
+    }
+    if (process.env.재기) console.log("구분", 구분값, "별", 별값);
+    확인("폰: 별만 있는 즐겨찾기 단추의 별이 가운데(0.6px 안)", Object.keys(별값).length === 3 && Object.values(별값).every(v => v && Math.abs(v[0]) <= .6 && Math.abs(v[1]) <= .6), 별값); // 자료·내규 글의 별이 1.9px 처져 있었음(2026-12-25)
+    확인("입력칸이 품은 바탕과 구분됨(테두리 1.3배, 날짜 단추는 바탕 1.08배 이상)", Object.entries(구분값).every(([k, v]) => v && (k.includes(".md") ? v.바탕 >= 1.08 : v.테두리 >= 1.3)), 구분값);
+    // 폰: 목록을 옆으로 밀면 옆 분류로 (2026-12-25)
+    const 밀기 = async (x, y, dx, dy) => { await 보내기("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); for (let i = 1; i <= 6; i++) { await 보내기("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] }); await 잠(15); } await 보내기("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await 잠(700); };
+    for (const [곳, u] of [["내규", 주소], ["법령·자료", 자료화면]]) {
+      await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); await 기다림(`!!document.querySelector("a.row")`); await 잠(300);
+      const 지금 = () => 평가(`(()=>{const s=document.querySelector("#gs"),bs=[...s.children],i=bs.findIndex(b=>b.getAttribute("aria-checked")==="true"),r=bs[i].getBoundingClientRect(),q=s.getBoundingClientRect();return{i,n:bs.length,글:!!document.querySelector("#fav"),y:scrollY,보임:r.left>=q.left-1&&r.right<=q.right+1,묶음:document.querySelectorAll("#out .card").length}})()`), 값 = {}, 줄자리 = () => 평가(`(()=>{const r=document.querySelector("a.row").getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
+      let [x, y] = await 줄자리(); await 밀기(x, y, 20, -110); 값.위아래 = await 지금(); await 평가("scrollTo(0,0)"); await 잠(300); [x, y] = await 줄자리();
+      await 밀기(8, y, 120, 0); 값.가장자리 = await 지금(); await 밀기(x + 60, y, -130, 6); 값.다음 = await 지금(); await 밀기(x - 60, y, 130, 6); 값.앞 = await 지금(); await 밀기(x - 60, y, 130, 6); 값.끝으로 = await 지금(); await 밀기(x + 60, y, -130, 6); 값.처음으로 = await 지금();
+      await 평가(`document.querySelector("a.row").click()`); await 기다림(`!!document.querySelector("#fav")`); await 잠(300); await 밀기(195, 600, -130, 4); 값.글안 = await 평가(`!!document.querySelector("#fav")`);
+      확인(`${곳}: 목록을 옆으로 밀면 옆 분류로(끝에서는 반대 끝), 위아래·가장자리·글 안에서는 그대로`, 값.위아래.i === 0 && 값.가장자리.i === 0 && 값.다음.i === 1 && 값.다음.묶음 === 1 && 값.앞.i === 0 && 값.끝으로.i === 값.끝으로.n - 1 && 값.끝으로.보임 && 값.처음으로.i === 0 && 값.처음으로.보임 && [값.다음, 값.끝으로].every(v => !v.글 && v.y === 0) && 값.글안, 값);
+    }
+    // 법령·자료: 이름만 맞으면 「0곳」이라 하지 않고, 찾는 말이 없을 때 그 자료에 맞는 말(질의)로 알린다
+    await 보내기("Page.navigate", { url: 자료화면 }); await 기다림(`!!document.querySelector(".row")`); await 평가("text().then(()=>1)");
+    const 문구 = await 평가(`(()=>{q="ㅅㅎㄱㅊ";list();const a=out.querySelector(".say").textContent;q="";list();return{이름만:a,질의:L.r.find(r=>${운영 ? 'r.i==="law"' : "r.g===3&&r.c>=30"}).i}})()`);
+    await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#" + 문구.질의 }); await 기다림(`!!document.querySelector("#f")`); await 안찾기("가나다라마"); 문구.없음 = await 평가(`document.querySelector("#fn").textContent`);
+    확인("법령·자료 안내 문구", /^자료 \d+개를 찾았어요/.test(문구.이름만) && 문구.없음.includes(운영 ? "조문이 없어요" : "질의가 없어요"), 문구);
+    // 운영: 부품 절차서는 파일 대신 공단 누리집으로 잇고, 민원 편람·통신비 안내는 없다
+    if (운영) { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#parts" }); await 기다림(`!!document.querySelector(".doc")`);
+      const v = await 평가(`(()=>{const a=document.querySelector("#out .card:not(.doc) a.row");return{이음:a&&a.href,새창:a&&a.target,rel:a&&a.rel,수:L.r.length,남은:L.r.filter(r=>["qa","tel"].includes(r.i)).length}})()`); 확인("운영 부품 절차서는 공단 누리집으로, 내부 자료 없음", v.이음 === "https://esti.koelsa.or.kr/home/evalGuide.do" && v.새창 === "_blank" && v.rel.includes("noopener") && v.수 === 8 && !v.남은, v); }
+    // 인쇄: 안 펼쳤으면 모두, 펼쳤으면 그것만. 단추·찾기 칸은 안 찍히고, 찍은 뒤 화면은 그대로
+    await 화면(1280, 900, false); await 열기("#" + 긴.i); await 기다림(`!!document.querySelector("#f")`);
+    await 평가(`window.__인쇄=[];addEventListener("beforeprint",()=>__인쇄.push({open:document.querySelectorAll("details.art[open]").length,all:document.querySelectorAll("details.art").length}))`);
+    const pdf = async () => (Buffer.from((await 보내기("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69 })).data, "base64").toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+    const 쪽모두 = await pdf(), 뒤상태 = (await 상태()).open; await 누름("details.art>summary"); await 잠(150); const 쪽하나 = await pdf(), 인쇄 = await 평가("__인쇄");
+    확인("인쇄: 안 펼쳤으면 모두 찍고 되돌림, 펼쳤으면 그것만", 인쇄[0]?.open === 인쇄[0]?.all && 뒤상태 === 0 && 인쇄[1]?.open === 1 && 쪽모두 > 쪽하나 && 쪽하나 === 1, [쪽모두, 쪽하나, 뒤상태, 인쇄]);
+    await 안찾기("지급"); await 화면(718, 1000, false); await 보내기("Emulation.setEmulatedMedia", { media: "print" }); const 남음 = await 평가(`({단추:[...document.querySelectorAll("button,input,.back,.db,.tt em,#fn")].filter(e=>e.getClientRects().length&&!e.closest(".im")).map(e=>e.id||e.className||e.tagName),넘침:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);
+    확인("인쇄: 단추·찾기 칸이 안 찍히고 넘치지 않음", !남음.단추.length && 남음.넘침 <= 0, 남음); await 보내기("Emulation.setEmulatedMedia", { media: "" });
+    확인("여기까지 스크립트 오류 없음", !오류.length, 오류.slice(0, 5));
+    // 인터넷 없을 때: 한 번 본 뒤에는 서버를 꺼도 목록·본문·찾기가 됨 (서버를 끄므로 늘 맨 끝)
+    const 곳 = 주소.replace("127.0.0.1", "localhost"), 가기 = async u => { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); }; // 첫 화면은 주소가 localhost 일 때만 저장 도우미를 켠다
+    await 가기(곳.replace("naegyu.html", "")); const 일꾼 = await 기다림("!!navigator.serviceWorker?.controller", 30000); await 가기(곳); await 기다림(`document.querySelectorAll(".row").length>=100`); await 평가("text().then(()=>1)"); await 잠(500);
+    서버.close(); 서버.closeAllConnections(); await 가기(곳); const 끊김 = await 기다림(`document.querySelectorAll(".row").length>=100`); if (끊김) await 치기("출장"); 확인("인터넷이 없어도 목록과 찾기가 됨", 일꾼 && 끊김 && await 평가(`!!document.querySelector(".hit")`), [일꾼, 끊김]);
+    await 화면(1280, 900, false);
+    ws.close();
+  } catch (e) { 실패.push(e.message.split("\n")[0]); }
+  finally { 닫기(); 서버?.close(); 서버?.closeAllConnections?.(); } // 임시 폴더는 남겨 둔다(자동 정리)
+  if (실패.length) { console.log(`내규화면검사 실패 ${실패.length}건 (통과 ${통과})\n` + 실패.map(x => " - " + x).join("\n")); process.exit(1); }
+  console.log(`내규화면검사 통과: ${통과}건`); process.exit(0);
+})();

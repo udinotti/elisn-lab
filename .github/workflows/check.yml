@@ -1,0 +1,106 @@
+# 운영에 올리기 직전 화면 검사. 공개 저장소에서 돌려 비공개 저장소의 무료 몫을 안 쓴다.
+# 이 파일의 원본은 비공개 소스 저장소에 있고, 공개검사.js 가 검사 도구와 함께 claude/release-check 가지에만 올린다(main 에는 안 들어가 사이트에 안 나간다).
+# 대상.json 에 적힌 두 커밋(운영에 올릴 판, 지금 랩 판)을 받아 그대로 검사한다. 「운영에 올려도 됨」이 success 일 때만 운영에 합친다.
+name: 운영 직전 검사
+on:
+  push:
+    branches: ['claude/release-check']
+permissions:
+  contents: read
+concurrency:
+  group: release-check
+  cancel-in-progress: true
+env:
+  TZ: Asia/Seoul
+  LANG: C.UTF-8 # 빼면 크롬이 한글 이름 임시 폴더에서 오프라인 저장(서비스 워커)을 못 켠다
+  LC_ALL: C.UTF-8
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  target:
+    name: 검사할 판
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      prod: ${{ steps.t.outputs.prod }}
+      lab: ${{ steps.t.outputs.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: t
+        run: |
+          for k in prod lab; do
+            v=$(jq -r ".$k" 대상.json); [[ $v =~ ^[0-9a-f]{40}$ ]] || { echo "대상.json 의 $k 가 커밋 번호가 아니에요"; exit 1; }
+            echo "$k=$v" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          done
+
+  screen:
+    name: 화면 ${{ matrix.name }}
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 인쇄 랩
+            jobs: '"인쇄 lab"'
+          - name: 인쇄 운영
+            jobs: '"인쇄 prod"'
+          - name: 꺾쇠·내규
+            jobs: '"꺾쇠 lab" "꺾쇠 prod" "내규화면 lab" "내규화면 prod"'
+          - name: 찾기·뒤로·오프라인
+            jobs: '"덜친말 lab" "덜친말 prod" "검색동의어 lab + 검색동의어 prod" "뒤로가기 lab + 뒤로가기 prod" "오프라인조언 lab" "오프라인조언 prod" "오프라인원문 lab" "업데이트 lab"'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: udinotti/elisn
+          ref: ${{ needs.target.outputs.prod }}
+          path: site/prod
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: udinotti/elisn-lab
+          ref: ${{ needs.target.outputs.lab }}
+          path: site/lab
+          persist-credentials: false
+      - name: 한글 글꼴
+        run: sudo apt-get install -y -q --no-install-recommends fonts-noto-cjk >/dev/null
+      - name: 화면 검사
+        run: B="$PWD/site" ELISN_BROWSER="$PWD/.github/chrome.sh" .github/checks.sh ${{ matrix.jobs }}
+
+  flicker:
+    name: 화면 깜빡임 (윈도우)
+    needs: target
+    runs-on: windows-latest # 윈도우 글꼴(맑은 고딕)로 재는 검사라 윈도우에서만 뜻이 있다
+    timeout-minutes: 15
+    steps:
+      - run: git config --global core.autocrlf false # 줄 끝이 바뀌면 사이트 파일이 올린 것과 달라진다
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: udinotti/elisn-lab
+          ref: ${{ needs.target.outputs.lab }}
+          path: site/lab
+          persist-credentials: false
+      - name: 깜빡임 검사
+        run: B="$(cygpath -m "$PWD")/site" ELISN_BROWSER="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" .github/checks.sh "깜빡임 lab"
+
+  prod:
+    name: 운영에 올려도 됨
+    if: always()
+    needs: [target, screen, flicker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "판 ${{ needs.target.result }} / 화면 ${{ needs.screen.result }} / 깜빡임 ${{ needs.flicker.result }}"
+          [ "${{ needs.target.result }}${{ needs.screen.result }}${{ needs.flicker.result }}" = successsuccesssuccess ]
