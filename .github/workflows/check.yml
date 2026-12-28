@@ -70,8 +70,6 @@ jobs:
           ref: ${{ needs.target.outputs.lab }}
           path: site/lab
           persist-credentials: false
-      - name: 시험용으로 일부러 틀리게 (막히는지 보고 바로 되돌린다)
-        run: python3 틀리게.py || python 틀리게.py
       - name: 한글 글꼴
         run: sudo apt-get install -y -q --no-install-recommends fonts-noto-cjk >/dev/null
       - name: 화면 검사
@@ -93,8 +91,6 @@ jobs:
           ref: ${{ needs.target.outputs.lab }}
           path: site/lab
           persist-credentials: false
-      - name: 시험용으로 일부러 틀리게 (막히는지 보고 바로 되돌린다)
-        run: python 틀리게.py
       - name: 깜빡임 검사
         run: B="$(cygpath -m "$PWD")/site" ELISN_BROWSER="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" .github/checks.sh "깜빡임 lab"
 
