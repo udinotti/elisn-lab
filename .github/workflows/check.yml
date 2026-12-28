@@ -50,8 +50,8 @@ jobs:
             jobs: '"인쇄 lab"'
           - name: 인쇄 운영
             jobs: '"인쇄 prod"'
-          - name: 꺾쇠·내규
-            jobs: '"꺾쇠 lab" "꺾쇠 prod" "내규화면 lab" "내규화면 prod"'
+          - name: 꺾쇠·여백·내규
+            jobs: '"꺾쇠 lab" "꺾쇠 prod" "여백 lab" "여백 prod" "내규화면 lab" "내규화면 prod"'
           - name: 찾기·뒤로·오프라인
             jobs: '"덜친말 lab" "덜친말 prod" "검색동의어 lab + 검색동의어 prod" "뒤로가기 lab + 뒤로가기 prod" "오프라인조언 lab" "오프라인조언 prod" "오프라인원문 lab" "업데이트 lab"'
     steps:

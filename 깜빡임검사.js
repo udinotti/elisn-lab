@@ -89,7 +89,7 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     }
     await 보내기("Network.setBlockedURLs", { urls: 글꼴주소 });
     // 홈 화면에 추가 버튼 눌렀을 때 안내 글: (헤드리스 ego-lite가 주는 설치 창은 비움)
-    //  아이폰 '더 보기', 카카오톡 '세로 점 3개'. 줄어든 안내 글(#installtxt)엔 기기별 방법 줄이 없어야 함
+    //  아이폰 '더 보기', 카카오톡 '세로 점 3개'. ☰ 메뉴를 열고 누르면 그 줄 아래 안내가 화면 안에 보여야 함(옛 화면은 맨 아래 칸)
     const 안내 = [["아이폰", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1", "더 보기"],
       ["카카오톡", 폰UA + " KAKAOTALK 2410130", "세로 점 3개"]];
     await 보내기("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("beforeinstallprompt",e=>e.stopImmediatePropagation(),true)` });
@@ -97,9 +97,9 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
       try {
         await 보내기("Emulation.setUserAgentOverride", { userAgent: ua });
         await 열기();
-        const r = await 평가(`(()=>{const b=document.querySelector("#install");b.hidden=false;b.click();return{how:document.querySelector("#installhow").textContent,txt:document.querySelector("#installtxt").textContent}})()`);
+        const r = await 평가(`(()=>{const b=document.querySelector("#install"),m=b.closest("#sidemenu");if(m)document.querySelector("#menubtn").click();const 숨음=b.hidden;b.click();const h=document.querySelector("#installhow"),r=h.getBoundingClientRect();return{how:h.textContent,숨음,보임:!m||r.height>0&&r.top>=0&&r.bottom<=innerHeight+1}})()`);
         if (!r.how.includes(글)) 실패.push(`[${이름}·설치 안내] 안내 글에 "${글}" 없음: ${r.how}`);
-        if (/아이폰:|안드로이드:/.test(r.txt)) 실패.push(`[${이름}·설치 안내] 줄어든 글에 기기별 방법 줄이 남아 있음`);
+        if (r.숨음 || !r.보임) 실패.push(`[${이름}·설치 안내] ${r.숨음 ? "「홈 화면에 추가」 줄이 안 보임" : "누른 뒤 안내가 화면 밖에 있음"}`);
       } catch (e) { 실패.push(`[${이름}·설치 안내] ${e.message.split("\n")[0]}`); }
     }
     ws.close();
