@@ -462,6 +462,7 @@ const at=(d,k)=>{const i=/^b\d+$/.test(k)?+k.slice(1):d.b.findIndex(x=>x.no===k)
 const href=(id,k)=>"#"+id+(k?"/"+encodeURIComponent(k):"");
 const crumb=$("#crumb"); let show=null, going=false; // 뒤로 가는 중(popstate 가 오기 전에 또 누르면 두 칸 가는 것 막기)
 const backName=()=>q.trim()?"찾은 결과":"자료 목록";
+const fromRule=(()=>{try{const u=new URL(document.referrer);return history.length>1&&u.origin===location.origin&&u.pathname===new URL("naegyu.html",location.href).pathname}catch(_){return false}})(); // 공단 내규 글 속 링크로 넘어온 것이면 첫 조에서도 그 내규로 돌아갈 수 있다
 const depth=()=>(history.state&&history.state.d)||0;
 // 상태 d: 이 페이지에서 들어온 걸음 수, l: 목록에서부터 걸음 수(내규에서 내규로 건너가도 목록으로 한 번에 돌아가게. 0이면 주소로 바로 연 것), y: 떠날 때 보던 자리
 function go(h,from,t){ const s=history.state||{}; if(!cur)listY=scrollY; else history.replaceState({...s,y:scrollY,t},"",from||location.href); // t: 읽던 조가 화면 위에서 얼마나 내려와 있었나. 위쪽 조가 펼쳐지거나 다른 문서에 다녀오면 y 만으로는 읽던 줄이 어긋난다
@@ -469,7 +470,7 @@ function go(h,from,t){ const s=history.state||{}; if(!cur)listY=scrollY; else hi
 function route(back){ // back: 뒤로·앞으로 온 것(popstate)이면 있음
   let [id,k]=location.hash.slice(1).split("/"); try{k=k&&decodeURIComponent(k)}catch(_){k=""}
   const r=byId[id], s=history.state||{}; going=false;
-  $("#prev").hidden=!r; $("#prev").disabled=!(s.l>1||!s.l&&s.d>0); // 목록에서 처음 연 것(l=1)이나 주소로 바로 연 것(d=0)이면 돌아갈 조가 없다
+  $("#prev").hidden=!r; $("#prev").disabled=!(s.l>1||!s.l&&(s.d>0||fromRule)); // 목록에서 처음 연 것(l=1)이나 주소로 바로 연 것(d=0)이면 돌아갈 조가 없다
   if(r&&r===cur&&show){show(k,s.y,s.t);return} // 같은 내규 안에서는 펼쳐 둔 것을 그대로 두고 자리만 옮긴다
   show=null; $("#hd").hidden=!!r; document.body.classList.toggle("indoc",!!r); crumb.textContent=r?r.n:""; crumb.classList.remove("on");
   $("#home").hidden=!!r; $("#tolist").hidden=!r; $("#tolist span").textContent=backName(); // 왼쪽 위 돌아가기는 늘 하나: 목록에선 ELISN으로, 내규 안에선 목록으로
