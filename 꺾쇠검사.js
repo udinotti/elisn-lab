@@ -3,7 +3,7 @@
 // 재는 법: 폰(390px)과 PC(1440px, 2026-12-27부터) 너비로 화면 27가지를 3배로 열고, 누르는 것(단추·링크·접이줄)마다 그림을 숨긴 사진과 글자를 숨긴 사진을 원래 사진과 견줘 실제로 칠해진 자리의 세로 가운데를 얻는다. CSS 숫자가 아니라 보이는 것을 잰다
 //   진짜 폰처럼 재려고 --force-device-scale-factor 를 쓴다(에뮬레이션 배율은 글자가 1px 단위로 튄다)
 // 도는 때: .githooks/pre-commit 이 화면 html(랩·운영)이나 이 파일이 든 커밋에서만 부른다
-// 막는 것: ① 그림과 글자의 세로 가운데 차이가 1px 넘음(쉼표·괄호가 든 글자는 글자 자리가 처져 보여 1.5px) ② 그림만 있는 단추에서 그림이 상자 가운데보다 1px 넘게 벗어남 ③ 접힘과 펼침의 꺾쇠 높이가 1px 넘게 다름
+// 막는 것: ① 그림과 글자의 세로 가운데 차이가 1px 넘음(쉼표·괄호가 든 글자는 글자 자리가 처져 보여 1.5px) ② 그림만 있는 단추에서 그림이 상자 가운데보다 1px 넘게 벗어남 ②-1 그림 아래에 이름을 쌓은 단추(폰 「공유」「의견」, 2026-12-30)는 그림+글자 묶음이 상자 세로 가운데에서, 그림과 글자의 가로 가운데끼리 1px 넘게 벗어남 ③ 접힘과 펼침의 꺾쇠 높이가 1px 넘게 다름
 //        ④ 「항목으로 찾기」 칸에서 글자나 숫자가 칸 안 여백을 넘어감(2026-12-27): PC 너비 다섯 가지 × 글자 크기 단계 전부 × 종류 전부, 폰은 기본 글자 크기만
 // 자동으로 찾으므로 새 단추를 만들어도 여기 적을 것이 없다. 꼭 있어야 할 종류(필요)가 안 보이면 장면이 깨진 것이라 막는다
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawn } = require("child_process"), { profileKill, 실행파일: ego } = require("./엣지정리.js");
@@ -37,7 +37,7 @@ const 종=이름(h)+' < '+(h.parentElement?이름(h.parentElement).replace(/#[^.
 for(const e of document.querySelectorAll('body *')){for(const p of ['::after','::before']){const c=getComputedStyle(e,p);if(c.content==='none'||c.content==='normal'||c.display==='none'||c.transform==='none')continue;const w=['Top','Right','Bottom','Left'].map(x=>parseFloat(c['border'+x+'Width'])>0?1:0).join('');if(/^(0110|1100|0011|1001)$/.test(w))넣기(e,p)}
 if(e.tagName.toLowerCase()==='svg'){const b=e.getBoundingClientRect();if(b.width<=34&&b.height<=34)넣기(e,'svg')}
 if(!e.children.length&&/^[›‹▾▴⌄˅→]$/.test(e.textContent.trim()))넣기(e,'기호')}
-window.잡기=i=>{const o=L[i];if(!o.h.isConnected||!보임(o.h))return null;o.h.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const b=o.h.getBoundingClientRect();return{x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height,종:o.종,펼:o.펼,k:o.k,글:o.h.innerText.replace(/\\s+/g,' ').trim().slice(0,40)}};
+window.잡기=i=>{const o=L[i];if(!o.h.isConnected||!보임(o.h))return null;o.h.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const b=o.h.getBoundingClientRect();const 쌓=o.k==='svg'&&getComputedStyle(o.h).flexDirection==='column'&&!!o.h.innerText.trim(),g=document.createRange();if(쌓){g.selectNodeContents(o.h);g.setStartAfter(o.e)}const v=o.e.getBoundingClientRect(),t=쌓&&g.getBoundingClientRect();return{쌓,옆:쌓?(v.left+v.right-t.left-t.right)/2:0,x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height,종:o.종,펼:o.펼,k:o.k,글:o.h.innerText.replace(/\\s+/g,' ').trim().slice(0,40)}};
 window.숨김=(i,m)=>{const o=L[i];document.querySelectorAll('.ck-a,.ck-b,.ck-s,.ck-n,.ck-t').forEach(e=>e.classList.remove('ck-a','ck-b','ck-s','ck-n','ck-t'));if(m===1)o.e.classList.add(o.k==='::after'?'ck-a':o.k==='::before'?'ck-b':'ck-s');if(m>=2){o.h.classList.add('ck-n');if(o.k==='기호')o.e.classList.add('ck-s')}if(m===3)o.h.classList.add('ck-t')};
 window.다름=async(a,b,w)=>{const g=async z=>{const m=await createImageBitmap(await(await fetch('data:image/png;base64,'+z)).blob()),c=new OffscreenCanvas(m.width,m.height).getContext('2d');c.drawImage(m,0,0);return c.getImageData(0,0,m.width,m.height)};const A=await g(a),B=await g(b),W=A.width,k=W/(w+${2 * 여백});let y0=1e9,y1=-1;
 for(let q=0;q<A.data.length;q+=4)if(Math.max(Math.abs(A.data[q]-B.data[q]),Math.abs(A.data[q+1]-B.data[q+1]),Math.abs(A.data[q+2]-B.data[q+2]))>40){const y=q/4/W|0;if(y<y0)y0=y;y1=y}return y1<0?null:(y0+y1+1)/2/k-${여백}};
@@ -89,7 +89,7 @@ async function 재기() {
           다시찍음++; if (!J) break; I = J; await sl(300);
         }
         const 다 = (a, b) => ev(`다름(${JSON.stringify(a)},${JSON.stringify(b)},${I.w})`);
-        결과.push({ ...I, 화면: 화면이름, 장면: 이름, 그림: await 다(원래, 그림뺌), 글자: await 다(그림다뺌, 글자도뺌) });
+        결과.push({ ...I, 화면: 화면이름, 장면: 이름, ...(I.쌓 ? { 그림: await 다(원래, 글자도뺌), 글자: null } : { 그림: await 다(원래, 그림뺌), 글자: await 다(그림다뺌, 글자도뺌) }) });
       }
       await 닫기();
     };
@@ -121,6 +121,7 @@ function 판정({ 결과, 글꼴없음, 칸나쁨, 칸수 }) {
   const 잰 = 결과.filter(r => r.그림 != null), 접펼 = {};
   for (const r of 잰) {
     const 앞 = `「${r.글 || "그림 단추"}」(${r.화면} ${r.장면}${r.펼 ? ", " + r.펼 : ""}, ${r.종})`;
+    if (r.쌓 && Math.abs(r.옆) > 한도) { 나쁨.push(`${앞} 그림이 아래 글자 가운데보다 옆으로 ${Math.abs(r.옆).toFixed(1)}px`); continue; }
     if (r.글자 != null) { const 차 = r.그림 - r.글자; if (Math.abs(차) > (/[,;()[\]]/.test(r.글) ? 처진글한도 : 한도)) { 나쁨.push(`${앞} 그림이 글자 가운데보다 ${말(차)}`); continue; } }
     else { const 차 = r.그림 - r.h / 2; if (Math.abs(차) > 한도) { 나쁨.push(`${앞} 그림이 단추 가운데보다 ${말(차)}`); continue; } }
     if (r.펼 && r.k !== "기호") ((접펼[r.화면 + " " + r.종] ||= {})[r.펼] ||= []).push(r.그림 - r.h / 2);

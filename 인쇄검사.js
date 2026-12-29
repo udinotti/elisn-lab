@@ -540,7 +540,10 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
         { 확인(창.open && 창.img && 창.right <= 390 && 창.shareBtn && 창.copyBtn && 창.sh === 0, `[폰 공유] 공유를 누르면 QR 창과 두 단추가 떠야 함: ${JSON.stringify(창)}`);
           await 평가(`document.querySelector("#qrshare").click()`); await 잠(300);
           const 보냄 = await 평가(`(window.__sh||[]).map(d=>({t:d.title,u:d.url}))`);
-          확인(보냄.length === 1 && /^ELISN/.test(보냄[0].t) && /^https?:/.test(보냄[0].u), `[폰 공유] "다른 앱으로 보내기"가 공유 창을 못 부름: ${JSON.stringify(보냄)}`); }
+          확인(보냄.length === 1 && /^ELISN/.test(보냄[0].t) && /^https?:/.test(보냄[0].u), `[폰 공유] "다른 앱으로 보내기"가 공유 창을 못 부름: ${JSON.stringify(보냄)}`);
+          // 「링크 복사」를 누르면 창 안에서 결과가 보여야 한다: 화면 아래 알림은 어두워진 창 뒤에 깔려 안 보였다 (2026-12-30)
+          { const 글 = `document.querySelector("#qrcopy").textContent+"|"+document.querySelector("#qrhint").textContent`, 전 = await 평가(글); await 평가(`document.querySelector("#qrcopy").click()`); await 잠(400);
+            const 후 = await 평가(글); 확인(전.startsWith("링크 복사|") && /복사했어요|복사하지 못했어요/.test(후) && await 평가(`document.querySelector("#toast").hidden`), `[링크 복사] 창 안에 결과가 안 보임: ${전} → ${후}`); } }
         await 보내기("Emulation.setTouchEmulationEnabled", { enabled: false }); await 보내기("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); }
       // 시기별 비교가 2019 번호 체계 전환(2019.3.28 별표22)을 넘어 이어지는지 (2026-10-25): 기준적용일 2017.1.28 의 6.3.3.4 카드에 시기별 비교 단추가 있고, 눌러 열면 2019 판(6.6.3.2.4) 글도 보인다
       { await 새로(); await 누르기('[data-kind="elev"]');
