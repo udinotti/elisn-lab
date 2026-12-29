@@ -158,6 +158,39 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 건너(); await 누름("#tolist"); await 잠(400); s = await 상태(); 확인("다른 내규로 건너간 뒤 돌아가기 → 목록", s.list && !s.h && await 평가("depth()===0"), s);
     await 건너(); await esc(); s = await 상태(); 확인("다른 내규로 건너간 뒤 Esc → 목록", s.list && !s.h, s);
     await 열기(j.h); await 기다림(`!!document.querySelector("details[open]")`); await 누름("#tolist"); await 잠(300); s = await 상태(); 확인("조 주소로 바로 열고 돌아가기 → 목록", s.list && !s.h, s);
+    // 「읽던 곳」 단추: 폰 뒤로가기를 몰라도 화면에서 읽던 조로. 내규 안에서는 늘 보이고, 건너뛴 적이 없으면 흐림 (2026-12-29)
+    const 앞 = () => 평가(`(()=>{const b=document.querySelector("#prev");return!b?"없음":!b.getClientRects().length?"안 보임":b.disabled?"흐림":"진함"})()`);
+    if (await 앞() === "없음") 확인("읽던 곳 단추가 있음", false);
+    else {
+      확인("읽던 곳 단추: 목록에선 안 보임", await 앞() === "안 보임", await 앞());
+      const 같 = await 이은(true); await 열기(); await 누름(`.row[href="#${같.i}"]`); await 기다림(`!!document.querySelector(".art")`); 확인("읽던 곳 단추: 내규를 막 열면 흐림", await 앞() === "흐림", await 앞());
+      await 평가(`[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(같.no)}).firstElementChild.click()`); await 잠(150); await 평가(`[...out.querySelectorAll("details[open] .jo")].find(e=>e.getAttribute("href")===${JSON.stringify(같.h)}).scrollIntoView({block:"center",behavior:"instant"})`); await 잠(100); const 조위치 = () => 평가(`Math.round([...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(같.no)}).getBoundingClientRect().top)`), 자리 = await 조위치(); // 굴린 양(scrollY)이 아니라 화면에서의 자리로: 위쪽 조가 펼쳐지면 굴린 양이 같아도 읽던 줄은 어긋난다
+      await 누르기(같.h); await 잠(300); 확인("읽던 곳 단추: 다른 조로 건너뛰면 진함", await 앞() === "진함" && await 안(같.n), await 앞());
+      await 누름("#prev"); await 잠(300); 확인("읽던 곳 단추: 누르면 읽던 자리로, 다시 흐림", await 앞() === "흐림" && await 안(같.no) && Math.abs(await 조위치() - 자리) <= 1, [자리, await 조위치(), await 앞()]);
+      await 건너(); 확인("읽던 곳 단추: 다른 내규로 건너가도 진함", await 앞() === "진함"); await 평가(`document.querySelector("#prev").click();document.querySelector("#prev").click()`); await 잠(400); 확인("읽던 곳 단추: 빨리 두 번 눌러도 한 번만, 앞 내규의 보던 조로", await 안(j.no) && await 평가(`cur.i===${JSON.stringify(j.i)}`) && await 앞() === "흐림", [await 상태(), await 앞()]);
+      await 열기(같.h.replace(/\/.*/, "/" + encodeURIComponent(같.no))); await 기다림(`!!document.querySelector("details[open] .jo")`); 확인("읽던 곳 단추: 조 주소로 바로 열면 흐림", await 앞() === "흐림", await 앞());
+      await 누르기(같.h); await 잠(300); 확인("읽던 곳 단추: 바로 연 뒤 건너뛰면 진함", await 앞() === "진함", await 앞()); await 누름("#prev"); await 잠(300); 확인("읽던 곳 단추: 바로 연 조로 돌아옴", await 안(같.no) && await 앞() === "흐림", [await 상태(), await 앞()]);
+      await 누르기(같.h); await 잠(300); await 누름("#tolist"); await 잠(400); await 누름(`.row[href="#${같.i}"]`); await 기다림(`!!document.querySelector(".art")`); 확인("읽던 곳 단추: 목록에 갔다 다시 열면 흐림", await 앞() === "흐림", await 앞());
+    }
+    // 갔다 오면 읽던 줄 그대로: 위쪽 조가 펼쳐지거나 다른 문서에 다녀오면 어긋났다(폰에서 691px까지). 누른 링크가 화면 같은 곳에 있는지로 잰다 (2026-12-29)
+    {
+      for (const 쪽 of ["naegyu.html", "jaryo.html"]) for (const [어디, 같은] of [["위쪽 조", true], ["다른 문서", false]]) {
+        await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", 쪽) }); await 기다림(`!!document.querySelector(".row")`);
+        const 전 = await 평가(`text().then(async()=>{const 쉼=n=>new Promise(r=>setTimeout(r,n));let x;for(const r of L.r){(T[r.i]?.b||[]).some((b,i)=>b.k==="a"&&(b.p||[]).some(s=>typeof s==="string"&&ties(s,r.i,b.no,true).some(t=>t[3]&&byId[t[2]]&&(${같은}?t[2]===r.i&&i-T[r.i].b.findIndex(y=>y.no===t[3])>3&&T[r.i].b.some(y=>y.no===t[3]):t[2]!==r.i)&&(x={i:r.i,no:b.no,h:href(t[2],t[3])}))));if(x)break}
+          if(!x)return null;window.__x=x;window.__링크=()=>[...([...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===x.no)?.querySelectorAll(".jo")||[])].find(e=>e.getAttribute("href")===x.h);go("#"+x.i);await 쉼(150);[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===x.no).firstElementChild.click();await 쉼(150);const j=__링크();j.scrollIntoView({block:"center",behavior:"instant"});await 쉼(100);const y=j.getBoundingClientRect().top;j.click();return y})`);
+        await 잠(500); await 누름("#prev"); await 잠(500); const 후 = await 평가("__링크()?.getBoundingClientRect().top");
+        확인(`${쪽} ${어디}에 갔다 오면 읽던 줄 그대로`, 전 !== null && Math.abs(후 - 전) <= 1, [await 평가("window.__x"), 전, 후]);
+      }
+      // 내규 글에서 법령 화면(다른 쪽)으로 넘어가도 「읽던 곳」으로 읽던 줄까지. 이 시험에서는 돌아올 때 화면을 새로 받는다(폰 기억이 모자랄 때와 같은, 더 어려운 경우) (2026-12-29)
+      {
+        await 열기(); const 링 = `[...document.querySelectorAll("details[open] .jo")].find(e=>e.getAttribute("href").startsWith("jaryo.html#"))`;
+        const 전 = await 평가(`text().then(async()=>{const 쉼=n=>new Promise(r=>setTimeout(r,n));for(const r of L.r)for(const b of T[r.i].b)if(b.k==="a"&&(b.p||[]).some(s=>typeof s==="string"&&ties(s,r.i,b.no,true).some(t=>t[2]?.[0]==="@"))){go("#"+r.i);await 쉼(150);[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===b.no).firstElementChild.click();await 쉼(150);const j=${링};j.scrollIntoView({block:"center",behavior:"instant"});await 쉼(100);return j.getBoundingClientRect().top}})`);
+        await 평가(`(${링}).click()`); await 기다림(`/jaryo/.test(location.pathname)&&!!document.querySelector(".art")`); await 잠(200); const 갈때 = await 앞(); await 누름("#prev"); await 기다림(`/naegyu/.test(location.pathname)&&!!(${링})`); await 잠(500);
+        const 후 = await 평가(`(${링})?.getBoundingClientRect().top`);
+        확인("내규에서 법령 화면으로 넘어가도 읽던 곳 단추로 읽던 줄까지", 갈때 === "진함" && Math.abs(후 - 전) <= 1, [갈때, 전, 후]);
+      }
+      await 열기(); await 기다림(`!!document.querySelector(".row")`); // 다음 검사는 내규 화면에서
+    }
     // 이 내규 안에서 찾기: 자료로 센 수와 같고, 펼치면 표시가 있고, Esc 는 조문 → 찾기 → 목록
     const 긴 = await 평가(`text().then(()=>{const a=L.r.filter(r=>r.c>=30);return{i:a.find(r=>r.n==="여비규정")?.i||a[0].i,n:a.length,짧:L.r.find(r=>r.c&&r.c<30&&!r.x).i}})`);
     const 안찾기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#f");q.focus();q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(350); };

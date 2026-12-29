@@ -8,12 +8,15 @@ const 잠 = ms => new Promise(r => setTimeout(r, ms));
 const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
 
-(async () => {
+// 「맨 위 뒤로가기」 32가지와 나머지를 브라우저 둘로 나눠 함께 돌린다: 하나로는 257초라 300초 한도에 가까웠다 (2026-12-29)
+const 몫 = process.argv[3], 여기까지 = {};
+if (!몫) Promise.all(["맨 위 뒤로가기", "나머지"].map(m => new Promise(r => spawn(process.execPath, [__filename, 폴더, m], { stdio: "inherit" }).on("exit", c => r(c)).on("error", () => r(1))))).then(c => process.exit(c.every(x => x === 0) ? 0 : 1));
+else (async () => {
   staleKill();
   const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), "뒤로가기검사-")); let 서버, 브라우저, 통과 = 0; const 실패 = [];
   let 마지막 = "시작";
   const 닫기 = () => profileKill(임시);
-  setTimeout(() => { console.log(`뒤로가기검사 실패: 300초 넘게 걸림(어디서: ${마지막})`); 닫기(); process.exit(1); }, 300000).unref();
+  setTimeout(() => { console.log(`뒤로가기검사(${몫}) 실패: 300초 넘게 걸림(어디서: ${마지막})`); 닫기(); process.exit(1); }, 300000).unref();
   const 확인 = (이름, 참, 값) => { 마지막 = 이름; if (참) 통과++; else 실패.push(`${이름}${값 === undefined ? "" : " (실제: " + JSON.stringify(값) + ")"}`); };
   try {
     서버 = http.createServer((req, res) => {
@@ -58,6 +61,14 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
     확인("원문 창이 열림", await 열림());
     const t0 = await 제목();
     const 누름 = async () => { const r = await 평가(`(()=>{ const b=document.querySelector("#lawbody .csl"); if(!b) return null; const n=b.dataset.n; b.click(); return n; })()`); await 잠(400); return r; };
+    const 단추 = () => 평가(`(()=>{const b=document.querySelector("#lawback"); if(!b) return "없음"; const r=b.getBoundingClientRect(); return !r.width?"안 보임":b.disabled?"흐림":"진함"})()`), 단추누름 = async () => { await 평가(`document.querySelector("#lawback")?.click()`); await 잠(250); };
+    const 단추있음 = await 단추() !== "없음"; 확인("읽던 곳 단추가 있음", 단추있음);
+    if (단추있음) { // 「읽던 곳」 단추: 폰 뒤로가기를 몰라도 화면에서 돌아감. 늘 보이고 돌아갈 조항이 없으면 흐림 (2026-12-29)
+      확인("읽던 곳 단추: 처음엔 흐림", await 단추() === "흐림", await 단추());
+      await 누름(); 확인("읽던 곳 단추: 아래 조항에선 진함", await 단추() === "진함", await 단추());
+      await 단추누름(); 확인("읽던 곳 단추: 누르면 창이 열린 채 앞 조항, 다시 흐림", await 열림() && await 제목() === t0 && await 단추() === "흐림", [await 열림(), await 제목(), await 단추()]);
+      await 단추누름(); 확인("읽던 곳 단추: 흐릴 때 누르면 그대로", await 열림() && await 제목() === t0, await 제목());
+    }
     const n1 = await 누름(); const t1 = await 제목(); 확인("아래 조항을 누르면 제목이 바뀜", !!n1 && t1 !== t0, [t0, t1]);
     const n2 = await 누름(); const t2 = n2 ? await 제목() : null; 확인("한 번 더 아래 조항으로 이동(가능한 경우)", n2 === null || t2 !== t1, [t1, t2]);
     const 두번 = n2 !== null && t2 !== t1;
@@ -78,6 +89,7 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
     if (!await 열림()) await 평가(`document.querySelector("#out button[data-ref^='c']")?.click()`);
     await 누름(); await 평가(`document.querySelector("#lawclose").click()`); await 잠(500);
     확인("닫기 버튼 뒤: 창 닫힘·앱 그대로", !await 열림() && await 평가(`location.href`) === 주소0);
+    if (단추있음) 확인("닫기 버튼 뒤: 읽던 곳 단추가 흐림으로 돌아감", await 평가(`document.querySelector("#lawback").disabled`));
     await 잠(2200); await 보내기("Input.dispatchMouseEvent", { type: "mousePressed", x: 5, y: 5, button: "left", clickCount: 1 }); await 보내기("Input.dispatchMouseEvent", { type: "mouseReleased", x: 5, y: 5, button: "left", clickCount: 1 }); await 뒤로(); 확인("닫기 버튼 뒤 첫 뒤로가기도 안내 알림", await 평가(`!document.querySelector("#toast").hidden`));
     await 뒤로(); 확인("2초 안에 또 뒤로: 앱을 나감", await 평가(`location.href`) === "about:blank");
     // 상태별 맨 위 뒤로가기: 어떤 길을 거쳐 와도 안내가 한 번 뜨고, 2초 안에 한 번 더 누르면 나감 (2026-10-27 안내가 안 뜨고 바로 꺼지던 버그)
@@ -98,7 +110,7 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
     };
     let 번호 = 0;
     const 만짐 = async (x, y, 손가락) => { for (const type of 손가락 ? ["touchStart", "touchEnd"] : ["mousePressed", "mouseReleased"]) await 보내기(손가락 ? "Input.dispatchTouchEvent" : "Input.dispatchMouseEvent", 손가락 ? { type, touchPoints: type === "touchStart" ? [{ x, y }] : [] } : { type, x, y, button: "left", clickCount: 1 }); await 잠(200); };
-    for (const [이름, 길] of Object.entries(경로)) for (const [기다림, 손가락] of [[0, false], [2300, false], [0, true], [2300, true]]) {
+    for (const [이름, 길] of 몫 === "나머지" ? [] : Object.entries(경로)) for (const [기다림, 손가락] of [[0, false], [2300, false], [0, true], [2300, true]]) {
       const 표 = `${이름}${기다림 ? " + 안내 뒤 2초 넘게 기다림" : ""}${손가락 ? " (손가락)" : ""}`; const tok = ++번호;
       await 보내기("Page.navigate", { url: 주소 + "?t=" + tok }); for (let i = 0; i < 100; i++) { if (await 평가(`!!document.querySelector("#out article, #out .firstmsg")`)) break; await 잠(100); }
       await 보내기("Page.bringToFront").catch(() => { }); await 평가(`window.__tok=${tok}`); await 잠(500);
@@ -114,6 +126,7 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
       await 뒤로(); const 나감 = !await 살아();
       확인(`맨 위 뒤로가기: ${표} -> 창 닫힘·안내 뜸·한 번 더 누르면 나감`, 닫힘 && 안내 && 나감, { 닫힘, 안내, 나감 });
     }
+    if (몫 !== "나머지") throw 여기까지;
     await 보내기("Page.navigate", { url: 주소 + "?mix" }); for (let n = 0; n < 100; n++) { if (await 평가(`!!document.querySelector("#out article, #out .firstmsg")`)) break; await 잠(100); }
     await 잠(500); await 만짐(5, 5, false); await 창열기(true);
     // 안드로이드 뒤로가기 흉내를 섞어 되풀이: 창이 열려 있는 동안엔 첫 화면용 안내 토스트가 뜨면 안 됨 (2026-10-27)
@@ -132,6 +145,31 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
     }
     확인("섞어 뒤로가기 뒤 창 닫힘", !await 열림());
     await 평가(`document.querySelector("#toast").hidden=true`); await 뒤로(); 확인("창이 닫힌 뒤 뒤로가기에서만 안내", await 토스트뜸());
+    // 조항 창 「카드 전체 보기」 → 뒤로가기: 찾던 말·주소·보던 자리 그대로 돌아오고, 그 앞에서는 "한 번 더" 안내가 뜨지 않음 (2026-12-29. 전에는 찾던 말이 조항 번호로 바뀐 채 안내가 떴다)
+    {
+      const 꼴 = () => 평가(`({말:document.querySelector("#q").value,주소:new URLSearchParams(location.search).get("q")||"",날:document.querySelector("#d").value,종류:document.querySelector("[data-kind][aria-checked=true]").dataset.kind,자리:Math.round(scrollY),창:!!document.querySelector("dialog[open]"),안내:!document.querySelector("#toast").hidden,표준:document.querySelector("#stdgo").getAttribute("aria-pressed")})`);
+      const 같 = (a, b) => JSON.stringify(a) === JSON.stringify(b), 맞 = s => s.말 === s.주소 && !s.창 && !s.안내;
+      const 시작 = async () => { await 보내기("Page.navigate", { url: 주소 + "?card" }); for (let i = 0; i < 100; i++) { if (await 평가(`!!document.querySelector("#out article, #out .firstmsg")`).catch(() => false)) break; await 잠(100); } await 잠(400); await 만짐(5, 5, true); await 검색("점검운전"); await 잠(300); };
+      const 링크 = async (몇째 = 0, 아래 = false) => { // 카드 속 번호 링크를 눌러 창을 열고, 창이 열린 때의 꼴(돌아와야 할 꼴)을 준다
+        const n = await 평가(`document.querySelectorAll("#out button[data-ref^='c']").length`);
+        for (let i = 몇째; i < n; i++) { await 평가(`document.querySelectorAll("#out button[data-ref^='c']")[${i}].setAttribute("data-t","")`); await 클릭("#out [data-t]"); await 평가(`document.querySelector("#out [data-t]")?.removeAttribute("data-t")`); await 잠(250); if (await 열림() && (!아래 || await 평가(`!!document.querySelector("#lawbody .csl")`))) return { ...await 꼴(), 창: false }; if (await 열림()) { await 클릭("#lawclose"); await 잠(300); } } return null; };
+      const 카드로 = async () => { await 클릭("#lawfull"); await 잠(400); return 꼴(); };
+      await 시작(); let 앞 = await 링크(6), 뒤 = await 카드로();
+      확인("카드 전체 보기: 그 번호로 찾고 주소도 같음", 앞 && 맞(뒤) && 뒤.말 !== 앞.말, [앞, 뒤]);
+      await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기 → 뒤로: 찾던 결과의 보던 자리로, 안내 없음", 앞.자리 > 300 && 같(뒤, 앞), [앞, 뒤]);
+      await 뒤로(); 확인("카드 전체 보기 → 뒤로 두 번: 그때 안내", (await 꼴()).안내 && (await 꼴()).말 === 앞.말, await 꼴());
+      await 시작(); 앞 = await 링크(0, true); await 클릭("#lawbody .csl"); await 잠(200); 뒤 = await 카드로(); 확인("아래 조항에서 카드 전체 보기: 주소가 찾는 말과 같음", 맞(뒤) && 뒤.말 !== 앞.말, 뒤);
+      await 뒤로(); 뒤 = await 꼴(); 확인("아래 조항에서 카드 전체 보기 → 뒤로: 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
+      await 시작(); 앞 = await 링크(6); await 카드로(); const 앞2 = await 링크(0); await 카드로(); await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기를 이어서 두 번 → 뒤로: 첫 번째 카드 결과로", 앞2 && 같(뒤, 앞2), [앞2, 뒤]);
+      await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기를 이어서 두 번 → 뒤로 두 번: 처음 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
+      await 시작(); 앞 = await 링크(6); const 카드 = await 카드로(); await 클릭("#stdgo"); await 잠(300); const 표 = await 꼴(); await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기 → 표준화만 → 뒤로: 카드 결과로", 표.표준 === "true" && 뒤.표준 === "false" && 뒤.말 === 카드.말 && 맞(뒤), [표, 뒤]);
+      await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기 → 표준화만 → 뒤로 두 번: 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
+      await 시작(); 앞 = await 링크(6); await 카드로(); await 평가(`document.querySelector("[data-kind=esc]").click()`); await 잠(900); await 뒤로(); await 잠(300); 뒤 = await 꼴(); 확인("카드 전체 보기 → 종류를 바꾼 뒤 → 뒤로: 종류까지 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
+      // 펼쳐 둔 긴 본문은 다시 그리면 접히므로, 자리(px)가 아니라 눌렀던 카드가 화면에 보이는지로 본다
+      await 시작(); const 긴 = await 평가(`(async()=>{for(const a of document.querySelectorAll("#out article[data-k]")){const t=a.querySelector(".text.fold.clip"),b=[...(t?.querySelectorAll("button[data-ref^='c']")||[])].pop();if(!b)continue;t.click();await new Promise(r=>setTimeout(r,500));b.scrollIntoView({block:"center"});b.click();await new Promise(r=>setTimeout(r,300));if(document.querySelector("#lawdlg").open)return a.dataset.k}return null})()`);
+      if (긴) { await 카드로(); await 뒤로(); const 보임 = await 평가(`(()=>{const a=[...document.querySelectorAll("#out article[data-k]")].find(x=>x.dataset.k===${JSON.stringify(긴)}),r=a.getBoundingClientRect();return[Math.round(r.top),Math.round(r.bottom),innerHeight]})()`); 확인("본문을 펼친 카드에서 카드 전체 보기 → 뒤로: 그 카드가 보임", 보임[0] >= -2 && 보임[0] < 보임[2] - 100, 보임); }
+      else 확인("본문을 펼친 카드 속 번호 링크를 찾음", false);
+    }
     // ☰ 메뉴를 오른쪽으로 밀어 닫기(2026-12-25): 손가락을 따라 나가고, 덜 밀거나 위아래·왼쪽이면 그대로, 밀던 자리의 단추는 안 눌리고, 닫은 뒤 뒤로가기 기록이 「닫기」와 같음
     if (await 평가(`!!document.querySelector("#sidemenu")`)) {
       await 보내기("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -198,13 +236,13 @@ const 사진 = path.join(os.tmpdir(), "elisnshot", "back_toast.png");
     }
     await 보내기("Page.navigate", { url: 주소 }); await 잠(800);
     ws.close();
-  } catch (e) { 실패.push(e.message.split("\n")[0]); }
+  } catch (e) { if (e !== 여기까지) 실패.push(e.message.split("\n")[0]); }
   finally {
     닫기();
     서버?.close(); 서버?.closeAllConnections?.();
     await 잠(500); try { fs.rmSync(임시, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { }
   }
-  if (실패.length) { console.log(`뒤로가기검사 실패 ${실패.length}건 (통과 ${통과})\n` + 실패.map(x => " - " + x).join("\n")); process.exit(1); }
-  console.log(`뒤로가기검사 통과: ${통과}건`);
+  if (실패.length) { console.log(`뒤로가기검사(${몫}) 실패 ${실패.length}건 (통과 ${통과})\n` + 실패.map(x => " - " + x).join("\n")); process.exit(1); }
+  console.log(`뒤로가기검사(${몫}) 통과: ${통과}건`);
   process.exit(0);
 })();

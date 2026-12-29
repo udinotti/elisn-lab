@@ -26,7 +26,7 @@ const 장면 = [
   ["☰ 메뉴", "", [누름("#menubtn")], "#sidemenu"], ["☰ 메뉴(밝게)", "", [누름("#menubtn"), 누름("#sidemenu [data-theme=light]")], "#sidemenu"], ["☰ 메뉴(어둡게)", "", [누름("#menubtn"), 누름("#sidemenu [data-theme=dark]")], "#sidemenu"],
   ["첫 화면", "", [], "body"], ["찾기", "?q=브레이크&d=2406", [], "body"], ["찾기 펼침", "?q=비상통화&d=2019.5.1", [펼침], "body"], ["표준화만", "?q=피트&src=s", [], "body"],
   ["의견 창", "?q=비상통화&d=2019.5.1", [누름("[data-act=report]")], "#repdlg"], ["공유 창", "", [누름("#share")], "#qrdlg"], ["시기별 비교 창", "?q=브레이크&d=2406", [글누름("시기별")], "#cmpdlg"], ["원문 창", "?q=브레이크&d=2406", [글누름("원문")], "#lawdlg"],
-  ["내규", "naegyu.html", [], "body"], ["법령", "jaryo.html", [], "body"], ["언제부터", "when.html", [펼침], "body"], ["사용법", "help.html", [펼침], "body"],
+  ["내규", "naegyu.html", [], "body"], ["법령", "jaryo.html", [], "body"], ["법령 안 머리줄", "jaryo.html#law", [`go("#law/"+encodeURIComponent("제28조"))`], "header"], ["내규 안 머리줄", "naegyu.html", [누름(".row"), `go(location.hash+"/b1")`], "header"], ["언제부터", "when.html", [펼침], "body"], ["사용법", "help.html", [펼침], "body"],
 ];
 
 // 화면 안에서 도는 코드. 모으기: 눈에 보이는 상자마다 담긴 것(줄·글·그림·안쪽 상자)의 자리를 모은다 / 재기: 사진에서 획을 찾아 틈을 낸다
@@ -113,7 +113,7 @@ async function 재기() {
         const 틀 = 곳 === "body" ? { x: 0, y: 0, width: 너비, height: 폰 ? 2400 : 1600 } : { x: 0, y: 0, width: 너비, height: 높이 };
         let 잰 = null; for (let 번 = 0; 번 < 6 && !잰; 번++) {
           const 앞 = await 평가(`모으기(${JSON.stringify(곳)})`); if (!앞) throw new Error("잴 곳이 없음 " + 곳);
-          const 사진 = (await 보내기("Page.captureScreenshot", { format: "png", clip: { ...틀, scale: 1 }, captureBeyondViewport: 곳 === "body" })).data, 뒤 = await 평가(`모으기(${JSON.stringify(곳)})`);
+          const 사진 = (await 보내기("Page.captureScreenshot", { format: "png", ...(곳 === "body" ? { clip: { ...틀, scale: 1 }, captureBeyondViewport: true } : {}) /* 창·머리줄은 지금 보이는 화면 그대로: 자리를 주면 문서 맨 위를 찍어, 내려간 화면에서 빈 곳을 쟀다 */ })).data, 뒤 = await 평가(`모으기(${JSON.stringify(곳)})`);
           if (JSON.stringify(앞) !== JSON.stringify(뒤)) { await 잠(400); continue; }
           잰 = (await 평가(`재기(${JSON.stringify(사진)},0,0,${JSON.stringify(앞.filter(b => b.t >= 0 && b.b <= 틀.height))})`)).filter(Boolean);
         }
@@ -122,7 +122,7 @@ async function 재기() {
       } catch (e) { 못잼.push(`${어디}: ${e.message}`); }
       ws.close(); await fetch(`http://127.0.0.1:${포트}/json/close/${탭.id}`);
     };
-    const 일 = Object.keys(화면들).flatMap(v => 장면.filter(([, 길]) => { const f = 길.split("?")[0]; return !f || fs.existsSync(path.join(폴더, f)); }).map(s => () => 한장면(s, v)));
+    const 일 = Object.keys(화면들).flatMap(v => 장면.filter(([, 길]) => { const f = 길.split(/[?#]/)[0]; return !f || fs.existsSync(path.join(폴더, f)); }).map(s => () => 한장면(s, v)));
     await Promise.all(Array.from({ length: 6 }, async () => { while (일.length) await 일.shift()(); }));
   } finally { clearTimeout(시한); profileKill(프로필); 서버.close(); }
   return { 결과, 못잼 };

@@ -139,6 +139,19 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
         for (const [말, 틀] of [["발전기", /예비\s*전원|보조\s*전원/], ["조작반", /등록\s*버튼/]]) { await 봄(말); const m = await 평가(`[...document.querySelectorAll("#out>.list>article mark")].map(m=>m.textContent)`); 확인(`'${말}'만 치면 다른 말은 안 섞임`, m.length > 0 && !m.some(t => 틀.test(t)), m.slice(0, 5)); }
         { const r = await 봄("피난용도로"); 확인("'피난용도로'(피난 용도로)는 종류 이름으로 안 띄움", r.건 > 0 && r.건 < 10, r.건); }
       }
+      // 2026-12-29 검사원이 찾았는데 0건이던 말: 발가락보호 = 발보호판(8.7.2), 이 종류에 없고 다른 종류에 있는 말은 그 종류로 가는 단추. 이 고침이 든 화면에서만 본다
+      if (/발가락보호/.test(fs.readFileSync(path.join(폴더, "index.html"), "utf8"))) {
+        const 기준 = await 봄("발보호");
+        for (const 말 of ["발가락보호", "발가락 보호판", "발가락보호대", "발가락"]) { const r = await 봄(말); 확인(`'${말}' = '발보호', 8.7.2가 나오고 첫 카드는 지금 기준`, r.건 > 0 && r.건 === 기준.건 && r.번호.join() === 기준.번호.join() && r.번호.includes("8.7.2") && await 첫지금(), [r.건, r.번호]); }
+        for (const [종류이름, 말, 기대, 갈] of [["esc", "발보호판", "elev:발보호판,ince:발보호판", "elev"], ["esc", "발가락", "elev:발가락,ince:발가락", "elev"], ["ince", "손잡이 속도", "esc:손잡이 속도", "esc"]]) {
+          await 치기(""); await 종류로(종류이름); await 치기("zzqxv"); 확인(`${종류이름}: 어디에도 없는 말은 단추 없음`, await 건너() === "", await 건너());
+          await 치기("조명"); 확인(`${종류이름}: 찾아진 말은 단추 없음`, await 건너() === "", await 건너());
+          await 치기(말); const g = await 건너(); 확인(`${종류이름} '${말}' 다른 종류 단추`, g === 기대, g);
+          await 평가(`document.querySelector('#out [data-kgo="${갈}"]')?.click()`); await 잠(700);
+          확인(`${종류이름} '${말}' 단추를 누르면 그 종류에서 찾아짐`, await 평가(`document.querySelector('[data-kind="${갈}"]').getAttribute("aria-checked")==="true"&&document.querySelector("#q").value===${JSON.stringify(말)}&&document.querySelectorAll("#out>.list>article").length>0`));
+        }
+        await 치기(""); await 종류로("elev");
+      }
       // 단추로 넘어간 화면: 그 장치만 남아 펼쳐져 있고, 돌아오면 찾던 말 그대로
       if (의무) { await 봄("개문출발방지장치 설치시기"); await 평가(`document.querySelector("[data-wgo]").click()`); await 잠(1200);
       확인("의무 화면에 그 장치 한 줄만 펼쳐짐", await 평가(`(()=>{const v=[...document.querySelectorAll(".art")].filter(d=>!d.hidden);return v.length===1&&v[0].open&&v[0].querySelector("b").textContent==="문열림출발방지장치"})()`));

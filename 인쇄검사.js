@@ -535,7 +535,7 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
       // 폰에서 공유 (2026-10-25 lab, 10-26 운영): 공유를 누르면 기본 공유 창 대신 QR 창이 열리고, 그 안 "다른 앱으로 보내기"가 공유 창을 부른다
       { await 보내기("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await 보내기("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }); await 새로(); await 누르기('[data-kind="elev"]');
         await 평가(`Object.defineProperty(navigator,"share",{configurable:true,value:d=>{(window.__sh=window.__sh||[]).push(d);return Promise.resolve()}})`);
-        await 평가(`document.querySelector("#share").click()`); await 잠(1500);
+        await 평가(`document.querySelector("#share").click()`); for (let i = 0; i < 100 && !await 평가(`!!document.querySelector("#qrbox img")`); i++) await 잠(100); await 잠(300); // QR 파일은 처음 누를 때 받는다: 컴퓨터가 바쁘면 1.5초를 넘겨 헛실패했다(2026-12-29). 10초 안에 안 나오면 아래에서 실패
         const 창 = await 평가(`(()=>{const d=document.querySelector("#qrdlg"),b=document.querySelector("#qrshare"),r=document.querySelector("#qrbox img")?.getBoundingClientRect();return{open:d.open,img:!!r,right:r&&Math.round(r.right),shareBtn:!!b&&!b.hidden&&b.offsetWidth>0,copyBtn:document.querySelector("#qrcopy").offsetWidth>0,sh:(window.__sh||[]).length}})()`);
         { 확인(창.open && 창.img && 창.right <= 390 && 창.shareBtn && 창.copyBtn && 창.sh === 0, `[폰 공유] 공유를 누르면 QR 창과 두 단추가 떠야 함: ${JSON.stringify(창)}`);
           await 평가(`document.querySelector("#qrshare").click()`); await 잠(300);
