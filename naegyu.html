@@ -716,7 +716,7 @@ const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700;c
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
-  $("#src").textContent=L.src||"공공기관 경영정보 공개시스템(ALIO)에 공개된 한국승강기안전공단 내규를 옮긴 참고용 자료예요. 표와 서식은 모양이 조금 다를 수 있으니, 실제 판단은 원문으로 하세요.";
+  $("#src").textContent=L.src||"";
   chips(); route(performance.getEntriesByType("navigation")[0]?.type==="back_forward"); },()=>{out.innerHTML=`<p class="empty">내규 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
 </script>
 
