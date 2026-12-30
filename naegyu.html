@@ -309,6 +309,13 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 .bx{margin:10px 0;padding:10px 14px;border:1px solid var(--frame);border-radius:12px}
 .src{margin:28px 2px 0;font-size:12.5px;line-height:1.7;color:var(--muted)}
 .totop:not([hidden]){display:grid!important}
+/* 아래로 내려가면 오른쪽 아래에 「ELISN」과 「맨 위로」를 한 덩어리로: 목록이든 내규 안이든 위로 올라가지 않고 바로 ELISN에서 보던 곳으로 (2026-12-30 찬호님) */
+.fly{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;height:48px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.fly[hidden]{display:none}
+.fly .totop{position:static;width:46px;height:46px;border:0;border-radius:0 23px 23px 0;box-shadow:none}
+.fhome{display:flex;align-items:center;gap:3px;padding:0 13px 1.5px 12px;border-right:1px solid var(--line);border-radius:23px 0 0 23px;background:var(--surface);color:var(--accent);font-size:14px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap}
+.fhome svg{width:16px;height:16px;margin-top:1.5px}
+@media (hover:hover) and (pointer:fine){.fhome:hover{--surface:var(--surface-h)}}
 @media (max-width:370px){.brand .mark{width:38px;height:38px}}
 @media (max-width:480px){
   body{font-size:14.5px;padding-inline:12px}
@@ -326,7 +333,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
 @media (max-width:370px){.top1{gap:6px}.crumb{font-size:12px;word-break:normal}}
-@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.totop:not([hidden]),.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
+@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.fly,.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -340,7 +347,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 <main id="out" aria-live="polite"><p class="empty">불러오는 중이에요…</p></main>
 <p class="src" id="src" hidden></p>
 </div>
-<button type="button" class="totop" id="totop" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="fly" id="fly" hidden><a class="fhome" id="fhome" href="./" aria-label="ELISN으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN</a><button type="button" class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
 <script>
 const $=s=>document.querySelector(s), 제목=document.title;
 // 화면 모드: 버튼을 누르면 자동(기기 설정 따라)·밝게·어둡게 중에 고르는 메뉴가 열린다. 고른 값은 이 기기에 기억
@@ -484,10 +491,10 @@ addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("/")[0]
 document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#'],a.jo[href^=jaryo]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const t=cur&&a.closest("details.art");if(a.matches("[href^=jaryo]")){if(t&&T)history.replaceState({...history.state,y:scrollY,t:t.getBoundingClientRect().top},"",href(cur.i,key(T[cur.i],+t.dataset.i)));return} // 법령 화면으로 갈 때도 읽던 줄을 적어 둔다: 폰이 이 화면을 치워 새로 받아도 그 줄로
   e.preventDefault();go(a.getAttribute("href"),t&&T?href(cur.i,key(T[cur.i],+t.dataset.i)):"",t?t.getBoundingClientRect().top:undefined)});
 /* ELISN 에서 넘어왔으면 뒤로 가서 보던 결과 그대로, 아니면 처음 화면 */
-$("#home").addEventListener("click",e=>{
+for(const a of [$("#home"),$("#fhome")])a.addEventListener("click",e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return;
   let same=false; try{const u=new URL(document.referrer);same=u.origin===location.origin&&u.pathname.replace(/index\.html$/,"")===new URL("./",location.href).pathname}catch(_){}
-  if(!same||history.length<depth()+2)return; e.preventDefault(); history.go(-depth()-1); setTimeout(()=>{location.href="./"},700);
+  if(!same||history.length<depth()+2)return; e.preventDefault(); const t=setTimeout(()=>{location.href="./"},700); addEventListener("beforeunload",()=>clearTimeout(t),{once:true}); history.go(-depth()-1); // 뒤로 가기가 이미 시작됐으면 기다린다: 인터넷이 느려 0.7초를 넘기면 처음 화면이 새로 열려 찾던 말이 사라졌다 (2026-12-30)
 });
 
 /* 목록과 찾은 결과 */
@@ -723,7 +730,7 @@ addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector("
 // 그림: 줄어들어 보일 때만 누를 수 있게, 못 받으면 원문 안내로
 out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
 const bar=$("header"), barH=()=>document.documentElement.style.setProperty("--hh",bar.offsetHeight+"px"); if(window.ResizeObserver)new ResizeObserver(barH).observe(bar); // 위 막대 높이: 글자 크기나 화면 너비가 바뀌면 다시 잰다
-const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
+const top_=$("#totop"), fly=$("#fly"); addEventListener("scroll",()=>{fly.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
