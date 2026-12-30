@@ -1,8 +1,8 @@
-// 공단 내규 화면 검사 (lab): 긴 화면·짧은 화면을 오가도 좌우로 튀지 않는지, 상자 안 글자가 가운데인지, 돌아가기 단추가 하나인지, Esc 가 한 단계씩 나가는지, 본문 속 조 잇기·내규 안 찾기·즐겨찾기, 147개 모두 열기, 글자 흐림, 다섯 폭 넘침, 빠르기, 새로 고침 깜빡임, 인쇄, 인터넷 없을 때 (헤드리스 ego-lite, 뒤로가기검사.js 와 같은 방식)
+// 공단 내규 화면 검사 (lab): 긴 화면·짧은 화면을 오가도 좌우로 튀지 않는지, 상자 안 글자가 가운데인지, 돌아가기 단추가 하나인지, Esc 가 한 단계씩 나가는지, 본문 속 조 잇기·내규 안 찾기·즐겨찾기, 내규 모두 열기, 글자 흐림, 다섯 폭 넘침, 빠르기, 새로 고침 깜빡임, 인쇄, 인터넷 없을 때 (헤드리스 ego-lite, 뒤로가기검사.js 와 같은 방식)
 // 사용: node 내규화면검사.js [lab폴더] [사진폴더]
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), net = require("net"), { spawn } = require("child_process"), { profileKill, staleKill, 실행파일: ego } = require("./엣지정리.js");
 const 폴더 = path.resolve(process.argv[2] || "C:/dev/elisn-lab"), 사진폴더 = process.argv[3];
-const 운영 = !fs.readFileSync(path.join(폴더, "index.html"), "utf8").includes("elisn-lab-theme"); // 운영엔 공시된 내규와 법령만 있어(공개자료.js) 자료 수와 보기 말이 다르다
+const 운영 = !fs.readFileSync(path.join(폴더, "index.html"), "utf8").includes("elisn-lab-theme"); // 운영엔 법령·자료가 국가법령정보센터 것만 있어(공개자료.js) 자료 수와 보기 말이 다르다
 if (!ego) { console.log("내규화면검사 건너뜀: ego-lite 없음"); process.exit(0); }
 const 빈포트 = () => new Promise(r => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const 잠 = ms => new Promise(r => setTimeout(r, ms));
@@ -96,6 +96,13 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     확인("찾은 조 안 돌아가기는 찾은 결과 하나", JSON.stringify(await 돌아가기()) === '["찾은 결과"]', await 돌아가기());
     await esc(); let s = await 상태(); 확인("Esc → 찾은 결과로", s.list && s.q === "출장", s);
     await esc(); s = await 상태(); 확인("Esc → 찾은 말이 지워짐", s.list && s.q === "" && !(await 평가(`!!document.querySelector(".hit")`)), s);
+    // 긴 조를 내려가도 그 조 제목이 위 막대 바로 아래에 붙어 있고, 그 줄을 눌러 접으면 그 조가 그 자리에 남는다 (2026-12-30). 글자를 키워도 같게
+    if (!(await 평가(`document.documentElement.outerHTML.includes("--hz:")`))) console.log("건너뜀(lab 전용): 펼친 조 제목 따라오기");
+    else for (const [기기, w, h, 폰] of [["PC", 1280, 900, false], ["폰", 360, 740, true]]) for (const 배율 of [1, 1.3]) {
+      await 화면(w, h, 폰); await 열기("#1628/" + encodeURIComponent("제38조")); await 기다림(`!!document.querySelector("details.art[open]")`); await 평가(`document.documentElement.style.setProperty("--fz",${배율})`); await 잠(900);
+      const 붙음 = await 평가(`(async()=>{const e=document.querySelector("details.art[open]"),s=e.firstElementChild,H=()=>document.querySelector("header").getBoundingClientRect().bottom,o=[];for(const p of [.2,.5,.8]){scrollTo({top:scrollY+e.getBoundingClientRect().top+e.getBoundingClientRect().height*p,behavior:"instant"});await new Promise(r=>requestAnimationFrame(r));const r=s.getBoundingClientRect();o.push(Math.abs(r.top-H())<=2&&s.contains(document.elementFromPoint(r.x+60,r.y+r.height/2)))}s.click();await new Promise(r=>setTimeout(r,200));o.push(!e.open&&Math.abs(e.getBoundingClientRect().top-H())<=2);return o})()`);
+      확인(`${기기} 글자 ${배율}배: 긴 조를 내려가도 제목이 위에 붙어 있고, 접으면 그 조가 그 자리에 있음`, 붙음.every(Boolean), 붙음); }
+    await 화면(1280, 900, false); await 열기();
     // 빨리 두 번 눌러도 내규 화면 밖으로 나가지 않음
     await 누름(".row"); await 기다림(`!!document.querySelector(".art")`); await 평가(`document.querySelector("#tolist")?.click();document.querySelector("#tolist")?.click()`); await 잠(500);
     s = await 상태(); 확인("돌아가기를 빨리 두 번 눌러도 내규 목록", s.list && s.path.endsWith("/naegyu.html"), s);
@@ -131,7 +138,7 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     const 크기 = () => 평가(`document.querySelector(".im img").clientWidth`); await 열기("#1555"); await 기다림(`!!document.querySelector(".art")`); await 누름("#all"); await 기다림(`document.querySelector(".im img")?.complete`);
     const 맞춤 = await 크기(); await 평가(`document.querySelector(".im img").click()`); await 잠(100); const 뒤 = await 크기(), 넘 = await 평가("document.documentElement.scrollWidth-innerWidth"); 확인("그림은 폭에 맞춰 보이고 눌러도 그대로(크게 보기 없앰 2026-12-20, 손가락으로 확대)", 맞춤 < 360 && 뒤 === 맞춤 && 넘 <= 0, [맞춤, 뒤, 넘]); 확인("그림에 누르는 단추 없음", !(await 평가(`!!document.querySelector(".im button")`)));
     await 평가(`{const m=document.querySelector(".im img");m.loading="eager";m.src="images/naegyu/no.webp"}`); 확인("그림을 못 받으면 원문 안내", await 기다림(`!!document.querySelector(".bx .pic")`));
-    // 147개를 폰 폭에서 모두 열어 모두 펼친다: 빈 본문·옆 넘침·스크립트 오류가 없고, 이은 조는 모두 실제로 있는 조이고, 법·시행령의 조에는 걸리지 않음
+    // 내규를 폰 폭에서 모두 열어 모두 펼친다: 빈 본문·옆 넘침·스크립트 오류가 없고, 이은 조는 모두 실제로 있는 조이고, 법·시행령의 조에는 걸리지 않음
     await 화면(360, 780, true); await 열기(); await 평가("text().then(()=>1)");
     const 훑음 = await 평가(`(async()=>{const o={n:0,나쁨:[],가기:[],법:[],self:0,other:0,name:0,느림:0};for(const r of L.r){const t0=performance.now();cur=r;doc(r,"");const a=document.querySelector("#all");a?.click();o.느림=Math.max(o.느림,performance.now()-t0);o.n++;
       const bd=[...out.querySelectorAll(".bd")],빈=bd.filter(b=>!b.textContent.trim()&&!b.querySelector("img")).length;if(!r.x&&!bd.length||빈||/undefined|\\[object/.test(out.textContent)||document.documentElement.scrollWidth>innerWidth)o.나쁨.push(r.n);

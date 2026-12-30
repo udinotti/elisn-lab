@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), http = req
 const 폴더들 = process.argv.slice(2), 샤드환경 = process.env.ELISN_PRINT_SHARD; // 샤드환경: "i/n"(그 몫만) · "속도"(빠르기만) · "all"(전부, 디버그) · 없음(아래 지휘가 나눠 돌림)
 if (!ego) { console.log("인쇄검사 건너뜀: ego-lite 없음"); process.exit(0); }
 // 구역 → 샤드 (2026-12-04 실측으로 맞춤: 합이 비슷하게). 빠르기는 한도 시험이라 따로 마지막에 혼자
-const 몫 = {참조링크:0,원문포커스:0,검색순서:0,합치기:1,말풍선:1,첫안내:1,날짜안내:1,불합격만:1,슬래시:1,배경:1,버튼:2,말풍선여백:2,제곱:2,폰단추:2,개정:2,인쇄건수:2,새칸:2,그림모서리:2,고르기줄:2,칩눌림:2,연관말:2,세기:0,단추움직임:1,자리색폰:0,자리색PC:3,맨위로:2,단위:2,접힌패널:3,즐겨찾기만:3,초성:3,창전환:3,그림닫기:3,이어받기:3,항목찾기:3,긴카드접기:3,천천히닫기:3,일반:3,원문전수:3,긴카드:3,표준화순서:3,빠르기:"속도"};
+const 몫 = {참조링크:0,종이:1,원문포커스:0,검색순서:0,합치기:1,말풍선:1,첫안내:1,날짜안내:1,불합격만:1,슬래시:1,배경:1,버튼:2,말풍선여백:2,제곱:2,폰단추:2,개정:2,인쇄건수:2,새칸:2,그림모서리:2,고르기줄:2,칩눌림:2,연관말:2,세기:0,단추움직임:1,자리색폰:0,자리색PC:3,맨위로:2,단위:2,접힌패널:3,즐겨찾기만:3,초성:3,창전환:3,그림닫기:3,이어받기:3,항목찾기:3,긴카드접기:3,천천히닫기:3,일반:3,원문전수:3,긴카드:3,표준화순서:3,빠르기:"속도"};
 const 샤드수 = 4;
 if (!샤드환경) { // 지휘: 폴더마다 샤드 4개를 한꺼번에(폴더 여럿이면 전부 한꺼번에), 다 끝나면 빠르기를 폴더마다 혼자 차례로. 자식이 죽거나 요약이 없으면 실패
   (async () => {
@@ -45,7 +45,7 @@ let 건너뜀 = 0; const 랩전용 = 이름 => LAB || (건너뜀++, console.log(
 const 빈포트 = () => new Promise(r => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const 잠 = ms => new Promise(r => setTimeout(r, ms));
 const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
-// 인쇄 매체에서 보이는 것만 센다 (article.off 같은 건 인쇄에서 숨겨짐)
+// 인쇄 매체에서 보이는 것만 센다
 const 보임 = `const 보임=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){if(getComputedStyle(n).display==="none"||n.hidden)return false}return true};`;
 const 수집 = `(()=>{${보임}const 글=s=>[...document.querySelectorAll(s)].filter(보임).map(e=>e.innerText.trim()).filter(Boolean);
 return{items:[...document.querySelectorAll("#out .list>article")].filter(보임).length,failpop:글(".failpop"),fgx:글(".fgx"),rel:글(".rel:not(.fgx)"),fgxAll:document.querySelectorAll(".fgx").length}})()`;
@@ -135,6 +135,22 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
       await 인쇄후(); const 후건수 = (await 평가(수집)).items;
       확인(후건수 === 인쇄전건수, `[일반] 인쇄 뒤 건수가 ${인쇄전건수}건으로 안 돌아옴(${후건수}건)`);
     } catch (e) { 실패.push("[일반] " + e.message.split("\n")[0]); }
+
+    // 1-2) 종이 모양 (2026-12-30): 첫 쪽 머리의 조건 네 칸, 쪽마다 찍히는 글, 번호·제목·기간이 한 줄, 해설은 작은 글씨와 회색 줄. 인쇄가 끝나면 화면이 제자리로
+    if (await 내몫("종이") && 랩전용("종이 머리와 한 줄 제목")) try {
+      await 새로(); const 날짜 = v => 평가(`(()=>{const e=document.querySelector("#d");e.value=${JSON.stringify(v)};e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))})()`).then(() => 잠(1200));
+      await 검색("과속조절기"); await 날짜("20230101"); const 틀 = `[...document.querySelectorAll("#out .list>article")].slice(0,5).map(a=>[...a.children].map(e=>e.className).join()).join("|")`, 전 = await 평가(틀);
+      await 인쇄전(); const r = await 인쇄로(() => 평가(`(()=>{const $=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),a=$("#out .list>article"),l=R(a.querySelector(".label")),t=R(a.querySelector(".title")),p=R(a.querySelector(".meta .pill")),h=a.querySelector(".haefold"),px=e=>parseFloat(getComputedStyle(e).fontSize),x=document.querySelectorAll("#out .list>article>.text");
+        return {머리:$("#phead").innerText.replace(/\\s+/g," "),쪽:$("#pgs").textContent,상자:getComputedStyle($("#dateBanner")).display,한줄:Math.abs(l.bottom-t.bottom)<6&&Math.abs(p.bottom-t.bottom)<8&&t.left>l.right&&p.left>t.left,줄:getComputedStyle(h).borderLeftWidth,해설:px(h.querySelector(".haebody .text")),본문:px(a.querySelector(".text")),안내:getComputedStyle(h.querySelector("summary"),"::after").content}})()`));
+      확인(["과속조절기", "엘리베이터", "2023.1.1", "인쇄일"].every(w => r.머리.includes(w)) && /적용 조항 \d+건/.test(r.머리), "[종이] 첫 쪽 머리에 검색어·종류·기준적용일·건수·인쇄일이 다 없음: " + r.머리);
+      확인(r.쪽.includes("‘과속조절기’ 검색") && r.쪽.includes("기준적용일 2023.1.1") && r.쪽.includes("counter(page)") && r.상자 === "none", "[종이] 쪽마다 찍히는 글이 빠짐: " + r.쪽.slice(0, 160));
+      확인(r.한줄, "[종이] 번호·제목·기간이 한 줄이 아님"); 확인(r.줄 === "3px" && r.해설 < r.본문 && /참고용/.test(r.안내), `[종이] 해설이 고시 본문과 구분되지 않음: 줄 ${r.줄}, 글씨 ${r.해설}/${r.본문}`);
+      await 인쇄후(); 확인(await 평가(틀) === 전 && await 평가(`!document.querySelector("#out .hd,#out .hdm")`), "[종이] 인쇄 뒤 카드가 제자리로 안 돌아옴");
+      await 누르기("#dateBanner .tile.ex"); await 인쇄전(); const 안됨 = await 인쇄로(() => 평가(`[[...document.querySelectorAll("#out .list>article")].filter(a=>a.getClientRects().length).length,document.querySelector("#phead").innerText.replace(/\\s+/g," ")]`)); await 인쇄후();
+      확인(안됨[0] > 0 && /적용 안 되는 조항/.test(안됨[1]), `[종이] 「적용 안 됨」을 골라 인쇄하면 빈 종이: ${안됨[0]}건`);
+      // 따옴표·꺾쇠·역슬래시를 쳐도 쪽 머리 규칙이 안 깨져야 한다
+      await 날짜(""); await 검색('문"닫힘\\ </style>'); 확인(await 평가(`(()=>{const s=document.querySelector("#pgs").sheet;return s.cssRules.length===2&&/counter\\(page\\)/.test(s.cssRules[0].cssText)})()`), "[종이] 따옴표가 든 검색어에서 쪽 머리가 깨짐");
+    } catch (e) { 실패.push("[종이] " + e.message.split("\n")[0]); }
 
     // 2) 불합격 항목만: 펼친 조항 카드는 나오고, 안 펼친 칸은 숨김
     if (await 내몫("불합격만")) try {
