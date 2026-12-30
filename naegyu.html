@@ -208,9 +208,11 @@ html{scrollbar-gutter:stable} /* 스크롤 막대 자리를 늘 남겨 둔다: �
 /* 「읽던 곳」: 글 속 조를 눌러 건너뛴 뒤 읽던 자리로. 늘 그 자리에 두고 돌아갈 곳이 없으면 흐리게. 모양은 옆의 화면·글자 단추와 같게(밝은 화면에서 바탕에 묻히지 않게) (2026-12-29 찬호님) */
 .prev{gap:3px;padding-inline:11px}.prev[hidden]{display:none}.prev svg{width:14px;height:14px;margin-left:-4px}.prev:disabled{color:color-mix(in srgb,var(--sub) 40%,var(--surface));pointer-events:none}
 .indoc header{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
-.indoc .art>summary{scroll-margin-top:60px}
+html:has(>.indoc){scroll-padding-top:0} .indoc #out{--hz:calc(var(--hh,60px)/var(--fz,1))} .indoc .art,.indoc .art>summary{scroll-margin-top:var(--hz)}
+/* 펼친 조의 제목 줄은 그 조를 다 읽을 때까지 위 막대 아래에 붙어 있는다: 긴 조를 내려가도 몇 조를 보는지 알게 (2026-12-30 찬호님). --hh 는 위 막대 높이(아래 스크립트가 잰다), --fz 는 글자 크기 배율. 칸은 hidden 이면 제목이 못 붙어서 clip 으로 자른다 */
+@media screen{.indoc .card:has(>.art){overflow:clip}.indoc .art[open]>summary{position:sticky;top:calc(var(--hz) - 1px);z-index:2;background:var(--surface);box-shadow:0 1px 0 var(--line)}.indoc .bd :is(a,summary,.kt){scroll-margin-top:calc(var(--hz) + 76px)}}
 .art.here>summary{animation:here 1.8s ease-out} /* 찾아서 들어온 조문: 잠깐 물들였다가 빠진다 */
-@keyframes here{0%,45%{background:color-mix(in srgb,var(--accent) 16%,transparent)}100%{background:transparent}}
+@keyframes here{0%,45%{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}100%{background:var(--surface)}}
 @media (hover:hover) and (pointer:fine){.back:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.row:hover,.art>summary:hover,.hit:hover,.hmore:hover{background:color-mix(in srgb,var(--surface),var(--ink) 4%)}}
 .top1{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .top1 .theme{margin-top:0}
@@ -649,7 +651,7 @@ function doc(r,k,s={}){
   const ktMore=l=>l.map(t=>[t,t.scrollLeft<t.scrollWidth-t.clientWidth-4]).forEach(([t,m])=>{if(m!==t.classList.contains("ktr"))t.classList.toggle("ktr",m)}), kro=window.ResizeObserver?new ResizeObserver(l=>ktMore(l.map(x=>x.target))):null, ktSee=b=>{if(kro)b.querySelectorAll(".kt").forEach(t=>{t.addEventListener("scroll",()=>ktMore([t]),{passive:true});kro.observe(t)})}; // 옆으로 더 있는 표 표시. 크기는 그려진 뒤 한꺼번에 잰다(하나씩 재면 「모두 펼치기」가 느려짐)
   ktSee(out);
   const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=null};
-  out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(!e.open){fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
+  out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(e.open){if(e.getBoundingClientRect().top<bar.offsetHeight-1)requestAnimationFrame(()=>e.scrollIntoView({block:"start"}))}else{fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
   const find=()=>{ // 이 내규 안에서 찾기: 맞는 조문만 남기고, 맞은 줄을 제목 아래 보여 준다
@@ -672,7 +674,7 @@ function doc(r,k,s={}){
     $("#fclear").addEventListener("click",()=>{f.value="";find();f.focus()}); doc.clear=()=>{if(!f.value)return false;f.value="";find();return true} } else doc.clear=()=>false;
   show=(k,y,t0)=>{ const i=k?at(d,k):-1, e=i>=0&&out.querySelector(`details.art[data-i="${i}"]`);
     if(e){if(e.hidden)doc.clear();fill(e);if(!e.open){e.dataset.auto=1;e.open=true}}
-    if(y===undefined&&!e)return; requestAnimationFrame(()=>{ if(y!==undefined)scrollTo(0,y); if(!e)return; if(y!==undefined&&t0!==undefined)scrollBy(0,e.getBoundingClientRect().top-t0); const b=e.getBoundingClientRect(); if(y===undefined||b.bottom<0||b.top>innerHeight){ const t=e.firstElementChild;
+    if(y===undefined&&!e)return; requestAnimationFrame(()=>{ if(y!==undefined)scrollTo(0,y); if(!e)return; if(y!==undefined&&t0!==undefined)scrollBy(0,e.getBoundingClientRect().top-t0); const b=e.getBoundingClientRect(); if(y===undefined||b.bottom<0||b.top>innerHeight){ const t=e; // 위에 붙은 제목 줄은 이미 보이는 것으로 쳐서 안 움직인다 → 조 전체로 맞춘다
       if(y===undefined&&!matchMedia("(prefers-reduced-motion:reduce)").matches)setTimeout(()=>t.scrollIntoView({block:"start",behavior:"smooth"}),scrollY<10?300:0); // 새로 열면 내규 제목을 잠깐 보인 뒤 조문까지 미끄러져 간다
       else t.scrollIntoView({block:"start"}) }
     if(y===undefined){e.classList.remove("here");void e.offsetWidth;e.classList.add("here")} }) };
@@ -709,6 +711,7 @@ addEventListener("beforeprint",()=>{const a=$("#all");if(a&&!out.querySelector("
   out.querySelectorAll(".ch").forEach(h=>{const c=h.nextElementSibling;h.classList.toggle("np",!!c&&c.matches(".card")&&!c.querySelector(".art[open],:scope>.bd"))})});
 // 그림: 줄어들어 보일 때만 누를 수 있게, 못 받으면 원문 안내로
 out.addEventListener("error",e=>{const s=e.target.closest?.(".im");if(s&&cur)s.outerHTML=noPic(cur)},true);
+const bar=$("header"), barH=()=>document.documentElement.style.setProperty("--hh",bar.offsetHeight+"px"); if(window.ResizeObserver)new ResizeObserver(barH).observe(bar); // 위 막대 높이: 글자 크기나 화면 너비가 바뀌면 다시 잰다
 const top_=$("#totop"); addEventListener("scroll",()=>{top_.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
