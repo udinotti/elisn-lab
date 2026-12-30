@@ -623,6 +623,38 @@ function ties(s,id,no,bare){ // → [시작, 끝, 내규 번호, 조]
   }
   return o;
 }
+/* 별표·별지 잇기(2026-12-30 찬호님): 이 내규나 「이름」이 앞에 붙은 다른 내규에 그 번호의 별표·별지가 딱 하나 있을 때만. 앞에 다른 법·규정이 나오면 안 잇는다 */
+const BK={}, bk=t=>{const m=/^[\[［〔<]?\s*(별표|별지)\s*(?:제\s*)?(\d+)\s*호?\s*(?:의\s*(\d+))?/.exec(t||"");return m?m[1]+m[2]+(m[3]?"의"+m[3]:""):""};
+const bks=id=>BK[id]||(BK[id]=((T[id]||{}).b||[]).reduce((o,b,i)=>{const k=b.k==="x"&&bk(b.t);if(k)o[k]=k in o||!b.p.length||b.del?-1:i;return o},{}));
+function byul(s,id){
+  const o=[], N=names(); let last=null;
+  for(const m of s.matchAll(/(별표|별지)\s*(?:제\s*)?(\d+)\s*호?\s*(?:의\s*(\d+)(?!\s*[.항호목\d]|일|개))?(?:\s*호?\s*서식)?/g)){
+    const p=s.slice(0,m.index).replace(/[\[\(〔（<]\s*$/,"").trimEnd(), z=m.index+m[0].trimEnd().length; let to=id;
+    if(last&&/^(?:\s|,|및|또는|와|과|ㆍ|·|~|내지|[\]〕>)）]|[\[〔<(（])*$/.test(s.slice(last.z,m.index)))to=last.to; // 「별표 1 및 별표 2」는 앞과 같은 글
+    else { const q=/[「｢]([^「」｢｣]+)[」｣](?:\s*\([^()]*\))?$/.exec(p);
+      if(q)to=N.get(nm(q[1]))||""; else if(/(규정|규칙|지침|기준|고시|시행령|법|영|세칙|강령)(의|에서|에)?$/.test(p)&&!/(?:^|\s)이\s?(규정|규칙|지침)(의|에서|에)?$/.test(p)||/[」｣]\s*제\s?\d+조[^ ]*(\s*및)?$/.test(p))to="" }
+    last={to,z}; const i=to?bks(to)[bk(m[0])]:-1; if(i>=0)o.push([m.index,z,to,"b"+i]);
+  }
+  return o;
+}
+/* 승강기 법령·고시의 조 잇기: 「승강기 안전관리법」 제3조, 또는 이 내규가 스스로 (이하 “법”이라 한다)고 정한 말 뒤의 조. 법령·자료 화면에 있는 조만 */
+const AL={}, als=id=>{ if(AL[id])return AL[id]; const o=AL[id]={}, put=(k,v)=>{o[k]=k in o&&o[k]!==v?"":v}, ls=[], go=p=>(p||[]).forEach(x=>typeof x==="string"?ls.push(x):x.box&&go(x.box)); ((T[id]||{}).b||[]).forEach(b=>b.k==="a"&&go(b.p));
+  const Q=`\\s*[(（]\\s*이하\\s*[“"‘'「]\\s*(법|영|시행령|규칙|시행규칙)\\s*[”"’'」]\\s*이?라`;
+  for(const s of ls){ for(const m of s.matchAll(new RegExp("[「｢]([^「」｢｣]+)[」｣]"+Q,"g")))put(m[2],(L.ext||{})[nm(m[1])]||"");
+    for(const m of s.matchAll(new RegExp("같은\\s?법\\s*(시행령|시행규칙)"+Q,"g"))){const q=[...s.slice(0,m.index).matchAll(/[「｢]([^「」｢｣]+)[」｣]/g)].pop();put(m[2],q&&(L.ext||{})[nm(q[1])+m[1]]||"")}
+    for(const m of s.matchAll(/[「｢]([^「」｢｣]+)[」｣],\s*같은 법 시행령,\s*같은 법 시행규칙\s*\(이하 “법”, “시행령”, “시행규칙”이라/g))[["법",""],["시행령","시행령"],["시행규칙","시행규칙"]].forEach(([k,t])=>put(k,(L.ext||{})[nm(m[1])+t]||"")) }
+  return o };
+function lawJo(s,id){
+  if(!L.extno)return []; const o=[], A=als(id); let to="", end=0;
+  for(const m of s.matchAll(/[「｢]([^「」｢｣]+)[」｣](?:\s*[(（]\s*이하[^()（）]*[)）])?|((?:같은|동)\s?)?(법|영|시행령|규칙|시행규칙)(?=\s*제\s?\d+\s?조)|제\s?(\d+)\s?조(?:의\s?(\d+)(?!\s?[항호목\d]))?|[.。](?=\s|$)|(?:규정|규칙|지침|법률|법|시행령|고시|기준)(?=\s*제\s?\d+\s?조)/g)){
+    const a=m.index, z=a+m[0].length;
+    if(m[1]){to=(L.ext||{})[nm(m[1])]||"";end=z;continue}
+    if(m[3]){to=m[2]||/[가-힣]/.test(s[a-1]||"")?"":A[m[3]]||"";end=z;continue}
+    if(!m[4]){to="";end=z;continue}
+    const k=m[4]+(m[5]?"의"+m[5]:""); if(to&&JOIN.test(s.slice(end,a))){ if((" "+L.extno[to]+" ").includes(" "+k+" "))o.push([a,z,"@"+to,"제"+m[4]+"조"+(m[5]?"의"+m[5]:"")]);end=z } else to="";
+  }
+  return o;
+}
 let tie=null; // 지금 그리는 조각 {no, bare}. 없으면 잇지 않는다(부칙·장 머리글·삭제 줄)
 // 별표·별지 그림(원본/내규그림.json): 펼치는 조각의 그림을 차례로 [그림] 자리에 넣는다. 짝이 없으면 원문 안내
 let pics=[], picT="";
@@ -634,9 +666,9 @@ function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 
   if(re)re.lastIndex=0; const ms=re?[...s.matchAll(re)].map(m=>[m.index,m.index+m[0].length]):[];
   const put=(a,z)=>{let h="";for(const [x,y] of ms){if(y<=a||x>=z)continue;const i=Math.max(x,a),j=Math.min(y,z);h+=esc(s.slice(a,i))+`<mark>${esc(s.slice(i,j))}</mark>`;a=j}return h+esc(s.slice(a,z))};
   const ts=[...s.matchAll(AM)].map(m=>[m.index,m.index+m[0].length]); for(const m of s.matchAll(/\[그림\]/g))ts.push([m.index,m.index+4,""]);
-  if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare)); ts.sort((a,b)=>a[0]-b[0]);
+  if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare),...(tie.no?[...byul(s,r.i),...lawJo(s,r.i)]:[])); ts.sort((a,b)=>a[0]-b[0]);
   let h="",p=0; for(const [a,z,to,n] of ts){ if(a<p)continue; h+=put(p,a); p=z;
-    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="@"?`<a class="jo" href="jaryo.html#${to.slice(1)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
+    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="@"?`<a class="jo" href="jaryo.html${href(to.slice(1),n)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b[at(T[to],n)]):"")).trim()}">${put(a,z)}</a>` }
   return h+put(p,s.length);
 }
 const LV=[[/^[①-⑳㉑-㉟]/,0],[/^\d{1,2}(의\d+)?\.\s/,1],[/^[가-하]\.\s/,2],[/^\d{1,2}\)\s?/,3],[/^[가-하]\)\s?/,4],[/^(\(\d{1,2}\)|\([가-하]\))/,4],[/^[-·ㆍ∙○ㅇ◦❍□▶※*]\s/,1]];
