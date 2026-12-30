@@ -22,8 +22,20 @@ if(/iP(hone|ad|od)|Android|Mobile/i.test(navigator.userAgent)||(navigator.platfo
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23e8f3ff'/><rect x='11' y='13' width='42' height='41' rx='10' fill='%23ffe08a'/><rect x='11' y='13' width='18' height='41' rx='8' fill='%233182f6'/><rect x='35' y='13' width='18' height='41' rx='8' fill='%233182f6'/><path d='M32 4l5 5h-10z' fill='%233182f6'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 글꼴은 기다리지 않는다(2026-12-25): 글꼴 서버가 늦거나 막혀도 폰 글꼴로 먼저 그리고, 받으면 그때 바꾼다. media="print" 라야 화면 그리기를 막지 않는다 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
+<!-- 글꼴은 기다리지 않는다(2026-12-25): 글꼴 서버가 늦거나 막혀도 폰 글꼴로 먼저 그리고, 받으면 그때 바꾼다. media="print" 라야 화면 그리기를 막지 않는다.
+ 다만 전에 받아 저장해 둔 기기에서는 글꼴부터 읽고 그린다(2026-12-31 찬호님 "새로고침하면 움찔"): 저장본이 첫 그림보다 조금 늦으면 글자가 다른 글꼴로 보였다가 한꺼번에 바뀌었다. 그래도 0.3초를 넘기면 기다리지 않는다 -->
+<script>{const P="https://fonts.gstatic.com/s/notosanskr/", K="elisn-font "+(location.pathname.match(/(\w+)\.html$/)?.[1]||"index"); let 쓴=""; try{쓴=localStorage.getItem(K)||""}catch(e){} // 쓴: 이 화면이 지난번에 쓴 글꼴 조각들
+document.write(쓴.split(" ").filter(u=>/^[\w\/.-]+\.woff2$/.test(u)).map(u=>`<link rel="preload" as="font" type="font/woff2" crossorigin href="${P+u}">`).join("")
+ +`<link id="webfont" rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans+KR:wght@400;500;700;800"${쓴?"":' media="print"'}>`);
+const l=document.getElementById("webfont"); let 옴=false;
+l.addEventListener("load",()=>{ 옴=true; l.media="all"; });
+l.addEventListener("error",()=>{ try{localStorage.removeItem(K)}catch(e){} });
+if(쓴) setTimeout(()=>{ if(!옴) l.media="print" },300);
+// 글꼴을 다 읽은 뒤, 지금 판(주소 앞의 v40)의 조각 이름만 적어 둔다. 서비스 워커(sw.js)를 거쳐 받아야 저장되니 그때만
+if(navigator.serviceWorker?.controller&&window.PerformanceObserver&&document.fonts){ const a=new Set(), o=new PerformanceObserver(x=>x.getEntries().forEach(e=>{ if(e.name.startsWith(P)) a.add(e.name.slice(P.length)) }));
+ try{o.observe({type:"resource",buffered:true})}catch(e){}
+ const 적기=()=>document.fonts.ready.then(()=>setTimeout(()=>{ const all=[...a], v=(all[all.length-1]||"").split("/")[0], b=all.filter(u=>u.split("/")[0]===v).slice(0,60).join(" "); if(옴&&b&&b!==쓴) try{localStorage.setItem(K,b)}catch(e){} },200));
+ l.addEventListener("load",()=>requestAnimationFrame(적기)); addEventListener("load",()=>setTimeout(적기,1000)); }}</script>
 <style>
 /* 글꼴(Noto)이 오기 전 잠깐 쓰는 윈도우 맑은 고딕의 한글 폭을 Noto 와 같게(1.00 → 0.92) 맞춰, 글꼴이 바뀔 때 단추·줄이 안 밀리게 (2026-12-25). 맑은 고딕이 없는 기기는 그냥 지나간다 */
 @font-face{font-family:"elisn-ko";src:local("Malgun Gothic"),local("맑은 고딕"),local("MalgunGothic");font-weight:100 500;size-adjust:92%;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
