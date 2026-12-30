@@ -513,20 +513,31 @@ $("#gs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b
     const s=$("#gs"), bs=[...s.children], i=bs.findIndex(b=>+b.dataset.g===g), b=bs[(i+(dx<0?1:-1)+bs.length)%bs.length]; b.click(); scrollTo(0,0);
     const r=b.getBoundingClientRect(), q=s.getBoundingClientRect(); s.scrollBy({left:r.left+r.width/2-q.left-q.width/2,behavior:"smooth"}); },{passive:true}); }
 /* 내규에 거의 안 쓰인 일상 말 → 내규에서 쓰는 말. 찾은 곳이 NEAR 이하일 때만 권한다(핸드폰은 서식 칸 이름으로만 한 번 나와서 0곳으로 자르면 안 됨). 개정으로 짝이 안 맞게 되면 내규화면검사.js 가 잡는다 */
-const NEAR=3, ALT=[["핸드폰 스마트폰","통신보조비 휴대전화"],["핸드폰비 휴대폰비 폰비 전화비 통신비 통신요금","통신보조비"],["월급 봉급","보수 급여"],["보너스","상여금 성과급"],
+// 셋째 칸 "늘": 내규에도 더러 나오는 말이라 찾은 곳이 많아도 권한다 (산재 → 산업재해, 복장 → 근무복, 2026-12-30)
+const NEAR=3, ALT=[["관사","사택 숙소"],["산재","산업재해","늘"],["공익근무 공익요원 공익근무요원","사회복무요원"],["아이패드 갤럭시탭","태블릿PC"],["스티커","표지","늘"],["검사비 검사료","검사수수료 수수료"],["복장","근무복","늘"],
+  ["핸드폰 스마트폰","통신보조비 휴대전화"],["핸드폰비 휴대폰비 폰비 전화비 통신비 통신요금","통신보조비"],["월급 봉급","보수 급여"],["보너스","상여금 성과급"],
   ["야근 잔업 시간외근무","초과근무 연장근무"],["특근","휴일근무"],["월차 반차","연차휴가"],["연가보상 연차수당","연차휴가보상비"],["보상휴가","대체휴무"],["예비군 민방위","공가"],["시차출퇴근 탄력근무","유연근무"],
   ["경조휴가","특별휴가 경조사"],["경조금 축의금 조의금 부의금","경조사"],["시말서","경위서"],["진급","승진"],["전근","전보"],["투잡 겸업","겸직"],["무기계약직","업무직"],["희망퇴직","명예퇴직"],
   ["유류비 기름값","유류대 주유"],["톨비","통행료"],["주차비","주차료"],["회사차 관용차","업무용차량 공용차량"],["밥값 급식비","식비 식대"],["법카","법인카드"],["강의료","외부강의 사례금"],
   ["김영란법","청탁금지 부정청탁"],["뇌물","금품"],["성추행","성희롱 성폭력"],["왕따","괴롭힘"],["내부고발","공익신고 부패신고"],
   ["맞춤형복지","선택적복지 복지포인트"],["자녀학비 등록금","학자금"],["동아리","동호회"],["유니폼","근무복"],["노조","노동조합"],["패스워드","비밀번호"],["피씨","PC 컴퓨터"],["시시티브이","CCTV 영상정보처리기기"]].map(p=>p.map(x=>x.split(" ")));
-const cnt=w=>{const s=w.split(" ").map(sq);return index().reduce((n,d)=>n+(g<0||d.r.g===g?d.b.filter(b=>s.every(t=>b.s.includes(t))).length:0),0)};
-function alt(ts){ // 친 낱말만 바꿔 넣어 보고, 그래도 없으면 바꾼 낱말 하나로
+const cnt=(w,own)=>{const s=w.split(" ").map(sq),W=own?wordIn(s):()=>true;return index().reduce((n,d)=>n+(g<0||d.r.g===g?d.b.filter(b=>s.every(t=>b.s.includes(t))&&W(raw(b))).length:0),0)}; // own: 다른 낱말 속에 걸린 곳은 빼고 센다
+function alt(ts,all){ // 친 낱말만 바꿔 넣어 보고, 그래도 없으면 바꾼 낱말 하나로
   const o=new Map();
-  for(const [k,ws] of ALT)for(const w of ws){
+  for(const [k,ws,늘] of ALT)if(all||늘)for(const w of ws){
     const i=ts.findIndex(t=>k.includes(t)); if(i<0)continue;
     for(const x of [ts.map((t,j)=>j===i?w:t).join(" "),w]){const n=cnt(x);if(n){o.set(x,n);break}}
   }
   return o.size?`<div class="alt"><span>내규에서는 이렇게 써요</span>${[...o].map(([w,n])=>`<button type="button" class="qd" data-alt="${esc(w)}">${esc(w)}<i>${n}</i></button>`).join("")}</div>`:"";
+}
+/* 두 글자 말이 다른 낱말 속에 걸린 곳(「전보」↔안전보건, 「당직」↔해당 직원)은 지우지 않고 뒤로 보낸다 (2026-12-30 찬호님)
+   제 낱말로 보는 것: 띄어쓰기에 걸치지 않고, 낱말 첫머리이거나 바로 앞이 내규에 홀로도 나오는 두 글자 이상 낱말일 때(직원+전보, 연차+휴가). 「산업안」은 홀로 안 나오니 산업안전보건은 뒤로 간다 */
+const raw=b=>(b.b.no||"")+" "+(b.b.t||"")+"\n"+b.f;
+let WORDS=null; const words=()=>{ if(!WORDS){WORDS=new Set();for(const d of index()){for(const b of d.b)for(const w of raw(b).match(/[가-힣]{2,}/g)||[])WORDS.add(w)}} return WORDS };
+function wordIn(ts){
+  const R=ts.map(t=>t.replace(/\s+/g,"")).filter(t=>/^[가-힣]{2}$/.test(t)&&!sameRx(t)).map(t=>new RegExp(t,"g"));
+  return s=>R.every(r=>{ r.lastIndex=0; for(let m;m=r.exec(s);){ let i=m.index; while(i&&/[가-힣]/.test(s[i-1]))i--;
+    if(i===m.index)return true; for(let j=m.index-2;j>=i;j--)if(words().has(s.slice(j,m.index)))return true } return false });
 }
 let ask=0;
 function list(){
@@ -537,10 +548,10 @@ function list(){
     return;
   }
   if(!T){ const me=++ask; out.innerHTML=`<p class="empty">내규 본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
-  const F=sameFind(ts), own=(d,k)=>d.h.filter(b=>!b.x&&(!k||b.w)).length; // x: 덜 친 말·초성의 묶음으로만 찾은 곳 → 친 그대로 찾은 곳 뒤에 붙인다
-  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:F.t(d.n),n0:F.t0(d.n),h:d.b.filter(b=>F.b(b.s)).map(b=>{const x=!F.b0(b.s);return{...b,x,w:(x?F.b:F.b0)(b.h)}}).sort((a,b)=>a.x-b.x||b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
-    .sort((a,b)=>b.n0-a.n0||own(b,1)-own(a,1)||own(b)-own(a)||b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
-  const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
+  const F=sameFind(ts), W=wordIn(ts), own=(d,k)=>d.h.filter(b=>!b.x&&!b.l&&(!k||b.w)).length; // x: 덜 친 말·초성의 묶음으로만 찾은 곳 → 친 그대로 찾은 곳 뒤에 붙인다
+  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:F.t(d.n),n0:F.t0(d.n),n1:F.t0(d.n)&&W(d.r.n),h:d.b.filter(b=>F.b(b.s)).map(b=>{const x=!F.b0(b.s);return{...b,x,l:!x&&!W(raw(b)),w:(x?F.b:F.b0)(b.h)}}).sort((a,b)=>a.x-b.x||a.l-b.l||b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
+    .sort((a,b)=>b.n1-a.n1||own(b,1)-own(a,1)||own(b)-own(a)||b.n0-a.n0||b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
+  const tot=found.reduce((s,d)=>s+d.h.length,0), near=alt(ts,found.reduce((s,d)=>s+d.h.filter(b=>!b.l).length,0)<=NEAR);
   out.innerHTML=found.length?`<p class="say">내규 <b>${found.length}</b>개${tot?`에서 <b>${tot}</b>곳을`:"를"} 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,d.n&&!d.n0?F.re:F.re0)}${d.h.map((b,i)=>i<3?hit(d.r,b,b.x?F.reB:F.re0):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">내규 ${found.length-nshow}개 더 보기</button>`:"")
     :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 내규가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
   list.f=found; list.F=F;
@@ -717,6 +728,7 @@ top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-
 history.scrollRestoration="manual";
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
   $("#src").textContent=L.src||"";
+  const q0=new URLSearchParams(location.search).get("q"); if(q0){qi.value=q=q0.slice(0,60);$("#qclear").hidden=false} // 첫 화면 「공단 내규에서도 찾기」로 넘어온 말
   chips(); route(performance.getEntriesByType("navigation")[0]?.type==="back_forward"); },()=>{out.innerHTML=`<p class="empty">내규 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
 </script>
 
