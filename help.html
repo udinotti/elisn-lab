@@ -288,7 +288,7 @@ figure{margin:0}figcaption{margin-top:7px;font-size:13px;line-height:1.5;color:v
 <div class="wrap">
 <header>
   <div class="top1"><a class="back" id="home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN으로 돌아가기</a><div class="tm"><button type="button" class="theme" id="theme" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu"></button><div class="tmenu" id="tmenu" role="menu" aria-label="화면 모드와 글자 크기" hidden></div></div></div>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><g transform="translate(32 32) scale(1.7) translate(-12 -12)" fill="none" stroke="#1b64da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4 2.5c-.9.45-1.3 1-1.3 1.9M12 17h.01"/></g></svg><div class="bt"><h1>사용법</h1><small>사진의 번호와 아래 설명이 짝이에요</small></div></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e8f3ff"/><g transform="translate(32 32) scale(1.6) translate(-12 -12)" fill="none" stroke="#1b64da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></g></svg><div class="bt"><h1>사용법</h1><small>사진의 번호와 아래 설명이 짝이에요</small></div></div>
 </header>
 <main id="out">
 <div class="card quick1"><figure class="ph"><div class="im"><img src="images/help/01.webp" width="375" height="559" alt="비상통화를 2019년 5월 1일 기준으로 찾은 폰 화면"><i class="n" aria-hidden="true" style="left:13.24%;top:1.97%">1</i><i class="n" aria-hidden="true" style="left:3.2%;top:12.55%">2</i><i class="n" aria-hidden="true" style="left:3.2%;top:23.56%">3</i><i class="n" aria-hidden="true" style="left:5.07%;top:59.04%">4</i></div></figure><div class="qt"><ol class="lg"><li><i class="n">1</i><div><b>종류</b><span>승강기 종류를 골라요. 옆으로 밀면 더 있어요.</span></div></li><li><i class="n">2</i><div><b>찾을 말</b><span>낱말, 조항 번호, 초성 모두 돼요.</span></div></li><li><i class="n">3</i><div><b>기준적용일</b><span><b>190501</b>처럼 숫자만 적으면 돼요.</span></div></li><li><i class="n">4</i><div><b>결과</b><span>그날 적용되는 조항만 남아요.</span></div></li></ol><a class="try" href="./?q=%EB%B9%84%EC%83%81%ED%86%B5%ED%99%94&amp;d=2019.5.1">이 화면 그대로 열어 보기<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div></div>
@@ -480,10 +480,10 @@ figure{margin:0}figcaption{margin-top:7px;font-size:13px;line-height:1.5;color:v
 <script>
 const $=s=>document.querySelector(s);
 // 화면 모드: 버튼을 누르면 자동(기기 설정 따라)·밝게·어둡게 중에 고르는 메뉴가 열린다. 고른 값은 이 기기에 기억
-const THEMES=[["auto","자동","기기 설정을 따라가요.",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>'],
-  ["light","밝게","",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
-  ["dark","어둡게","",'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']];
-const svg=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${i}</svg>`;
+const THEMES=[["auto","자동","기기 설정을 따라가요.",'<circle cx="12" cy="12" r="10"/><path class="e1" d="M12 18a6 6 0 0 0 0-12z"/>'],
+  ["light","밝게","",'<circle class="e1" cx="12" cy="12" r="4"/><path class="e2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'],
+  ["dark","어둡게","",'<path class="e1" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>']];
+const svg=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg>`;
 let theme=document.documentElement.dataset.theme||"auto";
 const tmBtn=$("#theme"); // 펼침 메뉴를 여는 버튼: 공단 내규 페이지에만 있다. 기준 화면은 ☰ 메뉴 안에 늘 펼쳐 둔다
 $("#tmenu").innerHTML=(tmBtn?"":'<div role="radiogroup" aria-label="화면 모드">')+THEMES.map(([k,name,sub,icon])=>`<button type="button" role="${tmBtn?"menuitemradio":"radio"}" data-theme="${k}"${!tmBtn&&sub?` title="${sub}"`:""}>${svg(icon)}<span>${name}${tmBtn&&sub?`<small>${sub}</small>`:""}</span>${tmBtn?`<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`:""}</button>`).join("")+(tmBtn?"":"</div>")+
