@@ -482,7 +482,8 @@ function route(back){ // back: 뒤로·앞으로 온 것(popstate)이면 있음
 addEventListener("popstate",route);
 $("#prev").addEventListener("click",()=>{ if(going)return; going=true; history.back(); setTimeout(()=>{going=false},700); }); // 폰 뒤로가기와 같은 길
 addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("/")[0];if((cur?cur.i:"")!==id)route()});
-document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const t=cur&&a.closest("details.art");go(a.getAttribute("href"),t&&T?href(cur.i,key(T[cur.i],+t.dataset.i)):"",t?t.getBoundingClientRect().top:undefined)});
+document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#'],a.jo[href^='./?']");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const t=cur&&a.closest("details.art");if(a.matches(".jo[href^='./?']")){if(t&&T)history.replaceState({...history.state,y:scrollY,t:t.getBoundingClientRect().top},"",href(cur.i,key(T[cur.i],+t.dataset.i)));return} // 검사기준 화면으로 갈 때도 읽던 줄을 적어 둔다
+  e.preventDefault();go(a.getAttribute("href"),t&&T?href(cur.i,key(T[cur.i],+t.dataset.i)):"",t?t.getBoundingClientRect().top:undefined)});
 /* ELISN 에서 넘어왔으면 뒤로 가서 보던 결과 그대로, 아니면 처음 화면 */
 $("#home").addEventListener("click",e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -615,13 +616,15 @@ const fimg=(g,t)=>`<span class="im"><img src="images/naegyu/${g[0]}" width="${g[
 const prefetch=r=>{const F=L.form?.[r.i];if(!F||navigator.connection?.saveData)return;const fs=Object.values(F).flat().map(g=>"images/naegyu/"+g[0]);let k=0;const go=()=>{if(k<fs.length&&cur===r){fetch(fs[k++],{priority:"low"}).catch(()=>{}).finally(()=>setTimeout(go,300))}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,1500)}; // 보고 있는 내규의 서식 그림만 뒤에서 하나씩 받아 둔다
 const noPic=r=>`<span class="pic">그림은 원문에서 볼 수 있어요</span>`;
 const pic=r=>{const g=pics.shift();return g?`<span class="im"><img src="images/naegyu/${g[0]}" width="${g[1]}" height="${g[2]}" loading="lazy" alt="${esc(picT)} 그림"></span>`:noPic(r)};
+let RF=null; // 실무편람: 지금 그리는 질의의 [문구, 밑줄 길이, 조항 번호, 종류] (빌드가 정함, 글링크.js 2026-12-30 찬호님). 누르면 검사기준 화면에서 그 조항을 찾는다
+const rfs=s=>{ if(!RF)return []; const by=new Map(RF.map(x=>[x[0],x])), rx=new RegExp("(?:"+[...by.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.)]/g,"\\$&")).join("|")+")(?!\\d|\\.\\d)","g"); return [...s.matchAll(rx)].filter(m=>!/[\d.]/.test(s[m.index-1]||"")).map(m=>{const x=by.get(m[0]);return [m.index,m.index+x[1],"?"+(x[3]==="elev"?"":"k="+x[3]+"&")+"q="+x[2]+"&g=1",x[2]]}) };
 function inl(s,re,r){ // 찾은 말 표시는 이은 글자 경계에 걸쳐도 끊기지 않게 줄 전체에서 자리를 먼저 잡는다
   if(re)re.lastIndex=0; const ms=re?[...s.matchAll(re)].map(m=>[m.index,m.index+m[0].length]):[];
   const put=(a,z)=>{let h="";for(const [x,y] of ms){if(y<=a||x>=z)continue;const i=Math.max(x,a),j=Math.min(y,z);h+=esc(s.slice(a,i))+`<mark>${esc(s.slice(i,j))}</mark>`;a=j}return h+esc(s.slice(a,z))};
   const ts=[...s.matchAll(AM)].map(m=>[m.index,m.index+m[0].length]); for(const m of s.matchAll(/\[그림\]/g))ts.push([m.index,m.index+4,""]);
-  if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare)); ts.sort((a,b)=>a[0]-b[0]);
+  if(tie)ts.push(...ties(s,r.i,tie.no,tie.bare),...rfs(s)); ts.sort((a,b)=>a[0]-b[0]);
   let h="",p=0; for(const [a,z,to,n] of ts){ if(a<p)continue; h+=put(p,a); p=z;
-    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="@"?`<a class="jo" href="jaryo.html#${to.slice(1)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
+    h+=to===undefined?`<span class="am">${put(a,z)}</span>`:!to?pic(r):to[0]==="?"?`<a class="jo" href="./${esc(to)}" title="검사기준 ${n} 보기">${put(a,z)}</a>`:to[0]==="@"?`<a class="jo" href="jaryo.html#${to.slice(1)}" title="법령·자료에서 보기">${put(a,z)}</a>`:`<a class="jo" href="${href(to,n)}" title="${esc((to===r.i?"":byId[to].n+" ")+(n?label(T[to].b.find(x=>x.k==="a"&&x.no===n)):"")).trim()}">${put(a,z)}</a>` }
   return h+put(p,s.length);
 }
 const LV=[[/^[①-⑳㉑-㉟]/,0],[/^\d{1,2}(의\d+)?\.\s/,1],[/^[가-하]\.\s/,2],[/^\d{1,2}\)\s?/,3],[/^[가-하]\)\s?/,4],[/^(\(\d{1,2}\)|\([가-하]\))/,4],[/^[-·ㆍ∙○ㅇ◦❍□▶※*]\s/,1]];
@@ -651,7 +654,7 @@ function doc(r,k,s={}){
   card(false); out.innerHTML=head(d)+h; prefetch(r);
   const ktMore=l=>l.map(t=>[t,t.scrollLeft<t.scrollWidth-t.clientWidth-4]).forEach(([t,m])=>{if(m!==t.classList.contains("ktr"))t.classList.toggle("ktr",m)}), kro=window.ResizeObserver?new ResizeObserver(l=>ktMore(l.map(x=>x.target))):null, ktSee=b=>{if(kro)b.querySelectorAll(".kt").forEach(t=>{t.addEventListener("scroll",()=>ktMore([t]),{passive:true});kro.observe(t)})}; // 옆으로 더 있는 표 표시. 크기는 그려진 뒤 한꺼번에 잰다(하나씩 재면 「모두 펼치기」가 느려짐)
   ktSee(out);
-  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=null};
+  const fill=e=>{if(e.dataset.ok)return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";RF=b.rf||null;tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글로 보기</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=RF=null};
   out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(e.open){if(e.getBoundingClientRect().top<bar.offsetHeight-1)requestAnimationFrame(()=>e.scrollIntoView({block:"start"}))}else{fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
@@ -719,7 +722,7 @@ history.scrollRestoration="manual";
 get("data/jaryo.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
   $("#src").textContent=L.src||"참고용 자료예요. 실제 판단은 원문으로 하세요.";
   const q0=new URLSearchParams(location.search).get("q"); if(q0){qi.value=q=q0.slice(0,60);$("#qclear").hidden=false}
-  chips(); route(); },()=>{out.innerHTML=`<p class="empty">자료 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
+  chips(); route(performance.getEntriesByType("navigation")[0]?.type==="back_forward"); },()=>{out.innerHTML=`<p class="empty">자료 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
 </script>
 
 </html>
