@@ -75,7 +75,7 @@
     "page": 60
    },
    "bgimgs": [
-    "images/std/bg_j3vudk_1.png"
+    "images/std/bg_j3vudk_1.webp"
    ],
    "__k": "s|승강로 조명의 조도 기준과 조명 스위치의 기준|6.1.4.1 , 6.1.5.1|22년 제1차||j3vudk"
   },
@@ -151,13 +151,13 @@
     {
      "name": "전동기 하부 고정Plate 시공상태 불량(뒤집어 설치됨)",
      "imgs": [
-      "images/std/std-22-1-gigyedae-04.png"
+      "images/std/std-22-1-gigyedae-04.webp"
      ]
     },
     {
      "name": "전동기 하부 고정Plate 누락됨",
      "imgs": [
-      "images/std/std-22-1-gigyedae-05.png"
+      "images/std/std-22-1-gigyedae-05.webp"
      ]
     },
     {
@@ -176,7 +176,7 @@
     {
      "name": "주 로프와 기계대 간섭 및 소음 발생됨(보조 도르래측)",
      "imgs": [
-      "images/std/std-22-1-gigyedae-09.png"
+      "images/std/std-22-1-gigyedae-09.webp"
      ]
     },
     {
@@ -557,14 +557,14 @@
     "doc": "표준화 모음 25년 2차",
     "page": 17
    },
-   "image": "images/P.6.5.3.1.PNG",
+   "image": "images/P.6.5.3.1.webp",
    "bg": "피트 바닥과 카의 가장 낮은 부분 사이의 유효 수직거리 0.5 m이상이어야하나 인접한 벽에서 수평거리 0.15 m 이내에 에이프런이 있는 경우, 0.1 m 까지 유효 수직거리를 줄일 수 있습니다.\n인접한 벽과 에이프런까지의 거리를 어떻게 측정하는 지?\n※ (비교) ’22년 3차 검사방법 표준화 기타안건 12. 에이프런과 벽까지 수평거리 측정 방법 [벽간거리]\n아래 그림의 측정 방법에 따라\n- 인접한 벽에서 수평거리 0.15 m 이내에 에이프런이 있는 경우,\n- 0.1 m 까지 유효 수직거리를 줄일 수 있음",
    "bgsrc": {
     "doc": "승강기 검사방법 표준화 ver1.0",
     "page": 55
    },
    "bgimgs": [
-    "images/std/bg_1pv06dt_b1.png"
+    "images/std/bg_1pv06dt_b1.webp"
    ],
    "__k": "s|에이프런과 벽까지 수평거리 측정 방법|6.5.3.1|22년 제3차||1pv06dt"
   },
@@ -605,7 +605,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 17
    },
-   "image": "images/P.6.5.4.PNG",
+   "image": "images/P.6.5.4.webp",
    "__k": "s|승강로 하부에 위치한 공간의 보호|6.5.4|24년 제2차||102raov"
   },
   {
@@ -619,7 +619,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 19
    },
-   "image": "images/P.6.5.5.PNG",
+   "image": "images/P.6.5.5.webp",
    "bg": "균형추/평형추 주행안내 레일과 승강로 벽 사이의 틈새 0.3 m 초과하는 경우에 대한 표준화 검토 필요\n- 베이스먼트 타입의 경우, 균형추 후면을 통과하는 로프로 인하여 균형추 후면에 칸막이 설치공간 확보가 용이하지 않음\n- 종전 표준화('16.9.27.)는 [EN 81-20:2014] 5.2.5.5.1 e)를 선반영 하였으나 공간의 정의가 개정 안전기준(‘19.3.28. 시행)에 부합되지 않음",
    "bgsrc": {
     "doc": "2023년 제2차 승강기 검사방법 표준화 홈페이지 게시 자료",
@@ -793,13 +793,13 @@
     "page": 69
    },
    "bgimgs": [
-    "images/std/bg_1yuthlm_1.png",
-    "images/std/bg_1yuthlm_2.png",
-    "images/std/bg_1yuthlm_3.png",
-    "images/std/bg_1yuthlm_4.png",
-    "images/std/bg_1yuthlm_5.png",
-    "images/std/bg_1yuthlm_6.png",
-    "images/std/bg_1yuthlm_7.png"
+    "images/std/bg_1yuthlm_1.webp",
+    "images/std/bg_1yuthlm_2.webp",
+    "images/std/bg_1yuthlm_3.webp",
+    "images/std/bg_1yuthlm_4.webp",
+    "images/std/bg_1yuthlm_5.webp",
+    "images/std/bg_1yuthlm_6.webp",
+    "images/std/bg_1yuthlm_7.webp"
    ],
    "__k": "s|카 지붕 위 떠 있는 공간 피난공간 허용 여부|6.5.7.2|22년 제4차||1yuthlm"
   },
@@ -814,7 +814,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 22
    },
-   "image": "images/P.6.5.7.2.PNG",
+   "image": "images/P.6.5.7.2.webp",
    "__k": "s|카 지붕 위 보호공간 측정 시 적용 기준|6.5.7.2|23년 제2차||1oz5npj"
   },
   {
@@ -829,14 +829,14 @@
     "doc": "표준화 모음 25년 2차",
     "page": 22
    },
-   "image": "images/P.6.5.8.2.PNG",
+   "image": "images/P.6.5.8.2.webp",
    "bg": "관통형 승강기의 최하 진입층 반대쪽 에이프런 하부 공간 확보를 위한 인접한 벽보호면 등 막음조치와 관련하여 별도의 높이 기준이 없어 제조업체별 상이하게 설치",
    "bgsrc": {
     "doc": "2023년 제2차 승강기 검사방법 표준화 홈페이지 게시 자료",
     "page": 16
    },
    "bgimgs": [
-    "images/std/bg_1qlo8be_1.png"
+    "images/std/bg_1qlo8be_1.webp"
    ],
    "__k": "s|피트 벽 보호판(페이셔플레이트)의 설치 높이|6.5.8.2|23.8.1 설치 이후(23년 제2차)||1qlo8be"
   },
@@ -923,7 +923,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 23
    },
-   "image": "images/P.6.6.4.3.1.PNG",
+   "image": "images/P.6.6.4.3.1.webp",
    "bg": "안전검사 및 유지관리 시 카 지붕에서 점검 가능한 구동기 등의 높이와 제어반 위치에 대한 표준화 필요",
    "bgsrc": {
     "doc": "2023년 제2차 승강기 검사방법 표준화 홈페이지 게시 자료",
@@ -1211,9 +1211,9 @@
     "page": 4
    },
    "bgimgs": [
-    "images/std/bg_76h5j1_1.png",
-    "images/std/bg_76h5j1_2.png",
-    "images/std/bg_76h5j1_3.png"
+    "images/std/bg_76h5j1_1.webp",
+    "images/std/bg_76h5j1_2.webp",
+    "images/std/bg_76h5j1_3.webp"
    ],
    "__k": "s|승강장문 비상가이드 -2|7.5.3.2|20년 제3차||76h5j1",
    "grp": 24
@@ -1354,7 +1354,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 31
    },
-   "image": "images/P.7.10.PNG",
+   "image": "images/P.7.10.webp",
    "__k": "s|승강장문 닫힘 상태 및 잠금상태 입증 장치 - NEXT LANDING|7.10|23년 제2차||1pv06dt"
   },
   {
@@ -1433,7 +1433,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 33
    },
-   "image": "images/P.8.2.PNG",
+   "image": "images/P.8.2.webp",
    "bg": "병원용 엘리베이터 검사 시 카 크기의 적용기준\n- 「의료기기 기준규격」(식품의약품안전처 고시 제2021-3호, 2021.1.26. 일부개정)에 따라 의료기관의 환자를 위한 성인용 침대 기준규격 변경\n- 병원용 엘리베이터 카 크기에 대하여 검사기준\n· 승강기 안전기준에서 카 크기를 규정하지 않음",
    "bgsrc": {
     "doc": "승강기 검사방법 표준화 ver1.0",
@@ -1459,7 +1459,7 @@
     "page": 4
    },
    "bgimgs": [
-    "images/std/bg_1ha6myi_1.png"
+    "images/std/bg_1ha6myi_1.webp"
    ],
    "__k": "s|카 면적 - 카 내 용도 외 구조물 설치(진입방지봉 등)|8.2.1.2|23.4.17 검사 이후(24년 제1차)||1ha6myi"
   },
@@ -1811,7 +1811,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 39
    },
-   "image": "images/P.9.1.PNG",
+   "image": "images/P.9.1.webp",
    "__k": "s|플랫 벨트의 마모 및 파손 상태에 대한 기준 적용|9.1|22년 제3차||xcecpa"
   },
   {
@@ -1831,8 +1831,8 @@
     "page": 1
    },
    "bgimgs": [
-    "images/std/bg_kw64xk_1.png",
-    "images/std/bg_kw64xk_2.png"
+    "images/std/bg_kw64xk_1.webp",
+    "images/std/bg_kw64xk_2.webp"
    ],
    "__k": "s|로프의 단말처리 - 쐐기형 소켓의 U클립 체결 방식|9.2|18년 제7차||kw64xk"
   },
@@ -1854,7 +1854,7 @@
     "page": 32
    },
    "bgimgs": [
-    "images/std/bg_19ey4ns_1.png"
+    "images/std/bg_19ey4ns_1.webp"
    ],
    "__k": "s|로프의 단말처리 - 바빗채움 방식|9.2|23.3.2 허가 이후(23년 제1차)||19ey4ns"
   },
@@ -1919,7 +1919,7 @@
     "page": 5
    },
    "bgimgs": [
-    "images/std/bg_q30kiw_1.png"
+    "images/std/bg_q30kiw_1.webp"
    ],
    "__k": "s|추가적인 보호조치|9.6|23년 제2차||q30kiw"
   },
@@ -1975,7 +1975,7 @@
     "doc": "표준화 모음 25년 2차",
     "page": 41
    },
-   "image": "images/P.9.7.PNG",
+   "image": "images/P.9.7.webp",
    "__k": "s|카 하부 도르래 물체유입 보호수단(티케이엘리베이터)|9.7|17년 제10차||1uxdfjz"
   },
   {
@@ -2042,17 +2042,17 @@
     "doc": "표준화 모음 25년 2차",
     "page": 42
    },
-   "image": "images/P.9.7(2).PNG",
+   "image": "images/P.9.7(2).webp",
    "bg": "구동기 더블랩 도르래 적용시 로프 벗어남 보호 수단에 대한 자세한 예시가 필요",
    "bgsrc": {
     "doc": "2023년 제1차 승강기 검사방법 표준화 홈페이지 게시 자료[수정본]",
     "page": 22
    },
    "bgimgs": [
-    "images/std/bg_1pv06dt_1.png",
-    "images/std/bg_1pv06dt_2.png",
-    "images/std/bg_1pv06dt_3.png",
-    "images/std/bg_1pv06dt_4.png"
+    "images/std/bg_1pv06dt_1.webp",
+    "images/std/bg_1pv06dt_2.webp",
+    "images/std/bg_1pv06dt_3.webp",
+    "images/std/bg_1pv06dt_4.webp"
    ],
    "__k": "s|구동기 도르래 로프 벗어남 보호수단|9.7|23.4.17 설치/수시 이후(23년 제1차)||1pv06dt"
   },
@@ -3466,8 +3466,8 @@
     {
      "name": "보건복지부 장애인편의법 처리지침",
      "imgs": [
-      "images/std/att_szxch0_1.png",
-      "images/std/att_szxch0_2.png"
+      "images/std/att_szxch0_1.webp",
+      "images/std/att_szxch0_2.webp"
      ]
     }
    ],
@@ -4310,7 +4310,7 @@
     "page": 1,
     "item": "연번 1"
    },
-   "image": "images/KS13857.png",
+   "image": "images/KS13857.webp",
    "bg": "카 상부 도르래▪과속조절기 인장추 도르래▪균형추/평형추 도르래 커버와 로프 사이의 최소한 보호수단(nip guards) 기준 명확화",
    "bgsrc": {
     "doc": "2025년 제3차 검사방법 표준화 안건 검토결과 안내",
@@ -4733,25 +4733,25 @@
     {
      "name": "참고1 오티스 과부하감지장치 확인 매뉴얼",
      "imgs": [
-      "images/std/att_jkuxzr_otis-1.png"
+      "images/std/att_jkuxzr_otis-1.webp"
      ]
     },
     {
      "name": "참고2 티케이 과부하감지장치 확인 매뉴얼",
      "imgs": [
-      "images/std/att_jkuxzr_tk-1.png",
-      "images/std/att_jkuxzr_tk-2.png",
-      "images/std/att_jkuxzr_tk-3.png"
+      "images/std/att_jkuxzr_tk-1.webp",
+      "images/std/att_jkuxzr_tk-2.webp",
+      "images/std/att_jkuxzr_tk-3.webp"
      ]
     },
     {
      "name": "참고3 미쓰비시 과부하감지장치 확인 매뉴얼",
      "imgs": [
-      "images/std/att_jkuxzr_mitsubishi-1.png",
+      "images/std/att_jkuxzr_mitsubishi-1.webp",
       "images/std/att_jkuxzr_mitsubishi-2.jpg",
-      "images/std/att_jkuxzr_mitsubishi-3.png",
-      "images/std/att_jkuxzr_mitsubishi-4.png",
-      "images/std/att_jkuxzr_mitsubishi-5.png"
+      "images/std/att_jkuxzr_mitsubishi-3.webp",
+      "images/std/att_jkuxzr_mitsubishi-4.webp",
+      "images/std/att_jkuxzr_mitsubishi-5.webp"
      ]
     }
    ],
@@ -4770,7 +4770,7 @@
     "page": 1,
     "item": "2026-1-1"
    },
-   "image": "images/retainer.png",
+   "image": "images/retainer.webp",
    "bg": "안전기준 7.5.3.2에 따라 승강장문의 안내수단이 심한 마모나 부식 또는 충격에도 제 위치에 유지되기 위한 문이탈방지장치(Retainer)가 상부 및 하부에 설치되어야 함\n- 하지만, 하부 문이탈방지장치 설치확인에 대한 현안이슈가 발생\n(안전제도) 비상가이드 용어의 재정립 및 제도개선 필요\n(검사총괄) 제도 개선 전 현장에서 검사업무 적용 표준화 필요",
    "bgsrc": {
     "doc": "2026년 제1차 승강기 검사방법 표준화 협의체 표준화",
@@ -4832,7 +4832,7 @@
     "page": 1,
     "item": "2026-2-1"
    },
-   "image": "images/10.7.5_small.png",
+   "image": "images/10.7.5_small.webp",
    "bg": "세 번째 정밀안전검사 이후 로프브레이크 설치된 종전 화물용의 경우\n- 상승 및 하강 움직임에 대한 문열림출발방지장치(UCMP) 검사시\n- 에이프런의 길이가 승객용에 비해 짧거나 없는 경우\n- 안전기준 10.7.5 가) 수직거리 1200mm는 만족하나\n- 안전기준 10.7.5 나) 수직거리 200mm 이하는 만족하지 못하는 경우가 있음",
    "bgsrc": {
     "doc": "2026년 제2차 승강기 검사방법 표준화 협의체 표준화",
@@ -6350,7 +6350,7 @@
     "page": 16
    },
    "bgimgs": [
-    "images/std/bg_v10a_1.png"
+    "images/std/bg_v10a_1.webp"
    ]
   },
   {
@@ -7061,8 +7061,8 @@
     "page": 124
    },
    "bgimgs": [
-    "images/std/bg_v10b_1.png",
-    "images/std/bg_v10b_2.png"
+    "images/std/bg_v10b_1.webp",
+    "images/std/bg_v10b_2.webp"
    ],
    "oldkind": true,
    "etc": true
@@ -7147,7 +7147,7 @@
     "page": 14
    },
    "bgimgs": [
-    "images/std/bg_v10c_1.png"
+    "images/std/bg_v10c_1.webp"
    ]
   },
   {
@@ -7624,7 +7624,7 @@
    "src": {
     "doc": "제1차 검사 신뢰도 제고를 위한 검사기준 표준화 안내(hwp)"
    },
-   "image": "images/std/std-16-1-bimyong-sushi-01.png",
+   "image": "images/std/std-16-1-bimyong-sushi-01.webp",
    "old": true,
    "labelBy": "ELISN 연결(공단 자료엔 지금 기준 번호 없음, 본문의 번호 16.2 를 따라 붙임)",
    "__k": "s|비상용 엘리베이터 수시검사 적용범위|16.2|16년 제1차||1leitge"
