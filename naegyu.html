@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>[LAB] 공단 내규 | ELISN 승강기 검사기준 길잡이</title>
+<link rel="expect" href="#totop" blocking="render">
 <!-- 화면 모드(자동·밝게·어둡게): 고른 값을 글자 그리기 전에 먼저 적용해 깜빡이지 않게 -->
 <script>try{var m=localStorage.getItem("elisn-lab-theme");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m;var z=+localStorage.getItem("elisn-lab-fz");if(z>=0.8&&z<=1.6)document.documentElement.style.setProperty("--fz",z)}catch(e){}
 // 폰·태블릿 판단은 여기 한 곳: 그리기 전에 정해야 폰에서 인쇄 버튼이 잠깐 보였다 사라지지 않는다. S펜 갤럭시는 hover가 되는 기기로 잡혀 기기 이름으로도 본다
@@ -385,6 +386,10 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 </header>
 <main id="out" aria-live="polite"><p class="empty">불러오는 중이에요…</p></main>
 <p class="src" id="src" hidden></p>
+<script>/* 새로고침하면 자료를 읽는 동안 보던 것을 그대로 보인다: 「불러오는 중」이었다가 목록이나 글로 바뀌며 움찔하지 않게 (첫 화면과 같음, 2026-12-31). 적는 쪽은 맨 아래 */
+const KEEP=["prev","hd","crumb","home","tolist","gs","qclear","src","out"], KEEPA=["class","hidden","disabled"], KEEPN="elisn-keep naegyu"; let kept=false;
+try{ const s=performance.getEntriesByType("navigation")[0]?.type==="reload"&&JSON.parse(sessionStorage.getItem(KEEPN)||"null");
+  if(s&&s.u===location.href){ KEEP.forEach((id,i)=>{ const e=document.getElementById(id), [h,...a]=s.k[i]; if(h!==null)e.innerHTML=h; KEEPA.forEach((n,j)=>a[j]===null?e.removeAttribute(n):e.setAttribute(n,a[j])); }); document.body.classList.toggle("indoc",s.b); document.getElementById("q").value=s.q; for(const id of ["gs","out"])document.getElementById(id).inert=true; kept=true; } }catch(e){}</script>
 </div>
 <div class="fly" id="fly" hidden><a class="fhome" id="fhome" href="./" aria-label="ELISN으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>ELISN</a><button type="button" class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
 <script>
@@ -844,10 +849,19 @@ const bar=$("header"), barH=()=>document.documentElement.style.setProperty("--hh
 const top_=$("#totop"), fly=$("#fly"); addEventListener("scroll",()=>{fly.hidden=scrollY<700;const h=cur&&out.querySelector(".doc");crumb.classList.toggle("on",!!h&&h.getBoundingClientRect().bottom<50)},{passive:true});
 top_.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 history.scrollRestoration="manual";
+// 떠날 때, 새로고침하면 처음 보일 모습을 이 탭에 적어 둔다: 주소에 적힌 조만 펼친 글의 첫머리나 전체 목록. 새로고침하면 풀리는 것(분류, 친 말)이 켜져 있으면 적지 않는다
+addEventListener("pagehide",()=>{ if(kept||!L)return; try{ const q0=(new URLSearchParams(location.search).get("q")||"").slice(0,60), f=$("#f");
+  sessionStorage.removeItem(KEEPN); if(q!==q0||!cur&&g>=0||f&&f.value||!out.querySelector(".row,.art,.hit"))return;
+  const c=out.cloneNode(true), k=decodeURIComponent(location.hash.split("/")[1]||""), i=cur&&k&&T?at(T[cur.i],k):-1;
+  c.querySelectorAll(".row,.art,.hit").forEach((e,n)=>{ if(n>=60)e.remove(); });
+  c.querySelectorAll("details").forEach(e=>{ const on=+e.dataset.i===i; e.open=on; e.classList.remove("here"); if(!on&&e.matches(".art"))e.querySelector(":scope>.bd")?.remove(); });
+  const a=c.querySelector("#all"); if(a)a.textContent="모두 펼치기"; crumb.classList.remove("on");
+  const t=JSON.stringify({u:location.href,q,b:!!cur,k:KEEP.map(id=>{ const e=$("#"+id); return [id==="out"?c.innerHTML:/^(crumb|tolist|gs|src)$/.test(id)?e.innerHTML:null,...KEEPA.map(n=>e.getAttribute(n))]; })}); if(t.length<4e5)sessionStorage.setItem(KEEPN,t); }catch(e){} });
 get("data/naegyu.json").then(j=>{ L=j; L.r.forEach(r=>byId[r.i]=r);
   $("#src").textContent=L.src||"";
   const q0=new URLSearchParams(location.search).get("q"); if(q0){qi.value=q=q0.slice(0,60);$("#qclear").hidden=false} // 첫 화면 「공단 내규에서도 찾기」로 넘어온 말
-  chips(); route(performance.getEntriesByType("navigation")[0]?.type==="back_forward"); },()=>{out.innerHTML=`<p class="empty">내규 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
+  const go1=()=>{ $("#gs").inert=out.inert=kept=false; chips(); route(performance.getEntriesByType("navigation")[0]?.type==="back_forward"); };
+  if(kept&&(q||location.hash.length>1))text().then(go1,go1); else go1(); },()=>{$("#gs").inert=out.inert=false;out.innerHTML=`<p class="empty">내규 목록을 받지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>`});
 </script>
 
 </html>
