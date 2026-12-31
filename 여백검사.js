@@ -21,17 +21,21 @@ const 예외 = [
 const 누름 = s => `(()=>{const e=[...document.querySelectorAll(${JSON.stringify(s)})].find(x=>x.getBoundingClientRect().width>0);if(!e)throw new Error("누를 것이 없음 "+${JSON.stringify(s)});e.click()})()`;
 const 글누름 = 글 => `(()=>{const e=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim().startsWith(${JSON.stringify(글)})&&x.getBoundingClientRect().width);if(!e)throw new Error("누를 것이 없음 "+${JSON.stringify(글)});e.click()})()`;
 const 펼침 = `(()=>{const c={};for(const e of document.querySelectorAll('details:not([open])>summary')){if(!e.getBoundingClientRect().width)continue;const k=e.className+(e.parentElement.className||'');if((c[k]=(c[k]||0)+1)>1)continue;e.click()}})()`;
-// 장면: [이름, 주소, 누를 것들, 잴 곳]. ☰ 메뉴는 셋 중 어느 것을 골라도 쏠리지 않는지 세 번 잰다
+const 길어짐 = `(async()=>{for(let i=0;i<80&&document.documentElement.scrollHeight<innerHeight+2000;i++)await new Promise(r=>setTimeout(r,100))})()`; // 자료를 다 받아 화면이 길어질 때까지
+const 내림 = `(()=>{scrollTo({top:2000,behavior:"instant"});dispatchEvent(new Event("scroll"));document.documentElement.classList.add("떠")})()`;
+// 장면: [이름, 주소, 누를 것들, 잴 곳, 폰만]. ☰ 메뉴는 셋 중 어느 것을 골라도 쏠리지 않는지 세 번 잰다
 const 장면 = [
   ["☰ 메뉴", "", [누름("#menubtn")], "#sidemenu"], ["☰ 메뉴(밝게)", "", [누름("#menubtn"), 누름("#sidemenu [data-theme=light]")], "#sidemenu"], ["☰ 메뉴(어둡게)", "", [누름("#menubtn"), 누름("#sidemenu [data-theme=dark]")], "#sidemenu"],
   ["첫 화면", "", [], "body"], ["찾기", "?q=브레이크&d=2406", [], "body"], ["찾기 펼침", "?q=비상통화&d=2019.5.1", [펼침], "body"], ["표준화만", "?q=피트&src=s", [], "body"],
   ["의견 창", "?q=비상통화&d=2019.5.1", [누름("[data-act=report]")], "#repdlg"], ["공유 창", "", [누름("#share")], "#qrdlg"], ["시기별 비교 창", "?q=브레이크&d=2406", [글누름("시기별")], "#cmpdlg"], ["원문 창", "?q=브레이크&d=2406", [글누름("원문")], "#lawdlg"],
-  ["내규", "naegyu.html", [], "body"], ["법령", "jaryo.html", [], "body"], ["법령 안 머리줄", "jaryo.html#law", [`go("#law/"+encodeURIComponent("제28조"))`], "header"], ["내규 안 머리줄", "naegyu.html", [누름(".row"), `go(location.hash+"/b1")`], "header"], ["언제부터", "when.html", [펼침], "body"], ["사용법", "help.html", [펼침], "body"],
+  ["내규", "naegyu.html", [], "body"], ["법령", "jaryo.html", [], "body"], ["법령 안 머리줄", "jaryo.html#law", [`go("#law/"+encodeURIComponent("제28조"))`], "header"], ["내규 안 머리줄", "naegyu.html", [누름(".row"), `go(location.hash+"/b1")`], "header"], ["언제부터", "when.html", [펼침], "body"],
+  // 아래로 내려가면 오른쪽 아래에 뜨는 단추: 다른 장면에서는 글을 가려 숨기므로 여기서만 잰다(2026-12-31: 숨긴 채라 못 잡았다). 넓은 PC 의 첫 화면에는 없다
+  ...[["첫 화면", "?q=브레이크", "#totop", "폰"], ["내규", "naegyu.html", "#fly"], ["법령", "jaryo.html#law", "#totop"], ["언제부터", "when.html", "#totop"], ["사용법", "help.html", "#totop"]].map(([이름, 길, 곳, 폰만]) => [`${이름} 떠 있는 단추`, 길, [길어짐, 내림], 곳, 폰만]), ["사용법", "help.html", [펼침], "body"],
 ];
 
 // 화면 안에서 도는 코드. 모으기: 눈에 보이는 상자마다 담긴 것(줄·글·그림·안쪽 상자)의 자리를 모은다 / 재기: 사진에서 획을 찾아 틈을 낸다
 const 안 = `(()=>{
-const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}.minibar,.totop,.toast{visibility:hidden!important}';document.head.append(st);
+const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}.minibar,html:not(.떠) .totop,.toast{visibility:hidden!important}';document.head.append(st);
 const 투명=c=>/, 0\\)$|^transparent$|\\/ 0\\)$/.test(c),누르는것='button,a,summary,label,[role=button],[role=tab],[role=radio]';
 const 이름=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,3).map(c=>'.'+c).join('');
 const 보임=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})};
@@ -58,8 +62,8 @@ const 끝정함=(줄,B)=>{ // 이 줄의 오른쪽 끝이 정해져 있나: 칸 
  const c=getComputedStyle(줄),b=줄.getBoundingClientRect();if(상자(줄)&&줄!==B)return b.width>=B.getBoundingClientRect().width*2/3;const 끝=b.right-parseFloat(c.paddingRight)-parseFloat(c.borderRightWidth);const k=[...줄.children].filter(x=>보임(x)&&!흐름밖(x));if(!k.length)return false;
  const 끝것=k.filter(x=>x.getBoundingClientRect().right>=끝-1);if(!끝것.length)return false;return 끝것.some(x=>상자(x)||x.matches('svg,img')||(getComputedStyle(x).display!=='inline'&&끝정함(x,B)))};
 const 예외들=${JSON.stringify("@@")};
-window.모으기=곳=>{const R=document.querySelector(곳),L=[],본={};if(!R)return null;const W=innerWidth;
- for(const e of [R,...R.querySelectorAll('*')]){if(e===document.body||!보임(e)||e.matches('input,textarea,select,svg *,svg,img,html,.minibar *,.minibar,.totop,.toast,mark,ins,del')||!상자(e))continue;const b=e.getBoundingClientRect();if(b.width<16||b.height<16||b.left<-1||b.right>W+1)continue;
+window.모으기=곳=>{const R=document.querySelector(곳),L=[],본={},떠=document.documentElement.classList.contains('떠'),떠칸=e=>떠&&e.matches('.fly>*');if(!R)return null;const W=innerWidth;
+ for(const e of [R,...R.querySelectorAll('*')]){if(e===document.body||!보임(e)||e.matches('input,textarea,select,svg *,svg,img,html,.minibar *,.minibar,.toast,mark,ins,del')||!떠&&e.matches('.totop')||!상자(e)&&!떠칸(e))continue;let b=e.getBoundingClientRect();if(떠칸(e)){const c=getComputedStyle(e),l=parseFloat(c.borderLeftWidth),r=parseFloat(c.borderRightWidth);b=new DOMRect(b.x+l,b.y,b.width-l-r,b.height)} /* 붙은 칸은 바탕이 묶음과 같아도 하나씩, 가운데 금을 뺀 안쪽으로 */if(b.width<16||b.height<16||b.left<-1||b.right>W+1)continue;
   let 가림=false;for(let a=e.parentElement;a&&a!==R.parentElement;a=a.parentElement){const c=getComputedStyle(a);if(/auto|scroll|hidden|clip/.test(c.overflowX+c.overflowY)){const r=a.getBoundingClientRect();if(b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1){가림=true;break}}}if(가림)continue;
   if(e!==R&&e.scrollHeight>e.clientHeight+2&&/auto|scroll|hidden/.test(getComputedStyle(e).overflowY))continue; // 안에서 굴리거나 잘린 상자는 아래 끝이 없다
   const 담=담긴(e,false);if(!담.length)continue;const c=getComputedStyle(e),누=e.matches(누르는것)||(!담.some(x=>!x.획)&&담.length<=3&&b.height<=48);
@@ -106,7 +110,7 @@ async function 재기() {
         await 보내기("Page.navigate", { url: 주소 + 길 });
         let 떴 = false; for (let i = 0; i < 100 && !떴; i++) { await 잠(150); 떴 = await 평가(`document.readyState==="complete"&&(!document.querySelector("#out")||!!document.querySelector("#out *"))`).catch(() => false); }
         if (!떴) throw new Error("화면이 15초 안에 안 떴어요");
-        for (const x of 할것) { await 평가(x); await 잠(500); }
+        for (const x of 할것) { if (x === 내림) await 보내기("Page.captureScreenshot", { format: "jpeg", quality: 1 }); /* 뒤에 있는 탭은 찍을 때만 그려서, 미뤄 둔 「맨 위로」 자리 맞춤이 내린 뒤에 돌아 버린다 → 먼저 한 번 그리게 한다 */ await 평가(x); await 잠(500); }
         if (!await 평가(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,6000))]).then(()=>[...document.fonts].some(f=>f.status==="loaded"&&/Noto Sans KR/.test(f.family)))`)) throw new Error("글꼴(Noto Sans KR)을 못 받음(인터넷 확인)");
         await 평가(안); await 잠(200);
         // 찍는 사이에 화면이 움직이면 틀린 값이 나온다 → 앞뒤로 모은 자리가 똑같을 때만 쓴다
@@ -124,7 +128,7 @@ async function 재기() {
       } catch (e) { 못잼.push(`${어디}: ${e.message}`); }
       ws.close(); await fetch(`http://127.0.0.1:${포트}/json/close/${탭.id}`);
     };
-    const 일 = Object.keys(화면들).flatMap(v => 장면.filter(([, 길]) => { const f = 길.split(/[?#]/)[0]; return !f || fs.existsSync(path.join(폴더, f)); }).map(s => () => 한장면(s, v)));
+    const 일 = Object.keys(화면들).flatMap(v => 장면.filter(([, 길]) => { const f = 길.split(/[?#]/)[0]; return !f || fs.existsSync(path.join(폴더, f)); }).filter(s => !s[4] || 화면들[v][2]).map(s => () => 한장면(s, v)));
     await Promise.all(Array.from({ length: 6 }, async () => { while (일.length) await 일.shift()(); }));
   } finally { clearTimeout(시한); profileKill(프로필); 서버.close(); }
   if (덜그림) console.log(`두 장이 달라 다시 찍음 ${덜그림}번`);

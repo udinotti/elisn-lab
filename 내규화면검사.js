@@ -283,6 +283,16 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     if (process.env.재기) console.log("구분", 구분값, "별", 별값);
     확인("폰: 별만 있는 즐겨찾기 단추의 별이 가운데(0.6px 안)", Object.keys(별값).length === 3 && Object.values(별값).every(v => v && Math.abs(v[0]) <= .6 && Math.abs(v[1]) <= .6), 별값); // 자료·내규 글의 별이 1.9px 처져 있었음(2026-12-25)
     확인("입력칸이 품은 바탕과 구분됨(테두리 1.3배, 날짜 단추는 바탕 1.08배 이상)", Object.entries(구분값).every(([k, v]) => v && (k.includes(".md") ? v.바탕 >= 1.08 : v.테두리 >= 1.3)), 구분값);
+    // 찾는 동안 분류 숫자 = 그 분류를 눌렀을 때 나오는 수, 단추 자리는 그대로, 지우면 전체 수 (2026-12-31)
+    for (const [곳, u] of [["내규", 주소], ["법령·자료", 자료화면]]) for (const [기기, w, h, 폰] of [["폰", 360, 740, true], ["PC", 1280, 900, false]]) {
+      await 화면(w, h, 폰); await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); await 기다림(`!!document.querySelector("a.row")`);
+      if (!(await 평가(`typeof tally==="function"`))) { if (기기 === "폰") console.log("건너뜀(lab 전용): " + 곳 + " 분류 숫자"); continue; }
+      const v = await 평가(`(async()=>{ await text(); const bs=[...document.querySelectorAll("#gs .qd")], 수=b=>+(b.querySelector(".gn>span:not(.gh) i")||b.querySelector("i")).textContent, 자리=()=>bs.map(b=>{const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(n=>Math.round(n*4)/4).join()}).join("|"), 전=자리(), 전수=bs.map(수).join(), 틀림=[];
+        const 비슷=ALT[0][0][0]; for(const 말 of ["공가","전보","승강기","검사 신청","인터폰","ㅅㅎㄱㅊ","비상구출","제5조",비슷,"가나다라마"]){ q=말; g=-1; list(); const 단추=bs.map(수); if(자리()!==전)틀림.push(말+" 단추가 움직임");
+          bs.forEach((b,i)=>{ g=+b.dataset.g; list(); const n=out.querySelector(".empty")?0:list.f.length; if(n!==단추[i]||bs.map(수).join()!==단추.join())틀림.push(말+" "+b.dataset.g+": 단추 "+단추[i]+", 결과 "+n); if(b.classList.contains("z")!==(n===0))틀림.push(말+" 흐림") }); }
+        q=""; g=-1; list(); if(bs.map(수).join()!==전수||자리()!==전||bs.some(b=>b.classList.contains("z")))틀림.push("지운 뒤 전체 수가 아님"); return 틀림 })()`);
+      확인(`${곳} ${기기}: 찾는 동안 분류 숫자가 눌렀을 때 결과 수와 같고 단추가 안 움직임`, !v.length, v.slice(0, 5)); }
+    await 화면(390, 844, true);
     // 폰: 목록을 옆으로 밀면 옆 분류로 (2026-12-25)
     const 밀기 = async (x, y, dx, dy) => { await 보내기("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); for (let i = 1; i <= 6; i++) { await 보내기("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] }); await 잠(15); } await 보내기("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await 잠(700); };
     for (const [곳, u] of [["내규", 주소], ["법령·자료", 자료화면]]) {
@@ -305,17 +315,34 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     // 운영: 부품 절차서는 파일 대신 공단 누리집으로 잇고, 민원 편람·통신비 안내는 없다
     if (운영) { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#parts" }); await 기다림(`!!document.querySelector(".doc")`);
       const v = await 평가(`(()=>{const a=document.querySelector("#out .card:not(.doc) a.row");return{이음:a&&a.href,새창:a&&a.target,rel:a&&a.rel,수:L.r.length,남은:L.r.filter(r=>["qa","tel"].includes(r.i)).length}})()`); 확인("운영 부품 절차서는 공단 누리집으로, 내부 자료 없음", v.이음 === "https://esti.koelsa.or.kr/home/evalGuide.do" && v.새창 === "_blank" && v.rel.includes("noopener") && v.수 === 8 && !v.남은, v); }
+    // 첫 화면 맨 끝 안내는 그 말이 정말 그쪽에 있을 때만(2026-12-31): 안내가 나오면 눌러서 결과나 권하는 말이 있고, 안 나오면 없다. 다른 두 낱말에 걸쳐서만 나오는 말(「전보」↔산업안전보건법)은 없는 것으로 본다
+    const 첫주소 = 주소.replace("naegyu.html", "");
+    if (!(await 평가(`fetch(${JSON.stringify(첫주소)}).then(r=>r.text()).then(t=>t.includes('"lib/where.js"'))`))) console.log("건너뜀(lab 전용): 첫 화면 안내는 있을 때만");
+    else { const 안내 = `[...document.querySelectorAll("#out [data-wh]:not(.whw)")].map(e=>+e.dataset.wh)`, 낱말들 = [["전보", 0], ["공가"], ["관용차"], ["전근", 0], ["비상 구출구"], ["과속조절기"], ["판정지침"], ["ㅂㅅㄱㅈ"], ["6.1.8"], ["에어컨"], ["제동"], ["무지개떡"]], 가기 = async u => { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 첫주소 + u }); };
+      const 다됨 = 말 => `JSON.parse(sessionStorage.getItem("elisn-wh")||"[]").some(x=>x[0]===${JSON.stringify(말)})&&!document.querySelector("#out .whw")`, 첫치기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#q");q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 기다림(다됨(말)); return 평가(안내); };
+      await 화면(390, 844, true); const 있음 = new Map(낱말들.map(([말]) => [말, []]));
+      // 두 화면에서 그 말로 찾은 모습(결과나 권하는 말)을 먼저 적고, 첫 화면의 안내와 견준다
+      for (const [i, f] of ["jaryo", "naegyu"].entries()) { await 가기(f + ".html?q=" + encodeURIComponent("검사")); await 기다림(`!!document.querySelector(".fnd")`); for (const 말 of await 평가(`${JSON.stringify(낱말들.map(x => x[0]))}.filter(w=>{q=w;list();return !!document.querySelector(".fnd,[data-alt]")})`)) 있음.get(말).push(i); }
+      await 가기("?q=" + encodeURIComponent("검사")); await 기다림(다됨("검사"));
+      for (const [말, 걸침] of 낱말들) { const 나옴 = await 첫치기(말), 곳 = 있음.get(말); 확인(`첫 화면 「${말}」: 안내가 그 말이 있는 곳과 같음`, 나옴.join() === 곳.filter(i => i !== 걸침).join() && (걸침 === undefined || 곳.includes(걸침)), [나옴, 곳]); }
+      // 알아보는 일꾼을 못 받으면 예전처럼 둘 다 보인다(있는데 안 나오면 안 됨)
+      const { identifier } = await 보내기("Page.addScriptToEvaluateOnNewDocument", { source: `try{sessionStorage.clear()}catch(_){}{const W=Worker;Worker=function(u){return new W(/where/.test(u)?"lib/no.js":u)}}` });
+      await 가기("?q=" + encodeURIComponent("무지개떡")); await 기다림(`!!document.querySelector("#out [data-wh]")&&!document.querySelector("#out .whw")`); const 둘다 = await 평가(안내); 확인("첫 화면: 알아보지 못하면 안내 두 줄이 그대로 나옴", 둘다.join() === "0,1", 둘다);
+      await 보내기("Page.removeScriptToEvaluateOnNewDocument", { identifier }); }
     // 아래로 내려가도 ELISN 에서 보던 곳으로 바로(2026-12-30): 목록과 내규 안 둘 다. 브라우저가 첫 화면을 치운 때(unload 처리기가 있으면 되살리지 않는다)에도 보던 자리로
     if (!(await 평가(`fetch("naegyu.html").then(r=>r.text()).then(t=>t.includes('id="fhome"'))`))) console.log("건너뜀(lab 전용): 내려간 화면의 ELISN 단추");
-    else for (const [기기, w, h, 폰] of [["PC", 1280, 900, false], ["폰", 360, 740, true]]) for (const 안 of [false, true]) {
+    else for (const 답까지 of [await 평가(`fetch("./").then(r=>r.text()).then(t=>t.includes("elisn-ans"))`)]) for (const [기기, w, h, 폰] of [["PC", 1280, 900, false], ["폰", 360, 740, true]]) for (const 안 of [false, true]) {
       const 손누름 = s => 보내기("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(s)}).click()`, userGesture: true }).catch(() => { }); // 손으로 누른 것으로: 기록이 50칸 차면 크롬이 손 안 댄 화면의 칸부터 지워, 돌아갈 첫 화면이 사라진다
       await 화면(w, h, 폰); const 이름 = `${기기} ${안 ? "내규 안" : "목록"}: 아래에서 「ELISN」`, 링크 = `a[href^="naegyu.html?q"]`;
       await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", "?q=" + encodeURIComponent("전보")) }); await 기다림(`!!document.querySelector('${링크}')`); await 잠(300);
+      if (답까지) await 기다림(`!!document.querySelector("#out .near,#out .smtop")`); // 가까운 조항이 있는 긴 화면에서 떠나야, 돌아왔을 때 그 답 없이 짧게 그려 엉뚱한 자리로 가던 것(2026-12-31)이 늘 드러난다
       const 앞 = await 평가(`(()=>{addEventListener("unload",()=>{});document.querySelector('${링크}').scrollIntoView({block:"center",behavior:"instant"});return Math.round(scrollY)})()`); await 잠(100); await 손누름(링크); await 기다림(`!!document.querySelector("a.hit")`); await 잠(300);
       if (안) { await 손누름("a.hit"); await 기다림(`!!document.querySelector("#all")`); await 누름("#all"); await 잠(200); }
       const 꼴 = `(()=>{const e=document.querySelector("#fhome"),t=document.querySelector("#totop"),a=e.getBoundingClientRect(),b=t.getBoundingClientRect();return{보임:!!e.getClientRects().length,화면안:a.left>=0&&b.right<=document.documentElement.clientWidth&&b.bottom<=innerHeight,나란히:Math.abs(a.top-b.top)<1&&Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left+1,높이:Math.round(a.height),y:Math.round(scrollY)}})()`;
       await 평가("scrollTo({top:0,behavior:'instant'})"); await 잠(150); const 위 = await 평가(꼴); await 평가("scrollTo({top:2500,behavior:'instant'})"); await 잠(150); const 밑 = await 평가(꼴);
       확인(`${이름}이 내려갔을 때만 「맨 위로」와 나란히 보임`, !위.보임 && 밑.보임 && 밑.화면안 && 밑.나란히 && 밑.높이 >= 44 && 밑.y > 700, [위, 밑]);
+      // 화면을 125%·150%로 키우면 테두리가 1px 보다 가늘어진다: 테두리를 없애도 두 칸의 바탕이 위아래로 꽉 차야 한다 (2026-12-31: 마우스를 올린 칸 아래에 틈)
+      const 틈 = await 평가(`(()=>{const f=document.querySelector("#fly");f.style.borderWidth="0";const b=f.getBoundingClientRect(),v=[...f.children].flatMap(e=>{const r=e.getBoundingClientRect();return[r.top-b.top,b.bottom-r.bottom]});v.push(b.right-f.lastElementChild.getBoundingClientRect().right);f.style.borderWidth="";return v.map(x=>+x.toFixed(2))})()`); if (await 평가(`getComputedStyle(document.querySelector("#fly")).overflow==="hidden"`)) 확인(`${이름}: 화면을 키워도 칸 바탕이 꽉 참`, 틈.every(x => Math.abs(x) < .1), 틈); else console.log("건너뜀(lab 전용): 화면을 키워도 칸 바탕이 꽉 참");
       await 손누름("#fhome"); await 기다림(`!!document.querySelector('${링크}')`); await 잠(300); const 옴 = await 평가(`[location.pathname,document.querySelector("#q").value,Math.round(scrollY),history.state?.y]`);
       확인(`${이름}을 누르면 첫 화면의 보던 자리로`, 앞 > 50 && 옴[0] === "/" && 옴[1] === "전보" && Math.abs(옴[2] - 앞) <= 2 && 옴[3] == null, [앞, 옴]);
       await 보내기("Page.reload"); await 기다림(`!!document.querySelector('${링크}')`); await 잠(200); 확인(`${이름}: 돌아온 뒤 새로 고치면 맨 위에서`, await 평가("scrollY") === 0);

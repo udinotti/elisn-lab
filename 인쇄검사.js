@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), http = req
 const 폴더들 = process.argv.slice(2), 샤드환경 = process.env.ELISN_PRINT_SHARD; // 샤드환경: "i/n"(그 몫만) · "속도"(빠르기만) · "all"(전부, 디버그) · 없음(아래 지휘가 나눠 돌림)
 if (!ego) { console.log("인쇄검사 건너뜀: ego-lite 없음"); process.exit(0); }
 // 구역 → 샤드 (2026-12-04 실측으로 맞춤: 합이 비슷하게). 빠르기는 한도 시험이라 따로 마지막에 혼자
-const 몫 = {참조링크:0,종이:1,원문포커스:0,검색순서:0,합치기:1,말풍선:1,첫안내:1,날짜안내:1,불합격만:1,슬래시:1,배경:1,버튼:2,말풍선여백:2,제곱:2,폰단추:2,개정:2,인쇄건수:2,새칸:2,그림모서리:2,고르기줄:2,칩눌림:2,연관말:2,세기:0,단추움직임:1,자리색폰:0,자리색PC:3,맨위로:2,단위:2,접힌패널:3,즐겨찾기만:3,초성:3,창전환:3,그림닫기:3,이어받기:3,항목찾기:3,긴카드접기:3,천천히닫기:3,일반:3,원문전수:3,긴카드:3,표준화순서:3,빠르기:"속도"};
+const 몫 = {참조링크:0,종이:1,폰피디에프:1,원문포커스:0,검색순서:0,합치기:1,말풍선:1,첫안내:1,날짜안내:1,불합격만:1,슬래시:1,배경:1,버튼:2,말풍선여백:2,제곱:2,폰단추:2,개정:2,인쇄건수:2,새칸:2,그림모서리:2,고르기줄:2,칩눌림:2,연관말:2,세기:0,단추움직임:1,자리색폰:0,자리색PC:3,맨위로:2,단위:2,접힌패널:3,즐겨찾기만:3,초성:3,창전환:3,그림닫기:3,이어받기:3,항목찾기:3,긴카드접기:3,천천히닫기:3,일반:3,원문전수:3,긴카드:3,표준화순서:3,빠르기:"속도"};
 const 샤드수 = 4;
 if (!샤드환경) { // 지휘: 폴더마다 샤드 4개를 한꺼번에(폴더 여럿이면 전부 한꺼번에), 다 끝나면 빠르기를 폴더마다 혼자 차례로. 자식이 죽거나 요약이 없으면 실패
   (async () => {
@@ -137,7 +137,7 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
     } catch (e) { 실패.push("[일반] " + e.message.split("\n")[0]); }
 
     // 1-2) 종이 모양 (2026-12-30): 첫 쪽 머리의 조건 네 칸, 쪽마다 찍히는 글, 번호·제목·기간이 한 줄, 해설은 작은 글씨와 회색 줄. 인쇄가 끝나면 화면이 제자리로
-    if (await 내몫("종이") && 랩전용("종이 머리와 한 줄 제목")) try {
+    if (await 내몫("종이")) try {
       await 새로(); const 날짜 = v => 평가(`(()=>{const e=document.querySelector("#d");e.value=${JSON.stringify(v)};e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))})()`).then(() => 잠(1200));
       await 검색("과속조절기"); await 날짜("20230101"); const 틀 = `[...document.querySelectorAll("#out .list>article")].slice(0,5).map(a=>[...a.children].map(e=>e.className).join()).join("|")`, 전 = await 평가(틀);
       await 인쇄전(); const r = await 인쇄로(() => 평가(`(()=>{const $=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),a=$("#out .list>article"),l=R(a.querySelector(".label")),t=R(a.querySelector(".title")),p=R(a.querySelector(".meta .pill")),h=a.querySelector(".haefold"),px=e=>parseFloat(getComputedStyle(e).fontSize),x=document.querySelectorAll("#out .list>article>.text");
@@ -151,6 +151,28 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
       // 따옴표·꺾쇠·역슬래시를 쳐도 쪽 머리 규칙이 안 깨져야 한다
       await 날짜(""); await 검색('문"닫힘\\ </style>'); 확인(await 평가(`(()=>{const s=document.querySelector("#pgs").sheet;return s.cssRules.length===2&&/counter\\(page\\)/.test(s.cssRules[0].cssText)})()`), "[종이] 따옴표가 든 검색어에서 쪽 머리가 깨짐");
     } catch (e) { 실패.push("[종이] " + e.message.split("\n")[0]); }
+
+    // 1-3) 폰 「공유 → PDF로 저장」과 파일 이름(= 탭 제목) (2026-12-31): 작은 폰에서도 단추가 창 안에 보이고, 인쇄를 부를 때 전부 펼쳐 한 줄 머리까지 돼 있고, 창이 안 뜨면 다른 길을 알려 준다
+    if (await 내몫("폰피디에프")) try {
+      await 보내기("Emulation.setDeviceMetricsOverride", { width: 360, height: 640, deviceScaleFactor: 2, mobile: true }); await 보내기("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); await 새로();
+      const 제목 = () => 평가(`document.title`), 때까지 = async (식, 번 = 60) => { for (let i = 0; i < 번; i++) { if (await 평가(식)) return true; await 잠(100); } return false; };
+      const 날짜 = v => 평가(`(()=>{const e=document.querySelector("#d");e.value=${JSON.stringify(v)};e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))})()`).then(() => 잠(1000));
+      await 검색("과속조절기"); const 이름1 = await 제목(); 확인(이름1 === "ELISN 과속조절기 (모든 시기)", "[파일 이름] 날짜 없이 찾을 때: " + 이름1);
+      await 날짜("20230101"); const 이름2 = await 제목(); 확인(이름2 === "ELISN 과속조절기 (기준적용일 2023-01-01)", "[파일 이름] 날짜를 넣고 찾을 때: " + 이름2);
+      await 검색('승강로/문: "닫힘"? ' + "가나다라마바사".repeat(12)); const 이름3 = await 제목(); 확인(!/[\\/:*?"<>|]/.test(이름3) && 이름3.length < 80 && /… \(기준적용일 2023-01-01\)$/.test(이름3), "[파일 이름] 못 쓰는 글자나 긴 말: " + 이름3);
+      await 검색("과속조절기"); await 평가(`(()=>{localStorage.setItem("elisn-pdfhow","1");window.__찍음=null;window.print=()=>{const q=s=>document.querySelectorAll(s).length;window.__찍음={카드:q("#out .list>article"),머리:q("#out .hd"),접힘:q("#out details.haefold:not([open])"),창:document.querySelector("#qrdlg").open,수:+document.querySelector("#status b").textContent}};document.querySelector("#share").click()})()`);
+      확인(await 때까지(`!!document.querySelector("#qrbox img")`), "[폰 PDF] 공유 창의 QR 이 안 뜸"); await 잠(300);
+      const 칸 = await 평가(`(()=>{const b=document.querySelector("#qrpdf").getBoundingClientRect(),s=document.querySelector("#qrdlg .sheet").getBoundingClientRect();return{b:[b.left-s.left,s.right-b.right,b.height].map(Math.round),아래:Math.round(s.bottom-b.bottom),넘침:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()`);
+      확인(칸.b[2] >= 44 && Math.abs(칸.b[0] - 칸.b[1]) <= 1 && 칸.아래 >= 0 && 칸.넘침 <= 0, "[폰 PDF] 360×640 에서 「PDF로 저장」이 안 보이거나 가운데가 아님: " + JSON.stringify(칸));
+      const 누름 = async () => { await 평가(`document.querySelector("#qrpdf").click()`); await 잠(300); await 평가(`(()=>{const d=document.querySelector("#ask");if(d.open){document.querySelector("#askok").click();d.dispatchEvent(new Event("close"))}})()`); return 때까지(`!!window.__찍음`); };
+      확인(await 누름(), "[폰 PDF] 「PDF로 저장」을 눌러도 인쇄를 안 부름"); const 찍 = await 평가(`window.__찍음`);
+      확인(찍 && 찍.카드 === 찍.수 && 찍.머리 === 찍.카드 && 찍.접힘 === 0 && !찍.창, "[폰 PDF] 인쇄를 부를 때 덜 그려짐: " + JSON.stringify(찍));
+      // 인쇄 창이 안 뜨는 앱: 화면을 되돌리고 다른 길을 알려 준다. 떴으면(화면이 가려지면) 아무 말도 안 한다
+      await 평가(`document.hasFocus=()=>true`); 확인(await 때까지(`document.querySelector("#ask").open&&/안 열렸어요/.test(document.querySelector("#askmsg").textContent)`), "[폰 PDF] 인쇄 창이 안 떴는데 안내가 없음(아무 일도 없는 단추)");
+      확인(await 평가(`!document.querySelector("#out .hd")`), "[폰 PDF] 인쇄 창이 안 뜬 뒤 화면이 제자리로 안 돌아옴");
+      await 평가(`document.querySelector("#ask").close();document.querySelector("#share").click();window.__찍음=null`); await 잠(500); await 누름(); await 평가(`dispatchEvent(new Event("blur"))`); await 잠(3800);
+      확인(await 평가(`!document.querySelector("#ask").open`), "[폰 PDF] 인쇄 창이 떴는데도 안 열렸다고 함");
+    } catch (e) { 실패.push("[폰 PDF] " + e.message.split("\n")[0]); } finally { await 보내기("Emulation.setTouchEmulationEnabled", { enabled: false }); await 보내기("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await 새로(); }
 
     // 2) 불합격 항목만: 펼친 조항 카드는 나오고, 안 펼친 칸은 숨김
     if (await 내몫("불합격만")) try {
