@@ -241,6 +241,9 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 @media (min-width:700px),(hover:hover) and (pointer:fine){#gs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}}
 .say.nt{margin:0 0 10px;padding:9px 12px 10px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
 .say{font-size:13px;color:var(--muted);margin:14px 2px 0;line-height:1.6}
+/* 찾는 동안 분류 숫자는 찾은 자료 수(전체 수로 두면 「회계ㆍ재무 13」이 13개를 찾은 것처럼 읽혔다, 2026-12-31 찬호님). 폭은 전체 수일 때 그대로 두어(.gh: 안 보이는 원래 글) 치는 동안 단추가 움직이지 않는다. 0개는 흐리게 */
+.gn{display:inline-grid;justify-items:center;vertical-align:top}.gn>span{grid-area:1/1}.gn>.gh{visibility:hidden}
+.qd.z:not([aria-checked=true]){color:var(--muted)}.qd.z:not([aria-checked=true]) i{opacity:1}
 .alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0}
 .alt>span{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted)}
 .grp{margin-top:20px}
@@ -521,6 +524,9 @@ const favBtn=r=>{const on=favs().includes(r.n);return `<button type="button" cla
 const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time>${GO}</a>`;
 function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
   $("#gs").innerHTML=[["전체",L.r.length,-1],...L.g.map((x,i)=>[x,n[i],i])].map(([x,c,i])=>`<button type="button" class="qd" role="radio" aria-checked="${g===i}" data-g="${i}">${esc(x)}<i>${c}</i></button>`).join(""); fade(); }
+function tally(ns){ // ns: [전체, 분류마다…] 찾은 자료 수, 없으면 전체 수. 본문을 받는 중([])이면 숫자를 비운다
+  [...$("#gs").children].forEach((b,i)=>{ const x=esc(i?L.g[i-1]:"전체"), t=i?L.r.filter(r=>r.g===i-1).length:L.r.length, c=ns?ns[i]??"":t, w=n=>`${x}<i>${n}</i>`, h=c===t?w(t):`<span class="gn"><span class="gh" aria-hidden="true">${w(t)}</span><span>${w(c)}</span></span>`;
+    b.classList.toggle("z",c===0); if(b.innerHTML!==h)b.innerHTML=h }); }
 const fade=()=>{const s=$("#gs");s.classList.toggle("fl",s.scrollLeft>4);s.classList.toggle("fr",s.scrollLeft+s.clientWidth<s.scrollWidth-4)};
 $("#gs").addEventListener("scroll",fade,{passive:true}); addEventListener("resize",fade);
 $("#gs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;g=+b.dataset.g;nshow=20;document.querySelectorAll("#gs .qd").forEach(x=>x.setAttribute("aria-checked",x===b));b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});list()});
@@ -553,17 +559,19 @@ let ask=0;
 function list(){
   const ts=terms(); $("#qclear").hidden=!q; $("#src").hidden=!!ts.length;
   if(!ts.length){
+    tally();
     const fv=favs(), fr=g<0?L.r.filter(r=>fv.includes(r.n)):[];
     out.innerHTML=`<p class="say hd">날짜는 시행일이에요.</p>`+(fr.length?`<section class="grp favs"><h2>즐겨찾기<i>${fr.length}</i></h2><div class="card">${fr.map(r=>row(r)).join("")}</div></section>`:"")+L.g.map((x,i)=>{const rs=g<0||g===i?L.r.filter(r=>r.g===i):[];return rs.length?`<section class="grp"><h2>${esc(x)}<i>${rs.length}</i></h2><div class="card">${rs.map(r=>row(r)).join("")}</div></section>`:""}).join("");
     return;
   }
-  if(!T){ const me=++ask; out.innerHTML=`<p class="empty">본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
+  if(!T){ const me=++ask; tally([]); out.innerHTML=`<p class="empty">본문을 받는 중이에요…</p>`; text().then(()=>{if(me===ask&&!cur)list()},()=>{if(me===ask&&!cur)out.innerHTML=`<p class="empty">본문을 받지 못했어요. 인터넷을 확인하고 다시 찾아 주세요.</p>`}); return; }
   const F=sameFind(ts), own=(d,k)=>d.h.filter(b=>!b.x&&(!k||b.w)).length; // x: 덜 친 말·초성의 묶음으로만 찾은 곳 → 친 그대로 찾은 곳 뒤에 붙인다
-  const found=index().filter(d=>g<0||d.r.g===g).map(d=>({r:d.r,n:F.t(d.n),n0:F.t0(d.n),h:d.b.filter(b=>F.b(b.s)).map(b=>{const x=!F.b0(b.s);return{...b,x,w:(x?F.b:F.b0)(b.h)}}).sort((a,b)=>a.x-b.x||b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length)
+  const all=index().map(d=>({r:d.r,n:F.t(d.n),n0:F.t0(d.n),h:d.b.filter(b=>F.b(b.s)).map(b=>{const x=!F.b0(b.s);return{...b,x,w:(x?F.b:F.b0)(b.h)}}).sort((a,b)=>a.x-b.x||b.w-a.w||a.i-b.i)})).filter(d=>d.n||d.h.length), found=all.filter(d=>g<0||d.r.g===g)
     .sort((a,b)=>b.n0-a.n0||own(b,1)-own(a,1)||own(b)-own(a)||b.n-a.n||b.h.filter(x=>x.w).length-a.h.filter(x=>x.w).length||b.h.length-a.h.length);
   const tot=found.reduce((s,d)=>s+d.h.length,0), near=tot<=NEAR?alt(ts):"";
   out.innerHTML=found.length?`<p class="say">자료 <b>${found.length}</b>개${tot?`에서 <b>${tot}</b>곳을`:"를"} 찾았어요.</p>`+near+found.slice(0,nshow).map(d=>`<div class="card fnd">${row(d.r,d.n&&!d.n0?F.re:F.re0)}${d.h.map((b,i)=>i<3?hit(d.r,b,b.x?F.reB:F.re0):"").join("")}${d.h.length>3?`<button type="button" class="hmore" data-more="${d.r.i}">${d.h.length-3}곳 더 보기</button>`:""}</div>`).join("")+(found.length>nshow?`<button type="button" class="chipbtn more" id="more">자료 ${found.length-nshow}개 더 보기</button>`:"")
     :`<p class="empty">「${esc(q.trim())}」${g<0?"":` · ${esc(L.g[g])} 분류`}에서 찾은 자료가 없어요.${near?"":"<br>낱말을 줄이거나 다른 말로 찾아 보세요."}</p>`+near;
+  tally([all.length,...L.g.map((_,i)=>all.filter(d=>d.r.g===i).length)]);
   list.f=found; list.F=F;
 }
 function hit(r,b,re){
