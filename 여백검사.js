@@ -85,7 +85,7 @@ return 1})()`.replace('"@@"', () => JSON.stringify(예외.map(([s, k]) => [s, k]
 async function 재기() {
   const 서버 = http.createServer((q, r) => { let p = path.join(폴더, decodeURIComponent(q.url.split("?")[0])); if (p.endsWith(path.sep)) p += "index.html"; if (!p.startsWith(폴더) || !fs.existsSync(p) || p.endsWith("sw.js")) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": 종류[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(r); });
   await new Promise(r => 서버.listen(0, "127.0.0.1", r)); const 주소 = `http://127.0.0.1:${서버.address().port}/`;
-  const 프로필 = fs.mkdtempSync(path.join(os.tmpdir(), "elisn-여백-")), 결과 = [], 못잼 = [];
+  const 프로필 = fs.mkdtempSync(path.join(os.tmpdir(), "elisn-여백-")), 결과 = [], 못잼 = []; let 덜그림 = 0;
   spawn(브라우저, ["--headless=new", "--ego-server-name=elisn-test", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-sync", "--hide-scrollbars", "--force-device-scale-factor=3", "--remote-debugging-port=0", `--user-data-dir=${프로필}`, "about:blank"], { stdio: "ignore" });
   const 시한 = setTimeout(() => { console.error("여백검사: 4분이 넘어 멈춤"); profileKill(프로필); process.exit(1); }, 240000);
   try {
@@ -113,7 +113,9 @@ async function 재기() {
         const 틀 = 곳 === "body" ? { x: 0, y: 0, width: 너비, height: 폰 ? 2400 : 1600 } : { x: 0, y: 0, width: 너비, height: 높이 };
         let 잰 = null; for (let 번 = 0; 번 < 6 && !잰; 번++) {
           const 앞 = await 평가(`모으기(${JSON.stringify(곳)})`); if (!앞) throw new Error("잴 곳이 없음 " + 곳);
-          const 사진 = (await 보내기("Page.captureScreenshot", { format: "png", ...(곳 === "body" ? { clip: { ...틀, scale: 1 }, captureBeyondViewport: true } : {}) /* 창·머리줄은 지금 보이는 화면 그대로: 자리를 주면 문서 맨 위를 찍어, 내려간 화면에서 빈 곳을 쟀다 */ })).data, 뒤 = await 평가(`모으기(${JSON.stringify(곳)})`);
+          const 찍기 = async () => (await 보내기("Page.captureScreenshot", { format: "png", ...(곳 === "body" ? { clip: { ...틀, scale: 1 }, captureBeyondViewport: true } : {}) /* 창·머리줄은 지금 보이는 화면 그대로: 자리를 주면 문서 맨 위를 찍어, 내려간 화면에서 빈 곳을 쟀다 */ })).data;
+          const 먼저 = await 찍기(); await 잠(150); const 사진 = await 찍기(), 뒤 = await 평가(`모으기(${JSON.stringify(곳)})`);
+          if (먼저 !== 사진) { 덜그림++; await 잠(400); continue; } // 자리는 그대로인데 글자가 덜 그려진 채 찍힐 때가 있다(2026-12-31 깃허브에서 「표준화 자료만 · 30」의 오른쪽 끝이 비어 헛실패) → 이어 찍은 두 장이 똑같을 때만 잰다
           if (JSON.stringify(앞) !== JSON.stringify(뒤)) { await 잠(400); continue; }
           잰 = (await 평가(`재기(${JSON.stringify(사진)},0,0,${JSON.stringify(앞.filter(b => b.t >= 0 && b.b <= 틀.height))})`)).filter(Boolean);
         }
@@ -125,6 +127,7 @@ async function 재기() {
     const 일 = Object.keys(화면들).flatMap(v => 장면.filter(([, 길]) => { const f = 길.split(/[?#]/)[0]; return !f || fs.existsSync(path.join(폴더, f)); }).map(s => () => 한장면(s, v)));
     await Promise.all(Array.from({ length: 6 }, async () => { while (일.length) await 일.shift()(); }));
   } finally { clearTimeout(시한); profileKill(프로필); 서버.close(); }
+  if (덜그림) console.log(`두 장이 달라 다시 찍음 ${덜그림}번`);
   return { 결과, 못잼 };
 }
 
