@@ -115,8 +115,17 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 화면(390, 844, true); await 열기(); const 치기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#q");q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(300); await 기다림(`!!T&&!!document.querySelector("#out .say,#out .empty")`); };
     const 권함 = () => 평가(`[...document.querySelectorAll("[data-alt]")].map(b=>b.dataset.alt)`);
     await 치기("핸드폰"); 확인("핸드폰 → 통신보조비·휴대전화를 권함", JSON.stringify(await 권함()) === '["통신보조비","휴대전화"]', await 권함()); await 찍기("비슷한말");
-    const 안맞음 = await 평가(`ALT.flatMap(([k,w])=>[...k.filter(x=>cnt(x)>NEAR),...w.filter(x=>!cnt(x))])`); 확인("비슷한 말 짝이 내규와 맞음", !안맞음.length, 안맞음);
+    const 안맞음 = await 평가(`ALT.flatMap(([k,w,늘])=>[...k.filter(x=>!늘&&cnt(x,1)>NEAR),...w.filter(x=>!cnt(x))])`); 확인("비슷한 말 짝이 내규와 맞음", !안맞음.length, 안맞음);
     await 누름("[data-alt]"); await 잠(200); 확인("권한 말을 누르면 그 말로 찾음", await 평가(`document.querySelector("#q").value==="통신보조비"&&!!document.querySelector(".hit")&&!document.querySelector("[data-alt]")`));
+    // 두 글자 말이 다른 낱말 속에 걸린 곳은 지우지 않고 뒤로, 첫 화면에서 넘어온 말(?q=)로 바로 찾음 (2026-12-30)
+    if (!(await 평가(`typeof wordIn==="function"`))) console.log("건너뜀(lab 전용): 낱말 속에 걸린 곳 뒤로, 내규로 이어 찾기");
+    else {
+      for (const [말, 첫째] of [["전보", "직원전보지침"], ["여비", "여비규정"], ["휴가", "연차휴가 나눔 운영 지침"]]) { await 치기(말); const v = await 평가(`[list.f[0].r.n,list.f.every(d=>d.h.every((b,i)=>!i||b.x||d.h[i-1].x||d.h[i-1].l<=b.l))]`); 확인(`「${말}」 → ${첫째}이 맨 위, 낱말 속에 걸린 곳은 뒤`, v[0] === 첫째 && v[1], v); }
+      await 치기("당직"); const 당직 = await 평가(`[list.f.slice(0,3).every(d=>/(^|[^가-힣])당직/.test(raw(d.h[0]))),list.f.reduce((n,d)=>n+d.h.length,0)===cnt("당직")]`); 확인("「당직」 → 당직이 낱말로 있는 내규가 앞, 나머지도 안 지움", 당직.every(Boolean), 당직);
+      await 치기("산재"); 확인("산재 → 많이 나와도 산업재해를 권함", (await 권함()).join() === "산업재해", await 권함());
+      await 치기("관사"); 확인("관사 → 사택·숙소를 권함", (await 권함()).join() === "사택,숙소", await 권함());
+      await 열기("?q=" + encodeURIComponent("사택")); 확인("?q= 로 열면 그 말로 찾음", await 기다림(`!!document.querySelector(".hit")&&document.querySelector("#q").value==="사택"`)); await 열기();
+    }
     await 치기("노조 위원장"); 확인("여러 낱말이면 그 낱말만 바꿔 권함", (await 권함()).join() === "노동조합 위원장", await 권함());
     await 치기("출장"); 확인("많이 나오는 말에는 권하지 않음", !(await 권함()).length, await 권함());
     await 치기("가나다라마"); 확인("짝이 없는 말은 안내만", !(await 권함()).length && await 평가(`/다른 말로 찾아/.test(document.querySelector(".empty").textContent)`));
@@ -140,15 +149,20 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 평가(`{const m=document.querySelector(".im img");m.loading="eager";m.src="images/naegyu/no.webp"}`); 확인("그림을 못 받으면 원문 안내", await 기다림(`!!document.querySelector(".bx .pic")`));
     // 내규를 폰 폭에서 모두 열어 모두 펼친다: 빈 본문·옆 넘침·스크립트 오류가 없고, 이은 조는 모두 실제로 있는 조이고, 법·시행령의 조에는 걸리지 않음
     await 화면(360, 780, true); await 열기(); await 평가("text().then(()=>1)");
-    const 훑음 = await 평가(`(async()=>{const o={n:0,나쁨:[],가기:[],법:[],self:0,other:0,name:0,느림:0};for(const r of L.r){const t0=performance.now();cur=r;doc(r,"");const a=document.querySelector("#all");a?.click();o.느림=Math.max(o.느림,performance.now()-t0);o.n++;
+    const 훑음 = await 평가(`(async()=>{const o={n:0,나쁨:[],가기:[],법:[],self:0,other:0,name:0,느림:0,별:0,별틀림:[],법조:0,법조틀림:[]};for(const r of L.r){const t0=performance.now();cur=r;doc(r,"");const a=document.querySelector("#all");a?.click();o.느림=Math.max(o.느림,performance.now()-t0);o.n++;
       const bd=[...out.querySelectorAll(".bd")],빈=bd.filter(b=>!b.textContent.trim()&&!b.querySelector("img")).length;if(!r.x&&!bd.length||빈||/undefined|\\[object/.test(out.textContent)||document.documentElement.scrollWidth>innerWidth)o.나쁨.push(r.n);
-      for(const j of out.querySelectorAll(".jo:not([href^='jaryo'])")){const [i,k]=j.getAttribute("href").slice(1).split("/"),no=k&&decodeURIComponent(k);if(!byId[i]||no&&!T[i].b.some(b=>b.k==="a"&&b.no===no&&b.p.length&&!b.del))o.가기.push(r.n+" "+j.textContent);
+      for(const j of out.querySelectorAll(".jo:not([href^='jaryo'])")){const [i,k]=j.getAttribute("href").slice(1).split("/"),no=k&&decodeURIComponent(k);if(/^b\\d+$/.test(no||"")){const b=T[i]?.b[+no.slice(1)];o.별++;if(!b||b.k!=="x"||!b.p.length||b.del||bk(b.t)!==bk(j.textContent))o.별틀림.push(r.n+" "+j.textContent);continue}if(!byId[i]||no&&!T[i].b.some(b=>b.k==="a"&&b.no===no&&b.p.length&&!b.del))o.가기.push(r.n+" "+j.textContent);
         o[!no?"name":i===r.i?"self":"other"]++;if(no){const g=document.createRange();g.setStart(j.closest(".ln,td,th,.bd"),0);g.setEndBefore(j);if(!j.previousElementSibling?.matches(".jo")&&/(법|법률|시행령|대통령령|부령)[」｣]?\\s*$/.test(g.toString()))o.법.push(r.n+" "+g.toString().slice(-20)+j.textContent)}}
+      for(const j of out.querySelectorAll(".jo[href^='jaryo.html#'][href*='/']")){const [i,k]=j.getAttribute("href").split("#")[1].split("/");o.법조++;if(!(" "+L.extno[i]+" ").includes(" "+decodeURIComponent(k).replace(/^제|조/g,"")+" ")||decodeURIComponent(k)!==j.textContent.replace(/\\s/g,""))o.법조틀림.push(r.n+" "+j.textContent)}
       }cur=null;route();return o})()`);
     if (process.env.재기) console.log("훑음", 훑음);
     확인("내규를 모두 펼쳐도 빈 본문·넘침 없음", 훑음.n === 짝수.r.length && !훑음.나쁨.length, 훑음.나쁨);
     확인("이은 조는 모두 실제로 있는 조", !훑음.가기.length, 훑음.가기.slice(0, 5)); 확인("법·시행령의 조에는 잇지 않음", !훑음.법.length, 훑음.법.slice(0, 5));
     확인("이은 곳 수가 크게 줄지 않음", 훑음.self > (운영 ? 600 : 700) && 훑음.other > (운영 ? 200 : 250) && 훑음.name > (운영 ? 390 : 450), [훑음.self, 훑음.other, 훑음.name]);
+    // 별표·별지와 승강기 법령의 조 잇기 (2026-12-30, 12-31 운영에도): 같은 종류·같은 번호의 별표로만, 법령·자료에 있는 조로만
+    확인("이은 별표·별지는 번호가 같은 실제 별표·별지", !훑음.별틀림.length && (운영 || 훑음.별 > 900), [훑음.별, 훑음.별틀림.slice(0, 5)]); 확인("이은 법령 조는 법령·자료에 있는 조", !훑음.법조틀림.length && (운영 || 훑음.법조 > 90), [훑음.법조, 훑음.법조틀림.slice(0, 5)]);
+    if (!운영) { const 이음 = (이름, 글) => 평가(`(()=>{const r=L.r.find(r=>r.n===${JSON.stringify(이름)});return [...byul(${JSON.stringify(글)},r.i),...lawJo(${JSON.stringify(글)},r.i)].map(t=>(t[2]===r.i?"":(byId[t[2]]||{}).n||t[2])+" "+(t[3][0]==="b"?bk(T[t[2]].b[+t[3].slice(1)].t):t[3]))})()`), 인증 = "승강기안전부품 및 승강기의 안전인증 업무규정", 출장 = "검사 등 기술업무 출장비 지급규칙";
+      for (const [이름, 글, 답] of [[인증, "법 제11조제1항 및 시행령 제16조에 따른", "@law 제11조,@dec 제16조"], [인증, "시행규칙 제12조, 제27조 및 제28조의", "@rule 제12조,@rule 제27조,@rule 제28조"], [인증, "「산업안전보건법」 제11조에 따라", ""], [인증, "민법 제11조", ""], [출장, "별표 1의 검사출장비 외에 「여비규정」 별표 1의 숙박비", " 별표1,여비규정 별표1"], [출장, "같은 법 시행령 별표 1에 따른", ""], [출장, "별표 1의 1일 보존비용", " 별표1"]]) { const v = await 이음(이름, 글).catch(e => e.message); 확인(`잇기 보기: ${글.slice(0, 22)}`, Array.isArray(v) && v.join() === 답, v); } }
     // 본문 속 조 누르기: 같은 내규는 펼친 것을 둔 채 자리만, 다른 내규는 건너가고 뒤로·목록·Esc 가 맞게
     const 이은 = async (같은, 빼기 = "") => 평가(`(()=>{for(const r of L.r){if(r.i==="${빼기}")continue;for(const[i,b]of(T[r.i].b).entries()){if(b.k!=="a")continue;for(const x of b.p){if(typeof x!=="string")continue;const t=ties(x,r.i,b.no,true).find(t=>t[3]&&(t[2]===r.i)===${같은}&&Math.abs(T[r.i].b.findIndex(y=>y.no===t[3])-i)>3);if(t)return{i:r.i,no:b.no,to:t[2],n:t[3],h:href(t[2],t[3])}}}}})()`);
     const 안 = n => 평가(`(()=>{const e=[...out.querySelectorAll("details.art")].find(e=>e.querySelector(".no")?.textContent===${JSON.stringify(n)});const r=e?.getBoundingClientRect();return !!e&&e.open&&r.bottom>0&&r.top<innerHeight})()`);
@@ -284,9 +298,28 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     const 문구 = await 평가(`(()=>{q="ㅅㅎㄱㅊ";list();const a=out.querySelector(".say").textContent;q="";list();return{이름만:a,질의:L.r.find(r=>${운영 ? 'r.i==="law"' : "r.g===3&&r.c>=30"}).i}})()`);
     await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#" + 문구.질의 }); await 기다림(`!!document.querySelector("#f")`); await 안찾기("가나다라마"); 문구.없음 = await 평가(`document.querySelector("#fn").textContent`);
     확인("법령·자료 안내 문구", /^자료 \d+개를 찾았어요/.test(문구.이름만) && 문구.없음.includes(운영 ? "조문이 없어요" : "질의가 없어요"), 문구);
+    // 민원상담 실무편람의 조항 번호 → 검사기준의 지금 조항, 뒤로 오면 읽던 줄 (2026-12-30)
+    if (!운영) for (const [조, 번] of [["2-1", "6.5.2.1"], ["2-37", "7.2.1"]]) { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#qa/" + 조 }); const 링 = `[...document.querySelectorAll("details[open] .jo[href^='./?']")].filter(e=>e.textContent==="${번}").pop()`; await 기다림(`!!(${링})`); await 잠(900); await 평가(`(${링}).scrollIntoView({block:"center"})`); await 잠(200); const 앞자리 = await 평가(`(${링}).getBoundingClientRect().top`);
+      await 평가(`(${링}).click()`); await 기다림(`!/jaryo/.test(location.pathname)&&!!document.querySelector("#out article")`); await 잠(700); const 간 = await 평가(`(()=>{const a=[...document.querySelectorAll("#out article")].find(a=>a.getBoundingClientRect().bottom>140);return a.querySelector(".label").textContent+" "+/현재/.test(a.querySelector(".meta").textContent)})()`); await 평가("history.back()"); await 기다림(`/jaryo/.test(location.pathname)&&!!(${링})`); await 잠(600); const 뒤자리 = await 평가(`(${링}).getBoundingClientRect().top`);
+      확인(`실무편람 ${조}: ${번} 을 누르면 지금 조항, 뒤로 오면 읽던 줄`, 간 === 번 + " true" && Math.abs(앞자리 - 뒤자리) <= 2, [간, 앞자리, 뒤자리]); }
     // 운영: 부품 절차서는 파일 대신 공단 누리집으로 잇고, 민원 편람·통신비 안내는 없다
     if (운영) { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 자료화면 + "#parts" }); await 기다림(`!!document.querySelector(".doc")`);
       const v = await 평가(`(()=>{const a=document.querySelector("#out .card:not(.doc) a.row");return{이음:a&&a.href,새창:a&&a.target,rel:a&&a.rel,수:L.r.length,남은:L.r.filter(r=>["qa","tel"].includes(r.i)).length}})()`); 확인("운영 부품 절차서는 공단 누리집으로, 내부 자료 없음", v.이음 === "https://esti.koelsa.or.kr/home/evalGuide.do" && v.새창 === "_blank" && v.rel.includes("noopener") && v.수 === 8 && !v.남은, v); }
+    // 아래로 내려가도 ELISN 에서 보던 곳으로 바로(2026-12-30): 목록과 내규 안 둘 다. 브라우저가 첫 화면을 치운 때(unload 처리기가 있으면 되살리지 않는다)에도 보던 자리로
+    if (!(await 평가(`fetch("naegyu.html").then(r=>r.text()).then(t=>t.includes('id="fhome"'))`))) console.log("건너뜀(lab 전용): 내려간 화면의 ELISN 단추");
+    else for (const [기기, w, h, 폰] of [["PC", 1280, 900, false], ["폰", 360, 740, true]]) for (const 안 of [false, true]) {
+      const 손누름 = s => 보내기("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(s)}).click()`, userGesture: true }).catch(() => { }); // 손으로 누른 것으로: 기록이 50칸 차면 크롬이 손 안 댄 화면의 칸부터 지워, 돌아갈 첫 화면이 사라진다
+      await 화면(w, h, 폰); const 이름 = `${기기} ${안 ? "내규 안" : "목록"}: 아래에서 「ELISN」`, 링크 = `a[href^="naegyu.html?q"]`;
+      await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", "?q=" + encodeURIComponent("전보")) }); await 기다림(`!!document.querySelector('${링크}')`); await 잠(300);
+      const 앞 = await 평가(`(()=>{addEventListener("unload",()=>{});document.querySelector('${링크}').scrollIntoView({block:"center",behavior:"instant"});return Math.round(scrollY)})()`); await 잠(100); await 손누름(링크); await 기다림(`!!document.querySelector("a.hit")`); await 잠(300);
+      if (안) { await 손누름("a.hit"); await 기다림(`!!document.querySelector("#all")`); await 누름("#all"); await 잠(200); }
+      const 꼴 = `(()=>{const e=document.querySelector("#fhome"),t=document.querySelector("#totop"),a=e.getBoundingClientRect(),b=t.getBoundingClientRect();return{보임:!!e.getClientRects().length,화면안:a.left>=0&&b.right<=document.documentElement.clientWidth&&b.bottom<=innerHeight,나란히:Math.abs(a.top-b.top)<1&&Math.abs(a.bottom-b.bottom)<1&&a.right<=b.left+1,높이:Math.round(a.height),y:Math.round(scrollY)}})()`;
+      await 평가("scrollTo({top:0,behavior:'instant'})"); await 잠(150); const 위 = await 평가(꼴); await 평가("scrollTo({top:2500,behavior:'instant'})"); await 잠(150); const 밑 = await 평가(꼴);
+      확인(`${이름}이 내려갔을 때만 「맨 위로」와 나란히 보임`, !위.보임 && 밑.보임 && 밑.화면안 && 밑.나란히 && 밑.높이 >= 44 && 밑.y > 700, [위, 밑]);
+      await 손누름("#fhome"); await 기다림(`!!document.querySelector('${링크}')`); await 잠(300); const 옴 = await 평가(`[location.pathname,document.querySelector("#q").value,Math.round(scrollY),history.state?.y]`);
+      확인(`${이름}을 누르면 첫 화면의 보던 자리로`, 앞 > 50 && 옴[0] === "/" && 옴[1] === "전보" && Math.abs(옴[2] - 앞) <= 2 && 옴[3] == null, [앞, 옴]);
+      await 보내기("Page.reload"); await 기다림(`!!document.querySelector('${링크}')`); await 잠(200); 확인(`${이름}: 돌아온 뒤 새로 고치면 맨 위에서`, await 평가("scrollY") === 0);
+    }
     // 인쇄: 안 펼쳤으면 모두, 펼쳤으면 그것만. 단추·찾기 칸은 안 찍히고, 찍은 뒤 화면은 그대로
     await 화면(1280, 900, false); await 열기("#" + 긴.i); await 기다림(`!!document.querySelector("#f")`);
     await 평가(`window.__인쇄=[];addEventListener("beforeprint",()=>__인쇄.push({open:document.querySelectorAll("details.art[open]").length,all:document.querySelectorAll("details.art").length}))`);
@@ -295,6 +328,19 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     확인("인쇄: 안 펼쳤으면 모두 찍고 되돌림, 펼쳤으면 그것만", 인쇄[0]?.open === 인쇄[0]?.all && 뒤상태 === 0 && 인쇄[1]?.open === 1 && 쪽모두 > 쪽하나 && 쪽하나 === 1, [쪽모두, 쪽하나, 뒤상태, 인쇄]);
     await 안찾기("지급"); await 화면(718, 1000, false); await 보내기("Emulation.setEmulatedMedia", { media: "print" }); const 남음 = await 평가(`({단추:[...document.querySelectorAll("button,input,.back,.db,.tt em,#fn")].filter(e=>e.getClientRects().length&&!e.closest(".im")).map(e=>e.id||e.className||e.tagName),넘침:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);
     확인("인쇄: 단추·찾기 칸이 안 찍히고 넘치지 않음", !남음.단추.length && 남음.넘침 <= 0, 남음); await 보내기("Emulation.setEmulatedMedia", { media: "" });
+    // 폰에서 넘치는 표 (2026-12-30 「B — 짧은 표만 상자로」): 상자에 붙은 칸 이름이 정말 그 칸 위의 머리줄인지 그려진 자리로 견주고, 넓은 표는 첫 칸이 붙는지 본다
+    if (!운영) {
+      await 화면(1280, 1500, false); await 열기();
+      const 상자 = await 평가(`(async()=>{await text();const b=document.createElement("div"),틀=[];let 표=0,칸=0;b.className="bd";out.append(b);for(const [id,d] of Object.entries(T))for(const x of d.b){if(!(x.p||[]).some(v=>typeof v!=="string"))continue;b.innerHTML=parts(x.p,null,byId[id]);for(const k of b.querySelectorAll(".kt.kb")){표++;const 머=[...k.querySelectorAll("tr.kh>*")].map(c=>[c.getBoundingClientRect(),c.textContent.replace(/\\s+/g,"")]);for(const c of k.querySelectorAll("tr.kr>*")){칸++;const r=c.getBoundingClientRect(),m=(r.left+r.right)/2,말=[...new Set(머.filter(([q])=>q.left<m&&m<q.right).map(q=>q[1]))].join("·");if(말!==c.dataset.l.replace(/\\s+/g,"").replace(/^·|·$/g,""))틀.push(byId[id].n+" "+x.t+": "+c.dataset.l+" ≠ "+말)}}}b.remove();return{표,칸,틀}})()`);
+      확인("상자로 풀 표: 칸 이름이 그 칸 위의 머리줄과 같음", 상자.표 >= 20 && 상자.칸 > 200 && !상자.틀.length, { ...상자, 틀: 상자.틀.slice(0, 5) });
+      const 표보기 = async (이름, 조각, 폭) => { await 화면(폭, 844, 폭 < 600); const id = await 평가(`L.r.find(r=>r.n===${JSON.stringify(이름)}).i`); await 열기("#" + id); await 기다림(`!!document.querySelector(".art")`); await 잠(200);
+        await 평가(`(()=>{const e=[...out.querySelectorAll("details.art")].find(e=>e.textContent.includes(${JSON.stringify(조각)}));e.firstElementChild.click()})()`); await 잠(300);
+        return 평가(`(()=>{const t=out.querySelector("details[open] .kt"),c=t.querySelector(".kb .c0,tr:last-child .c0")||t.querySelector(".c0"),앞=c.getBoundingClientRect().left;t.scrollLeft=9999;const 뒤=c.getBoundingClientRect().left;return{꼴:t.className,넘침:t.scrollWidth-t.clientWidth,움직임:Math.round(Math.abs(뒤-앞)),쪽:document.documentElement.scrollWidth-innerWidth,줄:[...t.querySelectorAll("tr.kr")].map(r=>r.getBoundingClientRect().height>0).length}})()`); };
+      const 짧 = await 표보기("여비규정", "국내여비 지급표", 360); 확인("폰: 줄이 적은 표는 줄마다 상자로, 옆으로 안 넘침", /\bkc\b/.test(짧.꼴) && 짧.넘침 <= 1 && 짧.쪽 <= 0 && 짧.줄 === 2, 짧);
+      await 보내기("Emulation.setEmulatedMedia", { media: "print" }); const 찍 = await 평가(`getComputedStyle(out.querySelector("details[open] .kt table")).display+getComputedStyle(out.querySelector("details[open] .kt tr.kh")).display`); 확인("폰에서 인쇄해도 상자가 아니라 표로 찍힘", 찍 === "tabletable-row", 찍); await 보내기("Emulation.setEmulatedMedia", { media: "" });
+      const 넓 = await 표보기("사고조사장비 관리규칙", "계측장비의 관리 기준", 360); 확인("폰: 줄이 많은 표는 옆으로 밀어도 첫 칸이 붙어 있음", /\bkx ks\b/.test(넓.꼴) && 넓.넘침 > 40 && 넓.움직임 <= 2 && 넓.쪽 <= 0, 넓);
+      const 피 = await 표보기("여비규정", "국내여비 지급표", 1280); 확인("PC: 표는 그대로", !/\bk[cxs]\b/.test(피.꼴) && 피.넘침 <= 1, 피); await 화면(390, 844, true);
+    }
     확인("여기까지 스크립트 오류 없음", !오류.length, 오류.slice(0, 5));
     // 인터넷 없을 때: 한 번 본 뒤에는 서버를 꺼도 목록·본문·찾기가 됨 (서버를 끄므로 늘 맨 끝)
     const 곳 = 주소.replace("127.0.0.1", "localhost"), 가기 = async u => { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); }; // 첫 화면은 주소가 localhost 일 때만 저장 도우미를 켠다

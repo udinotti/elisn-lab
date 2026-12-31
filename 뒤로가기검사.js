@@ -234,6 +234,11 @@ else (async () => {
       if (방식 === "Esc") { for (const type of ["keyDown", "keyUp"]) await 보내기("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await 잠(600); } else await 뒤로();
       확인(`15.2 시나리오(${방식}): 한 번 더 누르면 창 닫힘·페이지 그대로·안내 없음`, !await 열림() && await 평가(`location.href.startsWith(${JSON.stringify(주소)})&&!!document.querySelector("#out article")&&document.querySelector("#toast").hidden`), await 평가(`[location.href,document.querySelector("#toast").hidden]`));
     }
+    // 원문 창 글 속 조항 링크(2026-12-30, 12-31 운영에도): 누르면 그 조항, 읽던 곳을 누르면 읽던 자리
+    if (await 평가(`fetch("index.html").then(r=>r.text()).then(t=>t.includes("const linkIn="))`)) { await 보내기("Page.navigate", { url: 주소 + "?q=8.8" }); for (let i = 0; i < 100; i++) { if (await 평가(`!!document.querySelector("#out article")`)) break; await 잠(100); } await 잠(400);
+      await 평가(`[...document.querySelectorAll("#out article")].find(a=>/2019\\.3\\.28 ~/.test(a.querySelector(".meta").textContent)).querySelector('[data-act="law"]').click()`); for (let i = 0; i < 50; i++) { if (await 평가(`!!document.querySelector("#lawbody .refbtn")`)) break; await 잠(100); }
+      const 창 = () => 평가(`[document.querySelector("#lawttl").textContent,document.querySelectorAll("#lawbody .refbtn").length,document.querySelector("#lawbody").scrollTop]`); await 평가(`{const b=document.querySelector("#lawbody");b.style.maxHeight="120px";b.scrollTop=40}`); const 앞 = await 창(), 말 = await 평가(`(()=>{const b=[...document.querySelectorAll("#lawbody .refbtn")].pop();b.click();return b.textContent})()`); await 잠(500); const 간 = await 창(); await 뒤로(); const 뒤 = await 창();
+      확인("원문 창 글 속 조항: 누르면 그 조항, 뒤로 오면 읽던 자리", 앞[1] > 0 && 간[0] === 말 && JSON.stringify(앞) === JSON.stringify(뒤), [앞, 말, 간, 뒤]); await 평가(`document.querySelector("#lawbody").style.maxHeight=""`); }
     await 보내기("Page.navigate", { url: 주소 }); await 잠(800);
     ws.close();
   } catch (e) { if (e !== 여기까지) 실패.push(e.message.split("\n")[0]); }
