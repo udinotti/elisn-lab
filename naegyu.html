@@ -579,11 +579,14 @@ function alt(ts,all){ // 친 낱말만 바꿔 넣어 보고, 그래도 없으면
 /* 두 글자 말이 다른 낱말 속에 걸린 곳(「전보」↔안전보건, 「당직」↔해당 직원)은 지우지 않고 뒤로 보낸다 (2026-12-30 찬호님)
    제 낱말로 보는 것: 띄어쓰기에 걸치지 않고, 낱말 첫머리이거나 바로 앞이 내규에 홀로도 나오는 두 글자 이상 낱말일 때(직원+전보, 연차+휴가). 「산업안」은 홀로 안 나오니 산업안전보건은 뒤로 간다 */
 const raw=b=>(b.b.no||"")+" "+(b.b.t||"")+"\n"+b.f;
-let WORDS=null; const words=()=>{ if(!WORDS){WORDS=new Set();for(const d of index()){for(const b of d.b)for(const w of raw(b).match(/[가-힣]{2,}/g)||[])WORDS.add(w)}} return WORDS };
+let ALLTX="", ALONE=new Map(); const alone=w=>{ // 내규 어디엔가 홀로 나오는 낱말인지. 낱말을 모두 미리 모으면 느린 폰에서 첫 찾기가 반 초쯤 늦어, 물을 때 그 낱말만 찾아 적어 둔다 (2026-12-31)
+  if(ALONE.has(w))return ALONE.get(w); if(!ALLTX)ALLTX="\n"+index().map(d=>d.b.map(raw).join("\n")).join("\n")+"\n"; const 글자=/[가-힣]/; let r=false;
+  for(let i=ALLTX.indexOf(w);i>=0;i=ALLTX.indexOf(w,i+1))if(!글자.test(ALLTX[i-1])&&!글자.test(ALLTX[i+w.length])){r=true;break}
+  ALONE.set(w,r); return r };
 function wordIn(ts){
   const R=ts.map(t=>t.replace(/\s+/g,"")).filter(t=>/^[가-힣]{2}$/.test(t)&&!sameRx(t)).map(t=>new RegExp(t,"g"));
   return s=>R.every(r=>{ r.lastIndex=0; for(let m;m=r.exec(s);){ let i=m.index; while(i&&/[가-힣]/.test(s[i-1]))i--;
-    if(i===m.index)return true; for(let j=m.index-2;j>=i;j--)if(words().has(s.slice(j,m.index)))return true } return false });
+    if(i===m.index)return true; for(let j=m.index-2;j>=i;j--)if(alone(s.slice(j,m.index)))return true } return false });
 }
 let ask=0;
 function list(){
@@ -751,8 +754,8 @@ function tbl(x,re,r){
   // 칸이 5개 이상인 표는 폰에서 옆으로 밀어 보게 최소 폭을 주되, 칸마다 들어 있는 글 길이로 어림해 「성명·서명」처럼 짧은 칸만 있는 서식은 화면 폭에 들어오게 한다(한 칸 3.4~5.4em)
   const occ=[],at0=[],cw=Array(cols).fill(0); x.t.forEach((rw,i)=>{let j=0;rw.forEach((c,q)=>{while(occ[i]&&occ[i][j])j++;if(!j)at0[i]=q===0;const o=c&&c.v!==undefined?c:{v:c},cs=o.cs||1,rs=o.rs||1,n=Array.isArray(o.v)?40:Math.max(...String(o.v==null?"":o.v).split("\n").map(t=>t.length));for(let a=0;a<rs;a++)for(let b=0;b<cs;b++)(occ[i+a]||(occ[i+a]=[]))[j+b]=o;if(cs===1&&j<cols)cw[j]=Math.max(cw[j],n);j+=cs})});
   const mw=Math.min(cw.reduce((s,n)=>s+Math.min(Math.max(n+1.4,3.4),5.4),0),220);
-  const K=boxable(x,occ,cols);
-  return `<div class="kt${K?" kb":""}" tabindex="0"><table${cols>4?` style="min-width:${+mw.toFixed(1)}em"`:""}>${x.t.map((rw,i)=>{const kr=K&&K.r.has(i);return `<tr${kr?' class="kr"':K&&i>=K.a&&i<K.h?' class="kh"':""}>${rw.map((c,q)=>{const o=c&&c.v!==undefined?c:{v:c},t=i<(x.h||0)?"th":"td",f=cols>4&&o.cs===cols,s=kr?cellTx(o):"",n=(o.cs||1)===1&&typeof o.v==="string"&&o.v.length>30,
+  const K=x.as?null:boxable(x,occ,cols); // as: 원문과 견줄 때까지 옛 모양 그대로 두는 표(내규다듬기.js, 운영의 국외여비 지급표)
+  return `<div class="kt${K?" kb":""}${x.as?" ka":""}" tabindex="0"><table${cols>4?` style="min-width:${+mw.toFixed(1)}em"`:""}>${x.t.map((rw,i)=>{const kr=K&&K.r.has(i);return `<tr${kr?' class="kr"':K&&i>=K.a&&i<K.h?' class="kh"':""}>${rw.map((c,q)=>{const o=c&&c.v!==undefined?c:{v:c},t=i<(x.h||0)?"th":"td",f=cols>4&&o.cs===cols,s=kr?cellTx(o):"",n=(o.cs||1)===1&&typeof o.v==="string"&&o.v.length>30,
     k=[!q&&at0[i]&&!(o.cs>=cols)?"c0":"",n?"lg":"",kr&&!q&&s.length<=20?"k1":"",kr&&!q&&s.length<2?"kn":"",kr&&s.length>70?"ll":""].filter(Boolean).join(" ");
     return `<${t}${k?` class="${k}"`:""}${kr?` data-l="${esc(K.l[q])}"`:""}${o.rs?` rowspan="${o.rs}"`:""}${o.cs?` colspan="${o.cs}"`:""}>${kr?'<div class="kv">':f?'<div class="fw">':""}${Array.isArray(o.v)?parts(o.v,re,r):cell(o.v,re,r,cols>4&&!(o.cs>1))}${kr||f?"</div>":""}</${t}>`}).join("")}</tr>`}).join("")}</table></div>`;
 }
@@ -772,7 +775,7 @@ function doc(r,k,s={}){
     h+=!b.p.length||b.del?`<div class="art off" data-i="${i}"><summary>${b.del?`<span class="no">${esc(no)}</span><span class="tt">${inl(flat(b.p)[0]||"삭제",null,r)}</span>`:tt}</summary></div>`:`<details class="art" data-i="${i}"><summary>${tt}${CV}</summary></details>`;
   });
   card(false); out.innerHTML=head(d)+h; prefetch(r);
-  const ktMore=l=>l.map(t=>[t,t.scrollLeft<t.scrollWidth-t.clientWidth-4,t.scrollLeft>1]).forEach(([t,m,s])=>{if(m!==t.classList.contains("ktr"))t.classList.toggle("ktr",m);if(s!==t.classList.contains("ksl"))t.classList.toggle("ksl",s)}), ktFit=l=>{ l=l.filter(t=>{const w=t.clientWidth;if(!w||t.kw===w)return false;t.kw=w;return !t.parentElement.closest(".kt")}); if(!l.length)return; l.forEach(t=>t.classList.remove("kc","kx","ks")); const S=l.map(t=>t.kw<560&&t.scrollWidth>t.kw+1); l.forEach((t,i)=>{if(S[i])t.classList.add(t.matches(".kb")?"kc":"kx")});
+  const ktMore=l=>l.map(t=>[t,t.scrollLeft<t.scrollWidth-t.clientWidth-4,t.scrollLeft>1]).forEach(([t,m,s])=>{if(m!==t.classList.contains("ktr"))t.classList.toggle("ktr",m);if(s!==t.classList.contains("ksl"))t.classList.toggle("ksl",s)}), ktFit=l=>{ l=l.filter(t=>{const w=t.clientWidth;if(!w||t.kw===w)return false;t.kw=w;return !t.parentElement.closest(".kt")&&!t.matches(".ka")}); if(!l.length)return; l.forEach(t=>t.classList.remove("kc","kx","ks")); const S=l.map(t=>t.kw<560&&t.scrollWidth>t.kw+1); l.forEach((t,i)=>{if(S[i])t.classList.add(t.matches(".kb")?"kc":"kx")});
     const O=l.filter((t,i)=>S[i]&&!t.matches(".kb")).map(t=>{const c=[...t.querySelectorAll(".c0")];return [t,c.length>1&&c.filter(e=>e.textContent.trim()).length>c.length/2&&Math.max(...c.map(e=>e.offsetWidth))<t.kw*.45]}); O.forEach(([t,k])=>t.classList.toggle("ks",k)) }, // 폰에서 넘치는 표를 상자나 첫 칸 붙이기로. 폭이 바뀔 때만 다시 잰다
     kro=window.ResizeObserver?new ResizeObserver(l=>{l=l.map(x=>x.target);ktFit(l);ktMore(l)}):null, ktSee=b=>{if(kro)b.querySelectorAll(".kt").forEach(t=>{t.addEventListener("scroll",()=>ktMore([t]),{passive:true});kro.observe(t)})}; // 옆으로 더 있는 표 표시. 크기는 그려진 뒤 한꺼번에 잰다(하나씩 재면 「모두 펼치기」가 느려짐)
   ktSee(out);
