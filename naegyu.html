@@ -128,7 +128,6 @@ header{background:var(--bg);padding-block:16px 14px} /* 모든 폭에서 흘러�
 .brand small b{color:var(--accent);font-weight:800}
 .brand small i{font-style:italic;font-weight:500}
 .logo{color:var(--accent);letter-spacing:-.02em;font-weight:800;margin-right:4px}
-.intro{margin:-4px 0 16px;font-size:14px;color:var(--sub);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 제목 아래 한 줄 안내: 폰에서도 한 줄 (2026-11-10) */
 /* 글자처럼 보이는 가벼운 버튼 (의견 남기기) */
 .linkbtn{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 6px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 @media (hover:hover) and (pointer:fine){.linkbtn:hover{color:var(--accent);text-decoration-color:currentColor}}
@@ -234,7 +233,9 @@ html:has(>.indoc){scroll-padding-top:0} .indoc #out{--hz:calc(var(--hh,60px)/var
 .chipbtn.primary{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .chipbtn.fav svg{width:16px;height:16px;vertical-align:-3px}.chipbtn.fav[aria-pressed=true] svg{fill:currentColor}
 .chipbtn.fav[aria-pressed=true]{background:var(--star-soft);color:var(--star);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--star)}
-@media (max-width:480px){#fav{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:43px;padding:0}#fav .favl{display:none}} /* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
+@media (max-width:480px){#fav{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:43px;padding:0}#fav .favl{display:none}}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;line-height:1.5;padding:12px 18px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)} .toast[hidden]{display:none} /* 별을 눌렀을 때 알림: ELISN 첫 화면과 같은 모양, 오른쪽 아래 단추 위로 (2027-01-01 찬호님) */
+/* 폰에서는 ELISN 카드처럼 별만: 단추 셋이 한 줄에 들어가고 켜도 줄이 안 밀린다 */
 a.chipbtn{text-decoration:none;display:inline-flex;align-items:center}
 mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;font-weight:600}
 .qd i{font-style:normal;font-weight:500;opacity:.9;margin-left:4px}
@@ -377,7 +378,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
 @media (max-width:370px){.top1{gap:6px}.crumb{font-size:12px;word-break:normal}}
-@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.fly,.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
+@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.fly,.toast,.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -388,6 +389,7 @@ mark{background:var(--mark);color:var(--ink);border-radius:4px;padding:0 1px;fon
   <div class="quick"><div class="qs" id="gs" role="radiogroup" aria-label="분류"></div></div>
   </div>
 </header>
+<div class="toast" id="toast" role="status" hidden></div>
 <main id="out" aria-live="polite"><p class="empty">불러오는 중이에요…</p></main>
 <p class="src" id="src" hidden></p>
 <script>/* 새로고침하면 자료를 읽는 동안 보던 것을 그대로 보인다: 「불러오는 중」이었다가 목록이나 글로 바뀌며 움찔하지 않게 (첫 화면과 같음, 2026-12-31). 적는 쪽은 맨 아래 */
@@ -551,6 +553,7 @@ const GO=`<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="non
 const FAV="elisn-naegyu-fav";
 const favs=()=>{try{const a=JSON.parse(localStorage.getItem(FAV));return Array.isArray(a)?a:[]}catch(_){return[]}};
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>'; // 별은 첫 화면과 같은 그림
+let toastT; const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2500)};
 const favBtn=r=>{const on=favs().includes(r.n);return `<button type="button" class="chipbtn fav" id="fav" aria-pressed="${on}" aria-label="즐겨찾기">${STAR}<span class="favl"> 즐겨찾기${on?"됨":""}</span></button>`};
 const row=(r,re)=>`<a class="row" href="${href(r.i)}"><b>${hl(r.n,re)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</b><time>${r.d}</time>${GO}</a>`;
 function chips(){ const n=L.g.map((_,i)=>L.r.filter(r=>r.g===i).length);
@@ -628,7 +631,7 @@ const label=b=>b.no?b.no+(b.t?`(${b.t})`:""):b.t||"머리글";
 out.addEventListener("click",e=>{
   const m=e.target.closest("[data-more]"); if(m){const d=list.f.find(x=>x.r.i===m.dataset.more);m.outerHTML=d.h.slice(3).map(b=>hit(d.r,b,b.x?list.F.reB:list.F.re0)).join("");return}
   const a=e.target.closest("[data-alt]"); if(a){qi.value=q=a.dataset.alt;nshow=20;list();scrollTo(0,0);qi.focus({preventScroll:true});if(matchMedia("(pointer:coarse)").matches)qi.blur();return}
-  if(e.target.closest("#fav")){const a=favs(),i=a.indexOf(cur.n);i<0?a.push(cur.n):a.splice(i,1);try{localStorage.setItem(FAV,JSON.stringify(a))}catch(_){} $("#fav").outerHTML=favBtn(cur);$("#fav").focus({preventScroll:true});return}
+  if(e.target.closest("#fav")){const a=favs(),i=a.indexOf(cur.n);i<0?a.push(cur.n):a.splice(i,1);try{localStorage.setItem(FAV,JSON.stringify(a))}catch(_){} $("#fav").outerHTML=favBtn(cur);$("#fav").focus({preventScroll:true});toast(i<0?"즐겨찾기에 넣었어요. 목록 맨 위에 모여요.":"즐겨찾기에서 뺐어요.");return}
   if(e.target.closest("#more")){nshow+=20;const y=scrollY;list();scrollTo(0,y)}
 });
 let tmr; qi.addEventListener("input",()=>{clearTimeout(tmr);$("#qclear").hidden=!qi.value;tmr=setTimeout(()=>{q=qi.value;nshow=20;list()},160)});
