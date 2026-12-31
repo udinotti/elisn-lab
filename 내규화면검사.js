@@ -137,7 +137,7 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
       const v = await 평가(`(()=>{const m=[...document.querySelectorAll(".im:not(.fm>.im) img")];return{n:m.filter(e=>e.naturalWidth===+e.getAttribute("width")&&e.naturalHeight===+e.getAttribute("height")).length,넘침:document.documentElement.scrollWidth-innerWidth,칸밖:m.filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth||r.width<100}).length}})()`);
       확인(`내규 ${i}: 그림 ${수}장이 폰 폭 안에 보임`, v.n === 수 && v.넘침 <= 0 && !v.칸밖, v);
     }
-    // 서식 원문 그림(2026-12-18): 펼치기 전에도 그 내규의 서식 그림을 뒤에서 받아 두고, 펼치면 그림이 먼저·옮긴 글은 접힌 「글로 보기」 안
+    // 서식 원문 그림(2026-12-18): 펼치기 전에도 그 내규의 서식 그림을 뒤에서 받아 두고, 펼치면 그림이 먼저·옮긴 글은 접힌 「글자로 보기 · 복사」 안
     { const 서식 = 짝수.form["1582"], 수 = Object.values(서식).flat().length; await 열기("#1582"); await 기다림(`!!document.querySelector(".art")`);
       const 받음 = async () => new Set(받은그림.filter(u => u.includes("images/naegyu/1582-f"))).size; for (let k = 0; k < 40 && await 받음() < 수; k++) await 잠(500);
       확인("서식 그림: 펼치기 전에 뒤에서 받아 둠", await 받음() >= 수, await 받음()); 
