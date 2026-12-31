@@ -53,7 +53,7 @@ else (async () => {
     let 첫 = null;
     for (const q of ["", "16.1.5", "16.1", "점검운전", "16.2"]) {
       if (q) { await 평가(`(()=>{const i=document.querySelector("#q");i.value=${JSON.stringify(q)};i.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(900); }
-      첫 = await 평가(`(async()=>{ for(const b of document.querySelectorAll('#out button[data-ref^="c"]')){ b.click(); await new Promise(r=>setTimeout(r,150)); const n=document.querySelectorAll("#lawbody .csl").length; if(n>=1) return {t:document.querySelector("#lawttl").textContent,n}; document.querySelector("#lawdlg").close(); await new Promise(r=>setTimeout(r,150)); } return null; })()`);
+      첫 = await 평가(`(async()=>{ for(const b of document.querySelectorAll('#out :is(button,.refbtn:not([data-rg]))[data-ref^="c"]')){ b.click(); await new Promise(r=>setTimeout(r,150)); const n=document.querySelectorAll("#lawbody .csl").length; if(n>=1) return {t:document.querySelector("#lawttl").textContent,n}; document.querySelector("#lawdlg").close(); await new Promise(r=>setTimeout(r,150)); } return null; })()`);
       if (첫) break;
     }
     await 잠(300);
@@ -85,8 +85,8 @@ else (async () => {
     fs.mkdirSync(path.dirname(사진), { recursive: true });
     fs.writeFileSync(사진, Buffer.from((await 보내기("Page.captureScreenshot", { format: "png" })).data, "base64"));
     // 닫기 버튼으로 닫으면 쌓인 기록이 정리되어 다시 뒤로가기 안내가 뜨는지
-    await 평가(`document.querySelector("#toast").hidden=true; document.querySelector("#out button[data-ref^='c']").click()`); await 잠(300);
-    if (!await 열림()) await 평가(`document.querySelector("#out button[data-ref^='c']")?.click()`);
+    await 평가(`document.querySelector("#toast").hidden=true; document.querySelector("#out :is(button,.refbtn:not([data-rg]))[data-ref^='c']").click()`); await 잠(300);
+    if (!await 열림()) await 평가(`document.querySelector("#out :is(button,.refbtn:not([data-rg]))[data-ref^='c']")?.click()`);
     await 누름(); await 평가(`document.querySelector("#lawclose").click()`); await 잠(500);
     확인("닫기 버튼 뒤: 창 닫힘·앱 그대로", !await 열림() && await 평가(`location.href`) === 주소0);
     if (단추있음) 확인("닫기 버튼 뒤: 읽던 곳 단추가 흐림으로 돌아감", await 평가(`document.querySelector("#lawback").disabled`));
@@ -96,7 +96,7 @@ else (async () => {
     const 클릭 = async sel => { const r = await 평가(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; e.scrollIntoView({block:"center"}); const r=e.getBoundingClientRect(); return [r.left+Math.min(r.width/2,40), r.top+r.height/2]})()`); if (!r) return false; for (const type of ["mousePressed", "mouseReleased"]) await 보내기("Input.dispatchMouseEvent", { type, x: r[0], y: r[1], button: "left", clickCount: 1 }); await 잠(200); return true; };
     const 검색 = async q => { await 클릭("#q"); await 평가(`(()=>{const i=document.querySelector("#q");i.value=${JSON.stringify(q)};i.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(450); };
     const 키 = async key => { for (const type of ["keyDown", "keyUp"]) await 보내기("Input.dispatchKeyEvent", { type, key, code: key === "Escape" ? "Escape" : undefined, windowsVirtualKeyCode: key === "Escape" ? 27 : 0 }); await 잠(250); };
-    const 창열기 = async (아래조항) => { for (const q of ["", "16.1.5", "16.1", "점검운전", "16.2"]) { if (q) await 검색(q); if (await 열림()) return true; if (await 클릭("#out button[data-ref^='c']")) { await 잠(300); if (await 열림() && (!아래조항 || await 평가(`!!document.querySelector("#lawbody .csl")`))) return true; if (await 열림()) { await 평가(`document.querySelector("#lawclose").click()`); await 잠(400); } } } return false; };
+    const 창열기 = async (아래조항) => { for (const q of ["", "16.1.5", "16.1", "점검운전", "16.2"]) { if (q) await 검색(q); if (await 열림()) return true; if (await 클릭("#out :is(button,.refbtn:not([data-rg]))[data-ref^='c']")) { await 잠(300); if (await 열림() && (!아래조항 || await 평가(`!!document.querySelector("#lawbody .csl")`))) return true; if (await 열림()) { await 평가(`document.querySelector("#lawclose").click()`); await 잠(400); } } } return false; };
     const 열린것 = () => 평가(`!!document.querySelector("dialog[open]")`).catch(() => false);
     const 경로 = {
       "첫 화면 그대로": async () => { },
@@ -151,8 +151,8 @@ else (async () => {
       const 같 = (a, b) => JSON.stringify(a) === JSON.stringify(b), 맞 = s => s.말 === s.주소 && !s.창 && !s.안내;
       const 시작 = async () => { await 보내기("Page.navigate", { url: 주소 + "?card" }); for (let i = 0; i < 100; i++) { if (await 평가(`!!document.querySelector("#out article, #out .firstmsg")`).catch(() => false)) break; await 잠(100); } await 잠(400); await 만짐(5, 5, true); await 검색("점검운전"); await 잠(300); };
       const 링크 = async (몇째 = 0, 아래 = false) => { // 카드 속 번호 링크를 눌러 창을 열고, 창이 열린 때의 꼴(돌아와야 할 꼴)을 준다
-        const n = await 평가(`document.querySelectorAll("#out button[data-ref^='c']").length`);
-        for (let i = 몇째; i < n; i++) { await 평가(`document.querySelectorAll("#out button[data-ref^='c']")[${i}].setAttribute("data-t","")`); await 클릭("#out [data-t]"); await 평가(`document.querySelector("#out [data-t]")?.removeAttribute("data-t")`); await 잠(250); if (await 열림() && (!아래 || await 평가(`!!document.querySelector("#lawbody .csl")`))) return { ...await 꼴(), 창: false }; if (await 열림()) { await 클릭("#lawclose"); await 잠(300); } } return null; };
+        const n = await 평가(`document.querySelectorAll("#out :is(button,.refbtn:not([data-rg]))[data-ref^='c']").length`);
+        for (let i = 몇째; i < n; i++) { await 평가(`document.querySelectorAll("#out :is(button,.refbtn:not([data-rg]))[data-ref^='c']")[${i}].setAttribute("data-t","")`); await 클릭("#out [data-t]"); await 평가(`document.querySelector("#out [data-t]")?.removeAttribute("data-t")`); await 잠(250); if (await 열림() && (!아래 || await 평가(`!!document.querySelector("#lawbody .csl")`))) return { ...await 꼴(), 창: false }; if (await 열림()) { await 클릭("#lawclose"); await 잠(300); } } return null; };
       const 카드로 = async () => { await 클릭("#lawfull"); await 잠(400); return 꼴(); };
       await 시작(); let 앞 = await 링크(6), 뒤 = await 카드로();
       확인("카드 전체 보기: 그 번호로 찾고 주소도 같음", 앞 && 맞(뒤) && 뒤.말 !== 앞.말, [앞, 뒤]);
@@ -166,7 +166,7 @@ else (async () => {
       await 뒤로(); 뒤 = await 꼴(); 확인("카드 전체 보기 → 표준화만 → 뒤로 두 번: 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
       await 시작(); 앞 = await 링크(6); await 카드로(); await 평가(`document.querySelector("[data-kind=esc]").click()`); await 잠(900); await 뒤로(); await 잠(300); 뒤 = await 꼴(); 확인("카드 전체 보기 → 종류를 바꾼 뒤 → 뒤로: 종류까지 찾던 결과로", 같(뒤, 앞), [앞, 뒤]);
       // 펼쳐 둔 긴 본문은 다시 그리면 접히므로, 자리(px)가 아니라 눌렀던 카드가 화면에 보이는지로 본다
-      await 시작(); const 긴 = await 평가(`(async()=>{for(const a of document.querySelectorAll("#out article[data-k]")){const t=a.querySelector(".text.fold.clip"),b=[...(t?.querySelectorAll("button[data-ref^='c']")||[])].pop();if(!b)continue;t.click();await new Promise(r=>setTimeout(r,500));b.scrollIntoView({block:"center"});b.click();await new Promise(r=>setTimeout(r,300));if(document.querySelector("#lawdlg").open)return a.dataset.k}return null})()`);
+      await 시작(); const 긴 = await 평가(`(async()=>{for(const a of document.querySelectorAll("#out article[data-k]")){const t=a.querySelector(".text.fold.clip"),b=[...(t?.querySelectorAll(":is(button,.refbtn:not([data-rg]))[data-ref^='c']")||[])].pop();if(!b)continue;t.click();await new Promise(r=>setTimeout(r,500));b.scrollIntoView({block:"center"});b.click();await new Promise(r=>setTimeout(r,300));if(document.querySelector("#lawdlg").open)return a.dataset.k}return null})()`);
       if (긴) { await 카드로(); await 뒤로(); const 보임 = await 평가(`(()=>{const a=[...document.querySelectorAll("#out article[data-k]")].find(x=>x.dataset.k===${JSON.stringify(긴)}),r=a.getBoundingClientRect();return[Math.round(r.top),Math.round(r.bottom),innerHeight]})()`); 확인("본문을 펼친 카드에서 카드 전체 보기 → 뒤로: 그 카드가 보임", 보임[0] >= -2 && 보임[0] < 보임[2] - 100, 보임); }
       else 확인("본문을 펼친 카드 속 번호 링크를 찾음", false);
     }
@@ -224,7 +224,7 @@ else (async () => {
       await 보내기("Page.navigate", { url: 주소 + "?o152" + 방식 }); for (let i = 0; i < 100; i++) { if (await 평가(`!!document.querySelector("#out article, #out .firstmsg")`)) break; await 잠(100); }
       await 잠(500); await 보내기("Input.dispatchMouseEvent", { type: "mousePressed", x: 5, y: 5, button: "left", clickCount: 1 }); await 보내기("Input.dispatchMouseEvent", { type: "mouseReleased", x: 5, y: 5, button: "left", clickCount: 1 }); await 잠(100);
       await 평가(`(()=>{const i=document.querySelector("#q");i.value="전기안전장치";i.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(900);
-      const 열었나 = await 평가(`(async()=>{ for(const b of document.querySelectorAll('#out button[data-ref^="c"]')){ if(b.textContent.trim()!=="15.2") continue; b.click(); await new Promise(r=>setTimeout(r,500)); return true; } return false; })()`); // 검색어 "전기안전장치" 카드 속 "15.2" 번호 링크 (제목만 있는 15.2 의 원문 창)
+      const 열었나 = await 평가(`(async()=>{ for(const b of document.querySelectorAll('#out :is(button,.refbtn:not([data-rg]))[data-ref^="c"]')){ if(b.textContent.trim()!=="15.2") continue; b.click(); await new Promise(r=>setTimeout(r,500)); return true; } return false; })()`); // 검색어 "전기안전장치" 카드 속 "15.2" 번호 링크 (제목만 있는 15.2 의 원문 창)
       확인(`15.2 시나리오(${방식}): 15.2 카드의 원문 창이 열림`, 열었나 && await 열림() && /^15.2$/.test(await 제목()), [열었나, await 제목()]);
       확인(`15.2 시나리오(${방식}): 원문 창은 모달이 아님(CloseWatcher 없음)`, await 평가(`!document.querySelector("#lawdlg").matches(":modal")`));
       const 길 = ["15.2.1", "15.2.1.1"], 번호들 = []; for (const n of 길) { const ok = await 평가(`(()=>{ const b=[...document.querySelectorAll("#lawbody .csl")].find(b=>b.dataset.n===${JSON.stringify(n)}||b.textContent.trim()===${JSON.stringify(n)}); if(!b) return false; b.click(); return true; })()`); await 잠(500); 번호들.push([ok, await 제목()]); }

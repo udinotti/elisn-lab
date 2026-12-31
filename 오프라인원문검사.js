@@ -58,7 +58,7 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 보내기("Network.enable"); await 보내기("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     await 보내기("Page.navigate", { url: 주소 }); 확인("서버 없이도 첫 화면이 뜸", await 뜰때까지());
     const 원문열기 = () => 평가(`(async()=>{ const sl=ms=>new Promise(r=>setTimeout(r,ms)); const q=document.querySelector("#q"); let b=null;
-      for(const w of ["별표 1","표 1","부속서","별표"]){ q.value=w; q.dispatchEvent(new Event("input",{bubbles:true})); for(let i=0;i<20&&!b;i++){ await sl(100); b=[...document.querySelectorAll("#out button.refbtn[data-ref]")].find(x=>!/^c/.test(x.dataset.ref)); } if(b) break; }
+      for(const w of ["별표 1","표 1","부속서","별표"]){ q.value=w; q.dispatchEvent(new Event("input",{bubbles:true})); for(let i=0;i<20&&!b;i++){ await sl(100); b=[...document.querySelectorAll("#out .refbtn[data-ref]")].find(x=>!/^c/.test(x.dataset.ref)); } if(b) break; }
       if(!b) return {없음:true}; b.click();
       for(let i=0;i<40;i++){ await sl(100); if(document.querySelector("#lawbody .ln, #lawbody.ref")&&document.querySelector("#lawbody").textContent.length>20) break; }
       return {열림:document.querySelector("#lawdlg").open, 글자수:document.querySelector("#lawbody").textContent.length, 안내:document.querySelector("#lawsrc").textContent}; })()`);
