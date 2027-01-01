@@ -1,27 +1,31 @@
 // 자동 업데이트 검사 (lab): 앱을 켜 둔 채 화면으로 돌아오면 새 버전을 확인해 받고,
 // 첫 화면 그대로일 때는 스스로 새로 고쳐 바꾸고, 검색 중일 때는 건드리지 않다가 검색을 비우고 돌아오면 바꾸는지.
+// 2027-01-01: 바뀐 파일만 받는지, 전에 저장된 것이 새 판에도 그대로 있는지, 30분 넘게 떠났다 오면 검색어와 보던 카드를 지킨 채 바뀌는지도 본다(sw.js 에 파일 지문 SUMS 가 있는 판만).
 // 사용: node 업데이트검사.js [lab폴더]  (헤드리스 ego-lite + CDP, 프로필은 TEMP. sw.js 끝에 판 번호를 붙여 새 버전 흉내)
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), net = require("net"), { spawn, execFileSync } = require("child_process"), { profileKill, staleKill, 실행파일: ego } = require("./엣지정리.js");
 const 폴더 = path.resolve(process.argv[2] || "C:/dev/elisn-lab");
 if (!ego) { console.log("업데이트검사 건너뜀: ego-lite 없음"); process.exit(0); }
 const 빈포트 = () => new Promise(r => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 const 잠 = ms => new Promise(r => setTimeout(r, ms));
+const crypto = require("crypto"), 지문 = JSON.parse((/const SUMS=(\{[^}]*\})/.exec(fs.readFileSync(path.join(폴더, "sw.js"), "utf8")) || [, "{}"])[1]);
+const 바뀐글 = f => Buffer.concat([fs.readFileSync(path.join(폴더, f)), Buffer.from("\n")]); // 내용이 조금 바뀐 파일 흉내
 const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 
 (async () => {
   staleKill();
-  const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), "업데이트검사-")); let 판 = 1, 끝요청 = 0, 서버, 브라우저, 마지막 = "시작"; const 실패 = []; let 통과 = 0;
+  const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), "업데이트검사-")); let 판 = 1, 끝요청 = 0, 바꿈 = null, 받음 = [], 서버, 브라우저, 마지막 = "시작"; const 실패 = []; let 통과 = 0;
   const 닫기 = () => profileKill(임시);
   setTimeout(() => { console.log(`업데이트검사 실패: 120초 넘게 걸림(어디서: ${마지막})`); 닫기(); process.exit(1); }, 120000).unref();
   const 확인 = (이름, 참, 값) => { 마지막 = 이름; if (참) 통과++; else 실패.push(`${이름}${값 === undefined ? "" : " (실제: " + JSON.stringify(값) + ")"}`); };
   try {
     const 포트 = await 빈포트(), 디버그포트 = await 빈포트(), 주소 = `http://localhost:${포트}/`;
     const 열기 = () => new Promise(r => { 서버 = http.createServer((req, res) => {
-      끝요청 = Date.now();
+      끝요청 = Date.now(); 받음.push(decodeURIComponent(req.url.split("?")[0]).slice(1));
       let p = path.join(폴더, decodeURIComponent(req.url.split("?")[0])); if (p.endsWith(path.sep)) p += "index.html";
       if (!p.startsWith(폴더) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { "content-type": 종류[path.extname(p)] || "application/octet-stream", "cache-control": "no-store" });
-      if (path.basename(p) === "sw.js") return res.end(fs.readFileSync(p, "utf8") + "\n// 판 " + 판); // 판을 올리면 새 버전이 나온 것처럼 보인다
+      if (path.basename(p) === "sw.js") { let s = fs.readFileSync(p, "utf8"); if (바꿈) { s = s.replace(/const VERSION="[^"]*", IMGVERSION="[^"]*"/, `const VERSION="test${판}", IMGVERSION="test${판}"`); for (const f of 바꿈) s = s.replace(JSON.stringify(f) + ":" + JSON.stringify(지문[f]), () => JSON.stringify(f) + ":" + JSON.stringify(crypto.createHash("sha256").update(바뀐글(f)).digest("hex").slice(0, 8))); } return res.end(s + "\n// 판 " + 판); } // 판을 올리면 새 버전이 나온 것처럼 보인다
+      if (바꿈?.includes(path.relative(폴더, p).split(path.sep).join("/"))) return res.end(바뀐글(path.relative(폴더, p).split(path.sep).join("/")));
       fs.createReadStream(p).pipe(res);
     }); 서버.listen(포트, r); });
     await 열기();
@@ -69,6 +73,23 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 평가(`(()=>{ const q=document.querySelector("#q"); q.value=""; q.dispatchEvent(new Event("input",{bubbles:true})); q.blur(); scrollTo(0,0); })()`); await 잠(600);
     await 평가(`document.dispatchEvent(new Event("visibilitychange"))`);
     확인("검색을 비우고 돌아오면 새 버전으로 바뀜", await 새로고쳐짐(15));
+    if (지문["./"]) { // 바뀐 파일만 받는 판
+      await 뜰때까지(); await 다받을때까지();
+      const 저장 = () => 평가(`(async()=>{ const o=[]; for(const k of await caches.keys()) if(/-(core|img)-/.test(k)) for(const r of await (await caches.open(k)).keys()) o.push(decodeURIComponent(new URL(r.url).pathname).slice(1)); return o.sort(); })()`);
+      const 떠났다옴 = 분 => 평가(`(()=>{ const o=Date.now.bind(Date); let h=true; Object.defineProperty(document,"hidden",{configurable:true,get:()=>h}); document.dispatchEvent(new Event("visibilitychange")); Date.now=()=>o()+${분}*6e4; h=false; document.dispatchEvent(new Event("visibilitychange")); })()`);
+      // 6) 그림 하나와 글 하나만 바뀐 새 판 + 찾는 중: 떠난 지 5분이면 그대로, 70분이면 찾던 말과 보던 카드를 지키며 바뀐다
+      const 앞 = await 저장(), 그림 = 앞.find(f => /^images\/.*\.webp$/.test(f) && 지문[f]);
+      await 평가(`(()=>{ const q=document.querySelector("#q"); q.value="출입문"; q.dispatchEvent(new Event("input",{bubbles:true})); q.blur(); })()`); await 잠(1500);
+      const 보던카드 = () => 평가(`(()=>{ const a=[...document.querySelectorAll("#out article[data-k]")].find(x=>x.getBoundingClientRect().bottom>120); return [document.querySelector("#q").value, a&&a.dataset.k, a&&Math.round(a.getBoundingClientRect().top)]; })()`);
+      await 평가(`scrollTo({top:2500,behavior:"instant"})`); await 잠(300); const 보던 = await 보던카드();
+      await 표시(); await 떠났다옴(5); 확인("찾는 중 5분 만에 돌아오면 그대로", !await 새로고쳐짐(2));
+      바꿈 = [그림, "data/refs.json"]; 판 = 4; 받음 = []; await 표시(); await 떠났다옴(70);
+      확인("찾는 중이라도 70분 만에 돌아오면 새 판으로 바뀜", await 새로고쳐짐(14)); await 뜰때까지(); await 잠(800);
+      const 뒤 = await 보던카드(); 확인("찾던 말과 보던 카드가 그대로", 뒤[0] === 보던[0] && 뒤[1] === 보던[1] && Math.abs(뒤[2] - 보던[2]) <= 2, [보던, 뒤]);
+      await 다받을때까지(); const 받은것 = [...new Set(받음)].filter(f => f !== "sw.js").sort();
+      확인("바뀐 파일만 받음", 받은것.join() === [...바꿈].sort().join(), 받은것.slice(0, 8));
+      확인("전에 저장된 것이 새 판에도 다 있음", (await 저장()).join() === 앞.join());
+    }
   } catch (e) { 실패.push(`${마지막}: ${e.message}`); }
   finally { 닫기(); try { 서버?.close(); } catch { } }
   if (실패.length) { console.log("업데이트검사 실패:\n  " + 실패.join("\n  ")); process.exit(1); }
