@@ -3,6 +3,7 @@
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http"), net = require("net"), { spawn } = require("child_process"), { profileKill, staleKill, 실행파일: ego } = require("./엣지정리.js");
 const 폴더 = path.resolve(process.argv[2] || "C:/dev/elisn-lab"), 사진폴더 = process.argv[3];
 const 운영 = !fs.readFileSync(path.join(폴더, "index.html"), "utf8").includes("elisn-lab-theme"); // 운영엔 법령·자료가 국가법령정보센터 것만 있어(공개자료.js) 자료 수와 보기 말이 다르다
+const 공시만 = !(f => fs.existsSync(f) && JSON.parse(fs.readFileSync(f, "utf8")).tag)(path.join(폴더, "data/naegyu.json")); // 공시되지 않은 지침 37개를 잠시 내린 판(공개자료.js 「지침싣나」, 2027-01-01): 지침에만 있던 말과, 그만큼 줄어든 이은 곳 수가 다르다
 if (!ego) { console.log("내규화면검사 건너뜀: ego-lite 없음"); process.exit(0); }
 const 빈포트 = () => new Promise(r => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const 잠 = ms => new Promise(r => setTimeout(r, ms));
@@ -115,12 +116,13 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     await 화면(390, 844, true); await 열기(); const 치기 = async 말 => { await 평가(`(()=>{const q=document.querySelector("#q");q.value=${JSON.stringify(말)};q.dispatchEvent(new Event("input",{bubbles:true}))})()`); await 잠(300); await 기다림(`!!T&&!!document.querySelector("#out .say,#out .empty")`); };
     const 권함 = () => 평가(`[...document.querySelectorAll("[data-alt]")].map(b=>b.dataset.alt)`);
     await 치기("핸드폰"); 확인("핸드폰 → 통신보조비·휴대전화를 권함", JSON.stringify(await 권함()) === '["통신보조비","휴대전화"]', await 권함()); await 찍기("비슷한말");
-    const 안맞음 = await 평가(`ALT.flatMap(([k,w,늘])=>[...k.filter(x=>!늘&&cnt(x,1)>NEAR),...w.filter(x=>!cnt(x))])`); 확인("비슷한 말 짝이 내규와 맞음", !안맞음.length, 안맞음);
+    const 안맞음 = await 평가(`ALT.flatMap(([k,w,늘])=>[...k.filter(x=>!늘&&cnt(x,1)>NEAR),...w.filter(x=>!cnt(x))])`); 확인("비슷한 말 짝이 내규와 맞음", 안맞음.join() === (공시만 ? "태블릿PC" : ""), 안맞음); // 태블릿PC: 내린 지침에만 있는 말. 없는 말은 화면이 권하지 않는다
+    if (공시만) { await 치기("아이패드"); 확인("없는 말(태블릿PC)은 권하지 않음", !(await 권함()).length, await 권함()); await 치기("핸드폰"); }
     await 누름("[data-alt]"); await 잠(200); 확인("권한 말을 누르면 그 말로 찾음", await 평가(`document.querySelector("#q").value==="통신보조비"&&!!document.querySelector(".hit")&&!document.querySelector("[data-alt]")`));
     // 두 글자 말이 다른 낱말 속에 걸린 곳은 지우지 않고 뒤로, 첫 화면에서 넘어온 말(?q=)로 바로 찾음 (2026-12-30)
     if (!(await 평가(`typeof wordIn==="function"`))) console.log("건너뜀(lab 전용): 낱말 속에 걸린 곳 뒤로, 내규로 이어 찾기");
     else {
-      for (const [말, 첫째] of [["전보", "직원전보지침"], ["여비", "여비규정"], ["휴가", "연차휴가 나눔 운영 지침"]]) { await 치기(말); const v = await 평가(`[list.f[0].r.n,list.f.every(d=>d.h.every((b,i)=>!i||b.x||d.h[i-1].x||d.h[i-1].l<=b.l))]`); 확인(`「${말}」 → ${첫째}이 맨 위, 낱말 속에 걸린 곳은 뒤`, v[0] === 첫째 && v[1], v); }
+      for (const [말, 첫째] of [["전보", "직원전보지침"], ["여비", "여비규정"], ["휴가", 공시만 ? "복무규정" : "연차휴가 나눔 운영 지침"]]) { await 치기(말); const v = await 평가(`[list.f[0].r.n,list.f.every(d=>d.h.every((b,i)=>!i||b.x||d.h[i-1].x||d.h[i-1].l<=b.l))]`); 확인(`「${말}」 → ${첫째}이 맨 위, 낱말 속에 걸린 곳은 뒤`, v[0] === 첫째 && v[1], v); }
       await 치기("당직"); const 당직 = await 평가(`[list.f.slice(0,3).every(d=>/(^|[^가-힣])당직/.test(raw(d.h[0]))),list.f.reduce((n,d)=>n+d.h.length,0)===cnt("당직")]`); 확인("「당직」 → 당직이 낱말로 있는 내규가 앞, 나머지도 안 지움", 당직.every(Boolean), 당직);
       await 치기("산재"); 확인("산재 → 많이 나와도 산업재해를 권함", (await 권함()).join() === "산업재해", await 권함());
       await 치기("관사"); 확인("관사 → 사택·숙소를 권함", (await 권함()).join() === "사택,숙소", await 권함());
@@ -158,9 +160,9 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     if (process.env.재기) console.log("훑음", 훑음);
     확인("내규를 모두 펼쳐도 빈 본문·넘침 없음", 훑음.n === 짝수.r.length && !훑음.나쁨.length, 훑음.나쁨);
     확인("이은 조는 모두 실제로 있는 조", !훑음.가기.length, 훑음.가기.slice(0, 5)); 확인("법·시행령의 조에는 잇지 않음", !훑음.법.length, 훑음.법.slice(0, 5));
-    확인("이은 곳 수가 크게 줄지 않음", 훑음.self > (운영 ? 600 : 700) && 훑음.other > (운영 ? 200 : 250) && 훑음.name > (운영 ? 390 : 450), [훑음.self, 훑음.other, 훑음.name]);
+    확인("이은 곳 수가 크게 줄지 않음", 훑음.self > (공시만 ? 600 : 700) && 훑음.other > (공시만 ? 200 : 250) && 훑음.name > (공시만 ? 390 : 450), [훑음.self, 훑음.other, 훑음.name]);
     // 별표·별지와 승강기 법령의 조 잇기 (2026-12-30, 12-31 운영에도): 같은 종류·같은 번호의 별표로만, 법령·자료에 있는 조로만
-    확인("이은 별표·별지는 번호가 같은 실제 별표·별지", !훑음.별틀림.length && (운영 || 훑음.별 > 900), [훑음.별, 훑음.별틀림.slice(0, 5)]); 확인("이은 법령 조는 법령·자료에 있는 조", !훑음.법조틀림.length && (운영 || 훑음.법조 > 90), [훑음.법조, 훑음.법조틀림.slice(0, 5)]);
+    확인("이은 별표·별지는 번호가 같은 실제 별표·별지", !훑음.별틀림.length && 훑음.별 > (공시만 ? 780 : 900), [훑음.별, 훑음.별틀림.slice(0, 5)]); 확인("이은 법령 조는 법령·자료에 있는 조", !훑음.법조틀림.length && 훑음.법조 > (공시만 ? 80 : 90), [훑음.법조, 훑음.법조틀림.slice(0, 5)]);
     if (!운영) { const 이음 = (이름, 글) => 평가(`(()=>{const r=L.r.find(r=>r.n===${JSON.stringify(이름)});return [...byul(${JSON.stringify(글)},r.i),...lawJo(${JSON.stringify(글)},r.i)].map(t=>(t[2]===r.i?"":(byId[t[2]]||{}).n||t[2])+" "+(t[3][0]==="b"?bk(T[t[2]].b[+t[3].slice(1)].t):t[3]))})()`), 인증 = "승강기안전부품 및 승강기의 안전인증 업무규정", 출장 = "검사 등 기술업무 출장비 지급규칙";
       for (const [이름, 글, 답] of [[인증, "법 제11조제1항 및 시행령 제16조에 따른", "@law 제11조,@dec 제16조"], [인증, "시행규칙 제12조, 제27조 및 제28조의", "@rule 제12조,@rule 제27조,@rule 제28조"], [인증, "「산업안전보건법」 제11조에 따라", ""], [인증, "민법 제11조", ""], [출장, "별표 1의 검사출장비 외에 「여비규정」 별표 1의 숙박비", " 별표1,여비규정 별표1"], [출장, "같은 법 시행령 별표 1에 따른", ""], [출장, "별표 1의 1일 보존비용", " 별표1"]]) { const v = await 이음(이름, 글).catch(e => e.message); 확인(`잇기 보기: ${글.slice(0, 22)}`, Array.isArray(v) && v.join() === 답, v); } }
     // 본문 속 조 누르기: 같은 내규는 펼친 것을 둔 채 자리만, 다른 내규는 건너가고 뒤로·목록·Esc 가 맞게
@@ -276,7 +278,7 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
     const 곳수 = 말 => 평가(`(()=>{const w=${JSON.stringify(말)};qi.value=w;if(typeof 거르기==="function"){거르기();return 줄.filter(d=>!d.hidden).length}q=w;nshow=99;list();return out.querySelector(".empty")?0:list.f.reduce((n,d)=>n+d.h.length,0)})()`);
     for (const [쪽, 짝들, 다름] of [["when.html", [["비상구출문", "비상구출구"], ["과속조절기", "조속기"], ["홀도어", "승강장문"], ["풀리", "도르래"]], []], ["jaryo.html", [["비상구출문", "비상 구출구"], ["과속조절기", "조속기"], ["추락방지안전장치", "비상정지장치"], ["인터폰", "비상통화"], ["카도어", "카문"]], []], ["naegyu.html", [["비상구출문", "구출구를"], ["과속조절기", "조속기"], ["문열림출발방지장치", "개문출발 방지장치"]], [["추락방지안전장치", "비상정지장치"]]]]) {
       await 보내기("Page.navigate", { url: 주소.replace("naegyu.html", 쪽) }); await 기다림(`document.readyState!=="loading"&&!!document.querySelector(".art,a.row")`); /* when.html 은 글이 html 에 박혀 있어, 느린 컴퓨터에서는 글이 보여도 아래 스크립트가 아직 안 돌아 「qi is not defined」로 헛실패했다(2026-12-28 깃허브) */ if (쪽 !== "when.html") await 평가("text().then(()=>1)");
-      for (const [ㄱ, ㄴ] of 짝들) { const a = await 곳수(ㄱ), b = await 곳수(ㄴ); 확인(`${쪽}: '${ㄱ}' = '${ㄴ}'`, (a > 0 || 운영 && 쪽 !== "when.html" && ㄱ === "비상구출문") && a === b, [a, b]); }
+      for (const [ㄱ, ㄴ] of 짝들) { const a = await 곳수(ㄱ), b = await 곳수(ㄴ); 확인(`${쪽}: '${ㄱ}' = '${ㄴ}'`, (a > 0 || ㄱ === "비상구출문" && (운영 && 쪽 === "jaryo.html" || 공시만 && 쪽 === "naegyu.html")) && a === b, [a, b]); }
       for (const [ㄱ, ㄴ] of 다름) { const a = await 곳수(ㄱ), b = await 곳수(ㄴ); 확인(`${쪽}: '${ㄱ}'와 '${ㄴ}'는 다른 말`, a !== b && a > 0 && b > 0, [a, b]); }
       if (쪽 === "naegyu.html") { const [a, b] = [await 곳수("승강장 문"), await 곳수("승강장문")]; 확인("내규: 띄어 쓴 「승강장 문」은 전처럼 두 낱말", a > b, [a, b]); 확인("내규: ARD 가 Hardness 에 안 맞음", await 곳수("ARD") === 0); }
     }
