@@ -150,6 +150,18 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
       확인(안됨[0] > 0 && /적용 안 되는 조항/.test(안됨[1]), `[종이] 「적용 안 됨」을 골라 인쇄하면 빈 종이: ${안됨[0]}건`);
       // 따옴표·꺾쇠·역슬래시를 쳐도 쪽 머리 규칙이 안 깨져야 한다
       await 날짜(""); await 검색('문"닫힘\\ </style>'); 확인(await 평가(`(()=>{const s=document.querySelector("#pgs").sheet;return s.cssRules.length===2&&/counter\\(page\\)/.test(s.cssRules[0].cssText)})()`), "[종이] 따옴표가 든 검색어에서 쪽 머리가 깨짐");
+      // 표준화 자료(2027-01-02): 종이만 봐도 무엇을 골랐고 누가 낸 자료인지, 기준적용일로 거르지 않았다는 것을 알게. 고른 발표 연도는 쪽마다 찍히고, 본문 사진은 알아볼 크기로, 붙임 문서 그림은 줄이지 않는다
+      {
+        await 새로(); await 날짜("20220302"); await 누르기("#stdgo"); await 누르기("#failonly"); await 잠(800);
+        const 종이 = `({머리:document.querySelector("#phead").innerText.replace(/\\s+/g," "),쪽:document.querySelector("#pgs").textContent,수:+document.querySelector("#status b").textContent,카드:[...document.querySelectorAll("#out .list>article")].filter(a=>a.getClientRects().length).length,접힘:document.querySelectorAll("#out details:not([open]):not(.tfold)").length,사진:[...document.querySelectorAll("#out .imgs img")].map(i=>[!!i.closest(".bgfold"),getComputedStyle(i).maxHeight])})`;
+        await 인쇄전(); const 표 = await 인쇄로(() => 평가(종이)); await 인쇄후();
+        확인(["표준화 자료 · 불합격 항목만", "한국승강기안전공단", "기준적용일로 거르지 않아", `표준화 자료 ${표.수}건`].every(w => 표.머리.includes(w)) && !/2022/.test(표.머리 + 표.쪽), "[종이] 표준화 자료 머리에 무엇을 골랐는지·출처·날짜로 안 걸렀다는 말이 없거나 안 쓴 날짜가 적힘: " + 표.머리);
+        확인(표.수 > 0 && 표.카드 === 표.수 && 표.접힘 === 0, `[종이] 표준화 자료가 다 안 나오거나 접힌 글이 있음: ${표.카드}/${표.수}, 접힘 ${표.접힘}`);
+        await 누르기('#yrbtns [data-yr="2024"]'); await 인쇄전(); const 해 = await 인쇄로(() => 평가(종이)); await 인쇄후();
+        확인(해.머리.includes("2024년") && 해.쪽.includes("2024년 발표"), "[종이] 고른 발표 연도가 머리나 쪽 위에 없음: " + 해.쪽.slice(0, 120));
+        await 누르기('#yrbtns [data-yr=""]'); await 누르기("#failonly"); await 잠(800); await 인쇄전(); const 다 = await 인쇄로(() => 평가(종이)); await 인쇄후();
+        확인(다.사진.some(x => !x[0]) && 다.사진.some(x => x[0]) && 다.사진.every(x => x[0] ? x[1] === "none" : parseFloat(x[1]) > 300), "[종이] 표준화 본문 사진이 작거나 붙임·배경 그림이 줄어듦: " + JSON.stringify(다.사진.slice(0, 4)));
+      }
     } catch (e) { 실패.push("[종이] " + e.message.split("\n")[0]); }
 
     // 1-3) 폰 「공유 → PDF로 저장」과 파일 이름(= 탭 제목) (2026-12-31): 작은 폰에서도 단추가 창 안에 보이고, 인쇄를 부를 때 전부 펼쳐 한 줄 머리까지 돼 있고, 창이 안 뜨면 다른 길을 알려 준다
@@ -274,8 +286,10 @@ const 모양맞음 = 목록 => 목록.length > 0 && 목록.every(x => x.l === "3
       const 누름 = `new MouseEvent("click",{bubbles:true,cancelable:true})`, 폰누름 = `new PointerEvent("click",{bubbles:true,cancelable:true,pointerType:"touch"})`, 쥐누름 = `new PointerEvent("click",{bubbles:true,cancelable:true,pointerType:"mouse"})`, 올림 = `new PointerEvent("pointerover",{bubbles:true,pointerType:"mouse"})`;
       for (const [s, 조각] of [["#share", 2], ["#print", 1], ["#fbtool", 1]]) for (const [이름, 사건, 몇] of [["폰에서 누름", 폰누름, 조각], ["마우스 올림", 올림, 조각], ["마우스로 누름", 쥐누름, 0]]) { // 공유는 화살표 조각 둘이 함께 움직인다
         const r = await 움직임(s + " svg path", 사건); 확인(r === (몇 ? "1:" + 몇 : "0:0"), `[단추 움직임] ${s} ${이름}: 움직임 ${r}, 바란 것 ${몇 ? "1:" + 몇 : "0:0"}`); }
-      if (랩전용("즐겨찾기만 별 돌기")) for (const s of ["#favonly svg path", "#favonly svg path", "#favonly", "#favonly"]) { const 전 = await 평가(`document.querySelector("#favonly").getAttribute("aria-pressed")`), r = await 움직임(s, 누름), 후 = await 평가(`document.querySelector("#favonly").getAttribute("aria-pressed")`);
-        확인(r === "1:1" && 전 !== 후, `[별 돌기] ${s} 를 누르면(${전}→${후}) 별이 정확히 한 번 돌아야 함: ${r}`); }
+      // 「즐겨찾기만」 별은 돌지 않는다(2027-01-02). 대신 눌린 것이 보이게 켜면 별이 채워지고 바탕이 바뀌어야 한다
+      for (const s of ["#favonly svg path", "#favonly svg path", "#favonly", "#favonly"]) {
+        const 모습 = () => 평가(`(()=>{const b=document.querySelector("#favonly");return{켜짐:b.getAttribute("aria-pressed"),별:getComputedStyle(b.querySelector("svg")).fill,바탕:getComputedStyle(b).backgroundColor}})()`), 전 = await 모습(), r = await 움직임(s, 누름), 후 = await 모습(), 켠 = 후.켜짐 === "true" ? 후 : 전, 끈 = 켠 === 후 ? 전 : 후;
+        확인(r === "0:0" && 전.켜짐 !== 후.켜짐 && 끈.별 === "none" && 켠.별 !== "none" && 켠.바탕 !== 끈.바탕, `[즐겨찾기만 별] ${s} 를 누르면 돌지 않고 별과 바탕만 바뀌어야 함: 움직임 ${r}, ${JSON.stringify([전, 후])}`); }
       await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       const 줄임 = await 움직임("#share svg path", 폰누름); 확인(줄임 === "0:0", "[단추 움직임] 기기에서 움직임을 줄였는데도 움직임: " + 줄임);
       await 보내기("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });

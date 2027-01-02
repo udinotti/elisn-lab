@@ -349,6 +349,16 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
       확인(`${이름}을 누르면 첫 화면의 보던 자리로`, 앞 > 50 && 옴[0] === "/" && 옴[1] === "전보" && Math.abs(옴[2] - 앞) <= 2 && 옴[3] == null, [앞, 옴]);
       await 보내기("Page.reload"); await 기다림(`!!document.querySelector('${링크}')`); await 잠(200); 확인(`${이름}: 돌아온 뒤 새로 고치면 맨 위에서`, await 평가("scrollY") === 0);
     }
+    // 부칙 (2027-01-02): 접힌 줄의 글은 원문 그대로, 한 줄뿐인 부칙은 접지 않고 다 보이고, 펼치면 같은 글이 두 번 안 보이고, 모두 인쇄할 때 빠지지 않는다
+    {
+      await 화면(390, 844, true); await 열기(); const 부칙 = await 평가(`text().then(()=>{const o={n:0,한줄:0,없음:[],다름:[],접힘:[]};for(const r of L.r){const d=T[r.i];if(!d||r.x)continue;cur=r;doc(r);d.b.forEach((b,i)=>{if(b.k!=="b"||!b.p.length)return;o.n++;const e=out.querySelector('.art[data-i="'+i+'"]'),t=[...e.querySelectorAll(".bp")].map(x=>x.textContent),곳=r.i+"/b"+i;if(!t.length)o.없음.push(곳);if(t.some(x=>!b.p.includes(x)))o.다름.push(곳);if(b.p.length===1){o.한줄++;if(e.matches("details")||t[0]!==b.p[0])o.접힘.push(곳)}else if(!e.matches("details"))o.접힘.push(곳)})}return o})`);
+      확인("부칙: 접힌 줄에 원문 글이 그대로 보이고, 한 줄뿐이면 접지 않음", 부칙.n > 0 && 부칙.한줄 > 0 && !부칙.없음.length && !부칙.다름.length && !부칙.접힘.length, 부칙);
+      const 곳 = await 평가(`(()=>{for(const r of L.r){const b=T[r.i]?.b||[],k=b.findIndex(x=>x.k==="b"&&x.p.length>1),j=b.findIndex(x=>x.k==="b"&&x.p.length===1);if(k>=0&&j>=0)return{i:r.i,k,j}}})()`);
+      await 열기("#" + 곳.i + "/b" + 곳.j); await 기다림(`!!document.querySelector(".bo.here")`); await 잠(900); 확인("부칙: 접지 않는 부칙도 주소로 찾아감", await 평가(`(()=>{const r=document.querySelector(".bo.here").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`));
+      const 펼침 = await 평가(`(()=>{const e=out.querySelector('details.art[data-i="${곳.k}"]'),보임=()=>[...e.querySelectorAll(".bp")].filter(x=>x.getClientRects().length).length,a=보임();e.firstElementChild.click();return[a,보임(),!!e.querySelector(".bd")]})()`); 확인("부칙: 펼치면 접힌 줄의 글은 숨음", 펼침[0] > 0 && 펼침[1] === 0 && 펼침[2], 펼침);
+      const 찍힘 = async () => { await 평가(`dispatchEvent(new Event("beforeprint"))`); await 보내기("Emulation.setEmulatedMedia", { media: "print" }); const n = await 평가(`[...out.querySelectorAll(".bo")].filter(e=>e.getClientRects().length).length`); await 보내기("Emulation.setEmulatedMedia", { media: "" }); await 평가(`dispatchEvent(new Event("afterprint"))`); return n; };
+      const 골라 = await 찍힘(); await 열기("#" + 곳.i); await 기다림(`!!document.querySelector(".bo")`); const 모두 = await 찍힘(), 수 = await 평가(`out.querySelectorAll(".bo").length`); 확인("부칙: 접지 않는 부칙은 모두 인쇄할 때만 찍힘", 골라 === 0 && 모두 === 수 && 수 > 0, [골라, 모두, 수]);
+    }
     // 인쇄: 안 펼쳤으면 모두, 펼쳤으면 그것만. 단추·찾기 칸은 안 찍히고, 찍은 뒤 화면은 그대로
     await 화면(1280, 900, false); await 열기("#" + 긴.i); await 기다림(`!!document.querySelector("#f")`);
     await 평가(`window.__인쇄=[];addEventListener("beforeprint",()=>__인쇄.push({open:document.querySelectorAll("details.art[open]").length,all:document.querySelectorAll("details.art").length}))`);
@@ -370,6 +380,15 @@ const 종류 = { ".html": "text/html; charset=utf-8", ".json": "application/json
       const 넓 = await 표보기("사고조사장비 관리규칙", "계측장비의 관리 기준", 360); 확인("폰: 줄이 많은 표는 옆으로 밀어도 첫 칸이 붙어 있음", /\bkx ks\b/.test(넓.꼴) && 넓.넘침 > 40 && 넓.움직임 <= 2 && 넓.쪽 <= 0, 넓);
       const 피 = await 표보기("여비규정", "국내여비 지급표", 1280); 확인("PC: 표는 그대로", !/\bk[cxs]\b/.test(피.꼴) && 피.넘침 <= 1, 피); await 화면(390, 844, true);
     }
+    // 간추린 표 (2027-01-02 「A — 간추린 표」): 국외여비 지급표의 칸마다 숫자가 아래 접어 둔 원문 표와 같은지, 비고 글이 한 글자도 안 빠졌는지, 숙박비가 실비·상한액이라는 말이 있는지 본다
+    for (const 폭 of [360, 1280]) {
+      await 화면(폭, 844, 폭 < 600); await 열기("#1630"); await 기다림(`!!document.querySelector(".art")`); await 평가(`[...out.querySelectorAll("details.art")].find(e=>e.textContent.includes("국외여비 지급표")).firstElementChild.click()`); await 기다림(`!!document.querySelector(".pv")`); await 잠(200);
+      const 표 = await 평가(`(()=>{const t=e=>e.textContent.trim(),원={},새={},R=[...out.querySelectorAll(".ot tr")].map(r=>[...r.children].map(t));let j="",칸="";for(const w of R.slice(3,-1)){const c=[...w];if(c.length===5)j=c.shift();원[j+"|일비|"+c[0]]=c[1];원[j+"|숙박비|"+c[0]]=c[2].replace(/^실비\\(상한액: (.+)\\)$/,"$1");원[j+"|식비|"+c[0]]=c[3]}
+        const P=[...out.querySelectorAll(".pv tr")].map(r=>[...r.children]),J=P[0].slice(1).map(t);for(const c of P.slice(1)){if(c.length===1){칸=c[0].firstChild.textContent;continue}const k=t(c[0]);c.slice(1).forEach((x,i)=>{if(k==="일비")for(const g of "가나다라")새[J[i]+"|일비|"+g]=t(x);else 새[J[i]+"|"+칸+"|"+k[0]]=t(x)})}
+        return{칸:Object.keys(원).length,다름:[...new Set([...Object.keys(원),...Object.keys(새)])].filter(k=>원[k]!==새[k]),비고:out.querySelector(".pvn").textContent.trim()===R.at(-1)[0]&&R.at(-1)[0].length>1000,실비:/실비.*상한액/.test(out.querySelector(".pv").textContent),접힘:!out.querySelector(".ot").open,넘침:document.documentElement.scrollWidth-document.documentElement.clientWidth,잘림:[...out.querySelectorAll(".pv :is(th,td)")].filter(e=>e.scrollWidth>e.clientWidth+1).length}})()`);
+      확인(`${폭}px: 국외여비 간추린 표의 숫자와 비고가 원문 표와 같음`, 표.칸 === 48 && !표.다름.length && 표.비고 && 표.실비 && 표.접힘 && 표.넘침 <= 0 && !표.잘림, 표);
+    }
+    await 화면(390, 844, true);
     확인("여기까지 스크립트 오류 없음", !오류.length, 오류.slice(0, 5));
     // 인터넷 없을 때: 한 번 본 뒤에는 서버를 꺼도 목록·본문·찾기가 됨 (서버를 끄므로 늘 맨 끝)
     const 곳 = 주소.replace("127.0.0.1", "localhost"), 가기 = async u => { await 보내기("Page.navigate", { url: "about:blank" }); await 보내기("Page.navigate", { url: u }); }; // 첫 화면은 주소가 localhost 일 때만 저장 도우미를 켠다

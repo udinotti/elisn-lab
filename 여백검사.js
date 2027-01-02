@@ -42,6 +42,8 @@ const 보임=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&
 const 뒤=e=>{for(let a=e.parentElement;a;a=a.parentElement){const c=getComputedStyle(a).backgroundColor;if(!투명(c))return c}return''};
 const 상자=e=>칠함(e)||e.matches('[role=radio],[role=tab]')&&[...e.parentElement.children].some(칠함);
 const 칠함=e=>{const c=getComputedStyle(e);if(c.display==='inline'||c.display==='contents'||e.closest('svg'))return false;if(!투명(c.backgroundColor)&&c.backgroundColor!==뒤(e))return true;return['Top','Right','Bottom','Left'].every(k=>parseFloat(c['border'+k+'Width'])>0&&c['border'+k+'Style']!=='none'&&!투명(c['border'+k+'Color']))};
+// 띠: 둥글지 않고 바깥 상자의 왼쪽 끝에서 오른쪽 끝까지 꽉 찬 칸(펼친 제목의 하늘색 바탕). 바깥 상자를 잴 때는 띠의 모서리가 아니라 띠 안의 글로 잰다. 띠 자신은 따로 한 번 더 잰다 (2027-01-02)
+const 띠=n=>{if(!칠함(n)||parseFloat(getComputedStyle(n).borderTopLeftRadius)>0)return false;let a=n.parentElement;while(a&&!칠함(a))a=a.parentElement;if(!a||a===document.body)return false;const c=getComputedStyle(a),b=a.getBoundingClientRect(),r=n.getBoundingClientRect();return Math.abs(r.left-b.left-parseFloat(c.borderLeftWidth))<.6&&Math.abs(b.right-parseFloat(c.borderRightWidth)-r.right)<.6};
 const 네모=r=>({l:r.left,r:r.right,t:r.top,b:r.bottom});
 const 흐름밖=e=>/absolute|fixed/.test(getComputedStyle(e).position);
 // 글 한 덩이를 줄마다 네모로
@@ -52,14 +54,14 @@ const 담긴=(e,바)=>담긴것(e,바).filter(k=>!k.글감||!잘림(k,k.글감))
 const 담긴것=(e,바)=>{const c=getComputedStyle(e),o=[];const 가운데=/center/.test(c.textAlign)||(/flex/.test(c.display)&&/center/.test(c.justifyContent));
  for(const n of e.childNodes){if(n.nodeType===3){if(!n.data.trim())continue;for(const k of 글줄(n))o.push({...k,글감:e,획:1,왼맞춤:!가운데&&!/right|end/.test(c.textAlign),글:n.data.trim().slice(0,16)});continue}
   if(n.nodeType!==1||!보임(n)||n.matches('script,style,.printonly'))continue;const nc=getComputedStyle(n);if(흐름밖(n)&&!바)continue;
-  if(n.matches('svg,img,canvas,input,textarea,select')||상자(n)){const q=네모(n.getBoundingClientRect()),입력=n.matches('input,textarea,select')&&!상자(n);o.push({...q,글감:e,l:입력?q.l+parseFloat(nc.paddingLeft):q.l,획:n.matches('svg')?1:0,그림:n.matches('svg')?1:0,왼맞춤:입력,글:이름(n)});continue}
+  if(n.matches('svg,img,canvas,input,textarea,select')||상자(n)&&!띠(n)){const q=네모(n.getBoundingClientRect()),입력=n.matches('input,textarea,select')&&!상자(n);o.push({...q,글감:e,l:입력?q.l+parseFloat(nc.paddingLeft):q.l,획:n.matches('svg')?1:0,그림:n.matches('svg')?1:0,왼맞춤:입력,글:이름(n)});continue}
   if(nc.display==='contents'||n.childNodes.length)o.push(...담긴것(n,바))}
  return o};
 // 쌓인 줄: 겉껍데기(안 보이는 상자 하나짜리)는 벗기고, 위아래로 놓인 자식 하나하나를 줄로 본다. 옆으로 놓인 자식들은 한 줄
 const 줄들=e=>{const k=[...e.children].filter(x=>보임(x)&&!흐름밖(x)&&!x.matches('script,style,.printonly'));const 글있=[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim());if(글있||!k.length)return[e];
- if(k.some(x=>/^inline/.test(getComputedStyle(x).display)&&!/flex|grid/.test(getComputedStyle(e).display)))return[e];const r=k.map(x=>x.getBoundingClientRect());const 쌓임=r.every((x,i)=>!i||x.top>=r[i-1].bottom-1);if(k.length===1)return 상자(k[0])?[k[0]]:줄들(k[0]);if(!쌓임)return[e];return k.flatMap(x=>상자(x)?[x]:줄들(x).length>1?줄들(x):[x])};
+ if(k.some(x=>/^inline/.test(getComputedStyle(x).display)&&!/flex|grid/.test(getComputedStyle(e).display)))return[e];const r=k.map(x=>x.getBoundingClientRect());const 쌓임=r.every((x,i)=>!i||x.top>=r[i-1].bottom-1);if(k.length===1)return 상자(k[0])&&!띠(k[0])?[k[0]]:줄들(k[0]);if(!쌓임)return[e];return k.flatMap(x=>상자(x)&&!띠(x)?[x]:줄들(x).length>1?줄들(x):[x])};
 const 끝정함=(줄,B)=>{ // 이 줄의 오른쪽 끝이 정해져 있나: 칸 너비를 거의 채운 안쪽 상자이거나, 옆으로 놓은 줄의 마지막 것이 줄 끝에 닿아 있으면 그렇다. 왼쪽부터 놓고 남은 자리를 비운 줄과 왼쪽 맞춤 글은 아니다
- const c=getComputedStyle(줄),b=줄.getBoundingClientRect();if(상자(줄)&&줄!==B)return b.width>=B.getBoundingClientRect().width*2/3;const 끝=b.right-parseFloat(c.paddingRight)-parseFloat(c.borderRightWidth);const k=[...줄.children].filter(x=>보임(x)&&!흐름밖(x));if(!k.length)return false;
+ const c=getComputedStyle(줄),b=줄.getBoundingClientRect();if(상자(줄)&&!띠(줄)&&줄!==B)return b.width>=B.getBoundingClientRect().width*2/3;const 끝=b.right-parseFloat(c.paddingRight)-parseFloat(c.borderRightWidth);const k=[...줄.children].filter(x=>보임(x)&&!흐름밖(x));if(!k.length)return false;
  const 끝것=k.filter(x=>x.getBoundingClientRect().right>=끝-1);if(!끝것.length)return false;return 끝것.some(x=>상자(x)||x.matches('svg,img')||(getComputedStyle(x).display!=='inline'&&끝정함(x,B)))};
 const 예외들=${JSON.stringify("@@")};
 window.모으기=곳=>{const R=document.querySelector(곳),L=[],본={},떠=document.documentElement.classList.contains('떠'),떠칸=e=>떠&&e.matches('.fly>*');if(!R)return null;const W=innerWidth;
@@ -70,7 +72,7 @@ window.모으기=곳=>{const R=document.querySelector(곳),L=[],본={},떠=docum
   const 종=이름(e)+' < '+(e.parentElement?이름(e.parentElement).replace(/#[^.]*/,''):'')+(누?'':' '+[...e.children].map(이름).join().slice(0,80));if((본[종]=(본[종]||0)+1)>2)continue;
   const 줄=누?[]:줄들(e);const 가운데=/center/.test(c.textAlign)&&!/flex|grid/.test(c.display)||/flex/.test(c.display)&&(/row/.test(c.flexDirection)?/center/.test(c.justifyContent):/center/.test(c.alignItems))||/grid/.test(c.display)&&/center/.test(c.justifyItems+c.placeItems);
   L.push({종,둥:Math.min(parseFloat(c.borderTopLeftRadius)||0,b.width/2,b.height/2),테:Math.max(...['Top','Right','Bottom','Left'].map(k=>parseFloat(c['border'+k+'Width'])||0)),이:이름(e),글:(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim().slice(0,24),...네모(b),누,가운데:가운데||!담.some(x=>x.왼맞춤)&&담.length===1,담,
-   줄:줄.map(z=>{const d=상자(z)&&z!==e?[{...네모(z.getBoundingClientRect()),획:0}]:담긴(z,false),zc=getComputedStyle(z);return{이:이름(z),글:(z.innerText||'').replace(/\\s+/g,' ').trim().slice(0,14),담:d,끝:끝정함(z,e),가운데:/center/.test(zc.textAlign)||/flex/.test(zc.display)&&/center/.test(zc.justifyContent),들임:예외들.some(([s,k])=>k==='들여쓴 줄'&&z.matches(s))}}).filter(z=>z.담.length),
+   줄:줄.map(z=>{const d=상자(z)&&!띠(z)&&z!==e?[{...네모(z.getBoundingClientRect()),획:0}]:담긴(z,false),zc=getComputedStyle(z);return{이:이름(z),글:(z.innerText||'').replace(/\\s+/g,' ').trim().slice(0,14),담:d,끝:끝정함(z,e),가운데:/center/.test(zc.textAlign)||/flex/.test(zc.display)&&/center/.test(zc.justifyContent),들임:예외들.some(([s,k])=>k==='들여쓴 줄'&&z.matches(s))}}).filter(z=>z.담.length),
    예외:예외들.flatMap(([s,k])=>e.matches(s)?[k]:[]).join(' ')})}
  return L};
 window.재기=async(b64,X,Y,L)=>{const m=await createImageBitmap(await(await fetch('data:image/png;base64,'+b64)).blob()),cv=new OffscreenCanvas(m.width,m.height).getContext('2d',{willReadFrequently:true});cv.drawImage(m,0,0);const D=cv.getImageData(0,0,m.width,m.height).data,W=m.width,H=m.height,S=3;
