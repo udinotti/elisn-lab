@@ -306,6 +306,13 @@ details.art .bp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vert
 .art.off .no{color:var(--muted)}
 .art>.bd{background:color-mix(in srgb,var(--surface),var(--bg) 65%);border-top:1px solid var(--line)} /* 펼친 내용은 한 톤 들어간 바탕으로, 누르는 줄과 구분 */
 .bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
+/* 간추린 표 (여비규정 국외여비 지급표, 2027-01-02 찬호님 「A — 간추린 표」): 직급을 가로로, 되풀이되는 말은 한 번만. 원문 표는 바로 아래 접어 둔다 */
+.pvh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0 0 6px;font-size:13.5px;line-height:1.5;color:var(--sub)}
+.pv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface)}
+.pv :is(th,td){border:1px solid var(--frame);padding:8px 4px;text-align:center;vertical-align:middle;font-weight:400;word-break:keep-all}
+.pv tr>th:first-child{width:24%;font-weight:600}.pv .hd th,.pv th.sb{font-weight:700;background:var(--fill)}
+.pv small{margin-left:6px;font-size:12.5px;font-weight:400;color:var(--sub)}
+.pvn{margin:12px 0 0;font-size:14px;line-height:1.55;color:var(--sub)}.pvn b{color:var(--ink)}
 .fm{display:grid;gap:8px}.ftx{margin-top:8px}.ftx>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:4px 0}
 .bd{padding:11px 18px 14px;font-size:15px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
 .ln{margin:0 0 4px;padding-left:calc(var(--l,0)*14px)}
@@ -384,7 +391,7 @@ details.art .bp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vert
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
 @media (max-width:370px){.top1{gap:6px}.crumb{font-size:12px;word-break:normal}}
-@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.fly,.toast,.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.pa .art.bo{display:block}.pa .art.bo .bp{color:#000}details.art .bp{display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
+@media print{.jo{color:inherit;text-decoration:none}header,.back,.db,.fq,#fn,.tt em,.fly,.toast,.labbar,.cv,.hist,.ch.np{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;box-shadow:none;border-radius:0;overflow:visible}.art:not([open]){display:none}.pa .art.bo{display:block}.pa .art.bo .bp{color:#000}details.art .bp{display:none}.bd,.kt table{color:#000}.art>.bd{background:none;border-top:0}.pvh,.pv,.pvn,.pv small,.pvn b{color:#000}.ftx.ot:not([open]){display:none}.kt{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.im img{max-width:100%!important}}
 </style>
 <div class="wrap">
 <header>
@@ -785,6 +792,19 @@ function tbl(x,re,r){
 /* 부칙의 접힌 줄에 보일 원문 줄: 조가 둘 이상이면 조마다 첫 줄, 아니면 앞의 세 줄. 다른 내규를 고치는 글 속의 「제6조(…)」는 차례가 안 맞아 빠진다 */
 const buL=p=>{const t=p.filter(x=>typeof x==="string"), a=[]; for(const x of t){const m=/^제\s?(\d+)\s?조(?=\s*[(（]|\s+이\s)/.exec(x);if(m&&+m[1]===a.length+1)a.push(x)} return a.length>1?a:t.slice(0,3)};
 const buOne=b=>b.k==="b"&&b.p.length===1&&typeof b.p[0]==="string"&&b.p[0].length<=200&&!b.nt; // 한 줄뿐이라 펼칠 것이 없는 부칙
+// 간추린 표 (2027-01-02 찬호님): 여비규정 [별표 3] 국외여비 지급표. 숫자와 글은 모두 원문 표의 칸에서 가져오고, 모양이 하나라도 다르면(새 판에서 표가 바뀌면) 간추리지 않고 원문 표만 보인다(null)
+const BRIEF={"1630":"[별표 3] 국외여비 지급표"};
+function brief(b,re,r){
+  if(b.k!=="x"||!BRIEF[r.i]||!b.t.startsWith(BRIEF[r.i])||b.p.length!==1||!b.p[0].t||b.p[0].as)return null;
+  const R=b.p[0].t.map(w=>w.map(cellTx0)), i0=R.findIndex(w=>w.join()==="구분,등급,일비,숙박비,식비"), note=R.at(-1)[0], J=[]; if(i0!==2||R[0].length!==1||!/^\[단위\s*:\s*[^\]]+\]$/.test(R[1].join())||R.at(-1).length!==1||!/^※ 비고\n/.test(note))return null;
+  for(const w of R.slice(3,-1)){ const c=[...w]; if(c.length===5)J.push({n:c.shift(),g:[]}); const m=/^실비\(상한액: ([\d,]+)\)$/.exec(c[2]), j=J.at(-1); if(!j||c.length!==4||!m||!/^[\d,]+$/.test(c[1])||!/^[\d,]+$/.test(c[3]))return null; j.g.push([c[0],c[1],m[1],c[3]]) }
+  if(J.length!==4||J.some(j=>j.g.map(x=>x[0]).join()!=="가,나,다,라"||j.g.some(x=>x[1]!==j.g[0][1])))return null;
+  const th=(t,a="")=>`<th${a}>${hl(t,re)}</th>`, row=(t,f)=>`<tr>${th(t,' scope="row"')}${J.map(j=>`<td>${hl(f(j),re)}</td>`).join("")}</tr>`, part=(t,s,k)=>`<tr><th class="sb" colspan="5">${hl(t,re)}${s?`<small>${hl(s,re)}</small>`:""}</th></tr>`+J[0].g.map((x,i)=>row(x[0]+"등급",j=>j.g[i][k])).join("");
+  return inner(()=>{ const a=`<div class="pvh"><span>${inl(R[0][0],re,r)}</span><span>${hl(R[1][0].slice(1,-1),re)}</span></div><table class="pv"><tr class="hd">${["구분",...J.map(j=>j.n)].map(t=>th(t,' scope="col"')).join("")}</tr>${row("일비",j=>j.g[0][1])}${part("숙박비","실비로 지급, 아래는 상한액",2)}${part("식비","",3)}</table>`,
+    n=`<div class="pvn">${cell(note,re,r).replace(/>([가나다라]등급:?)/g,"><b>$1</b>")}</div>`, o=parts(b.p,re,r), m=/<mark>/; // 찾은 말이 원문 표에만 있으면 원문 표를 펼쳐 둔다
+    return a+`<details class="ftx ot"${m.test(o)&&!m.test(a+n)?" open":""}><summary>원문 표 그대로 보기</summary>${o}</details>`+n });
+}
+const cellTx0=c=>String(c&&c.v!==undefined?c.v:c==null?"":c).trim();
 function doc(r,k,s={}){
   document.title=제목.replace("공단 내규 |",()=>r.n+" | 공단 내규 |"); scrollTo(0,0);
   const head=d=>`<section class="card doc"><h2>${esc(r.n)}${!r.s&&L.tag?` <span class="tag">${esc(L.tag)}</span>`:""}</h2><p class="dm">${esc(L.g[r.g])} · ${r.d} 개정${r.c?` · 조문 ${r.c}개`:""}${r.o?` · ALIO에는 ${r.o} 판이 있어요`:""}</p><div class="db">${r.s?`<a class="chipbtn primary" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=${r.s}" target="_blank" rel="noopener">ALIO 원문 보기 ↗</a>`:""}${d?`<button type="button" class="chipbtn" id="all">모두 펼치기</button>`:""}${favBtn(r)}</div>${d&&r.c>=30?`<div class="q fq"><span class="qgo" aria-hidden="true">${$("#qgo").innerHTML}</span><input id="f" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="이 내규 안에서 찾기" placeholder="이 내규 안에서 찾기"><button class="qclear" id="fclear" type="button" hidden>지우기</button></div><p class="say" id="fn" hidden></p>`:""}${d&&d.v&&d.v.length>1?`<details class="hist"><summary>개정 이력 ${d.v.length}번</summary><p>${d.v.map(x=>`<span>${esc(x)}</span>`).join("")}</p></details>`:""}</section>`;
@@ -806,7 +826,7 @@ function doc(r,k,s={}){
     const O=l.filter((t,i)=>S[i]&&!t.matches(".kb")).map(t=>{const c=[...t.querySelectorAll(".c0")];return [t,c.length>1&&c.filter(e=>e.textContent.trim()).length>c.length/2&&Math.max(...c.map(e=>e.offsetWidth))<t.kw*.45]}); O.forEach(([t,k])=>t.classList.toggle("ks",k)) }, // 폰에서 넘치는 표를 상자나 첫 칸 붙이기로. 폭이 바뀔 때만 다시 잰다
     kro=window.ResizeObserver?new ResizeObserver(l=>{l=l.map(x=>x.target);ktFit(l);ktMore(l)}):null, ktSee=b=>{if(kro)b.querySelectorAll(".kt").forEach(t=>{t.addEventListener("scroll",()=>ktMore([t]),{passive:true});kro.observe(t)})}; // 옆으로 더 있는 표 표시. 크기는 그려진 뒤 한꺼번에 잰다(하나씩 재면 「모두 펼치기」가 느려짐)
   ktSee(out);
-  const fill=e=>{if(e.dataset.ok||!e.matches("details"))return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글자로 보기 (골라서 복사)</summary>${parts(b.p,re,r)}</details>`:parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=null};
+  const fill=e=>{if(e.dataset.ok||!e.matches("details"))return;e.dataset.ok=1;const b=d.b[+e.dataset.i];picT=b.t||"";tie=b.k==="b"?null:{no:b.no||"",bare:b.k==="a"};pics=[...(L.pic?.[r.i]?.[b.t]||[])];const F=L.form?.[r.i]?.[b.t];e.insertAdjacentHTML("beforeend",`<div class="bd">${b.nt?`<p class="say nt">${esc(b.nt)}</p>`:""}${F?`<div class="fm">${F.map(g=>fimg(g,b.t)).join("")}</div><details class="ftx"${re?" open":""}><summary>글자로 보기 (골라서 복사)</summary>${parts(b.p,re,r)}</details>`:brief(b,re,r)||parts(b.p,re,r)}</div>`);ktSee(e.querySelector(":scope>.bd"));pics=[];tie=null};
   out.querySelectorAll("details.art").forEach(e=>{e.firstElementChild.addEventListener("click",()=>{delete e.dataset.auto;if(e.open){if(e.getBoundingClientRect().top<bar.offsetHeight-1)requestAnimationFrame(()=>e.scrollIntoView({block:"start"}))}else{fill(e);history.replaceState({...history.state,y:undefined},"",href(r.i,key(d,+e.dataset.i)))}})});
   $("#all").addEventListener("click",ev=>{const o=ev.target.dataset.o!=="1";ev.target.dataset.o=o?1:0;ev.target.textContent=o?"모두 접기":"모두 펼치기";out.querySelectorAll("details.art:not([hidden])").forEach(e=>{if(o)fill(e);delete e.dataset.auto;e.open=o})});
   const f=$("#f"), tts=new Map(); let ft;
